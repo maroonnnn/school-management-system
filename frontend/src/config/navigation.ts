@@ -127,6 +127,14 @@ export const NAV_ITEMS: NavItem[] = [
     group: "followup",
   },
   {
+    path: "/scholarships",
+    label: "منح الأوائل",
+    icon: "bi-award",
+    description: "الوزارة تستورد نتائج الفحص العام، والمديرية ترى الطلاب الأوائل بصف البكالوريا في كل مدرسة كمرشّحين للمنحة.",
+    roles: ["MINISTRY_ADMIN", "DIRECTORATE_ADMIN"],
+    group: "followup",
+  },
+  {
     path: "/users",
     label: "الحسابات",
     icon: "bi-person-gear",

@@ -355,7 +355,7 @@ router.delete(
 
 // ---------------------------------------------------------------- FR-SCH-04/05: settings (directorate / ministry)
 const EDITABLE_SETTINGS = ["permanent_quota_rules", "contract_lesson_rate", "lesson_duration_minutes", "late_tolerance_minutes", "period_times",
-  "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights", "grade_importance"];
+  "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights", "grade_importance", "scholarship_top_count"];
 
 const WEIGHT_KEYS: Record<string, string[]> = {
   request_priority_weights: ["severity", "affected", "waiting", "fragility", "repetition", "level"],

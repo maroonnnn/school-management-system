@@ -14634,6 +14634,15 @@ INSERT INTO notifications (school_id, directorate_id, title, link, message_id, c
 (5, NULL, 'إشعار من المديرية: اجتماع مدراء المدارس', '/messages?box=inbox&open=3', 3, '2026-11-17 09:15:00+03'),
 (NULL, 1, 'رسالة من مدرسة: طلب تزويد المدرسة بكتب إضافية', '/messages?box=inbox&open=4', 4, '2026-11-22 09:15:00+03');
 
+INSERT INTO baccalaureate_results (student_id, exam_year, total_score, max_score, imported_by)
+SELECT DISTINCT se.student_id, 2026,
+       round((1250 + (abs(hashtext(st.student_number)) % 1100))::numeric, 1), 2400, 1
+  FROM student_enrollments se
+  JOIN sections sc ON sc.id = se.section_id
+  JOIN classes c ON c.id = sc.class_id AND c.grade_level = 12
+  JOIN students st ON st.id = se.student_id
+ WHERE se.status = 'ACTIVE';
+
 -- sync sequences with explicit ids
 DO $$
 DECLARE r record;
