@@ -42,7 +42,7 @@ function LandingPage() {
       <section className="landing-hero">
         <div className="container py-5">
           <div className="row align-items-center g-5 py-lg-4">
-            <div className="col-lg-7 text-center text-lg-end">
+            <div className="col-lg-7 text-center text-lg-start">
               <div className="hero-kicker mb-3">الجمهورية العربية السورية · وزارة التربية والتعليم</div>
               <h1 className="display-5 fw-bold mb-3">منصة مركزية واحدة<br />للوزارة والمديريات والمدارس</h1>
               <p className="lead opacity-75 mb-4">
