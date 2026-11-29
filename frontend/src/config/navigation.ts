@@ -43,7 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "الكادر",
     icon: "bi-people",
     description: "ملفات المعلمين والكادر الإداري: البيانات والتخصص والتكليف.",
-    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "data",
   },
   {
@@ -51,7 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "الصفوف والطلاب",
     icon: "bi-mortarboard",
     description: "الصفوف والشعب وأسماء الطلاب في كل شعبة.",
-    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "data",
   },
   {
@@ -59,7 +59,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "الحضور والدوام",
     icon: "bi-person-check",
     description: "تصنيف حضور الكادر اليومي، التصحيحات، الانقطاعات، وملف Excel الشهري.",
-    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "schedule",
   },
   {
@@ -75,7 +75,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "تسجيل الوجوه",
     icon: "bi-person-bounding-box",
     description: "تسجيل وجه المعلمين والإداريين (متجه مشفّر فقط، بدون صور).",
-    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "admin",
   },
   {
@@ -91,7 +91,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "جدول الحصص",
     icon: "bi-calendar3-week",
     description: "إدخال جدول حصص كل شعبة: اليوم والوقت والمادة والمعلم.",
-    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "schedule",
   },
   {
@@ -99,7 +99,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "النصاب والحصص",
     icon: "bi-speedometer2",
     description: "النصاب المطلوب والمنفّذ والمتبقي لكل معلم، وسجل تنفيذ الحصص والإجازات.",
-    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "schedule",
   },
   {
@@ -123,7 +123,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "المحصّلات",
     icon: "bi-journal-check",
     description: "المعلم يدخل محصّلات طلابه لكل فصل ويرفعها، والموجّه يراجعها ويصحّحها.",
-    roles: ["TEACHER", "SUPERVISOR", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"],
+    roles: ["TEACHER", "SUPERVISOR", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "followup",
   },
   {

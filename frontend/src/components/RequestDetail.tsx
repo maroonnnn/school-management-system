@@ -8,7 +8,7 @@ import { roleLabels, type Role } from "../types/auth";
 
 interface Detail {
   id: number; request_number: string; school_name: string; request_type: string; title: string; description: string;
-  status: string; severity: number; affected_students: number; created_by_name: string; assigned_department: string | null;
+  status: string; severity: number; affected_students: number; affected_grades?: number[]; created_by_name: string; assigned_department: string | null;
   assigned_to_name: string | null; target_employee_name: string | null; target_employee_number: string | null;
   priority: number | null; priority_reason: string | null; overdue: boolean;
   history: { old_status: string | null; new_status: string; notes: string | null; by_name: string; by_role: Role; at: string }[];
@@ -127,6 +127,7 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
         <div className="small text-secondary mb-3 d-flex flex-wrap gap-3">
           <span>الخطورة: {r.severity}/5</span>
           <span>طلاب متأثرون: {r.affected_students}</span>
+          {!!r.affected_grades?.length && <span>الصفوف المتأثرة: {[...r.affected_grades].sort((a, b) => a - b).join("، ")}</span>}
           <span>مقدّم الطلب: {r.created_by_name}</span>
           {r.target_employee_name && <span>الحساب لـ: {r.target_employee_name}</span>}
           {(r.assigned_department || r.assigned_to_name) && <span>مُحوّل إلى: {[r.assigned_department, r.assigned_to_name].filter(Boolean).join(" — ")}</span>}

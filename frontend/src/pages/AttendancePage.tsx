@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useSearchParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { ApiError, API_BASE, apiFetch, getToken } from "../services/api";
@@ -62,7 +63,8 @@ function AttendancePage() {
   const isDirectorate = user?.role === "DIRECTORATE_ADMIN";
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(params.get("tab") === "offline" && isPrincipal ? "offline" : "daily");
-  const [schoolId, setSchoolId] = useState<number | null>(user?.schoolId ?? null);
+  const scopedSchool = useScopedSchool();
+  const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const [date, setDate] = useState(todayIso());
   const [filter, setFilter] = useState("ALL");
   const [openId, setOpenId] = useState<number | null>(null);

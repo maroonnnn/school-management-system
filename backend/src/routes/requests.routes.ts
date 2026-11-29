@@ -87,12 +87,26 @@ function parseBody(b: Record<string, unknown> = {}) {
   const affected = Number(b.affectedStudents ?? 0);
   if (!Number.isInteger(severity) || severity < 1 || severity > 5) throw new HttpError(400, "الخطورة بين 1 و5");
   if (!Number.isInteger(affected) || affected < 0 || affected > 100000) throw new HttpError(400, "عدد الطلاب المتأثرين غير صالح");
+  const rawGrades = b.affectedGrades ?? [];
+  if (!Array.isArray(rawGrades) || rawGrades.length > 12) throw new HttpError(400, "الصفوف المتأثرة غير صالحة");
+  const grades = [...new Set(rawGrades.map(Number))].sort((x, y) => x - y);
+  if (grades.some((g) => !Number.isInteger(g) || g < 1 || g > 12)) throw new HttpError(400, "الصف المتأثر بين 1 و12");
   return {
-    type, severity, affected,
+    type, severity, affected, grades,
     title: requireString(b.title, "عنوان الطلب", 200),
     description: requireString(b.description, "وصف الطلب", 5000),
     targetEmployeeId: b.targetEmployeeId ? requireId(b.targetEmployeeId, "المعلم") : null,
   };
+}
+
+// The grades must belong to the school's cycle (1: grades 1-6, 2: 7-9, 3: 10-12).
+async function validateGrades(schoolId: number, grades: number[]) {
+  if (!grades.length) return;
+  const r = await pool.query("SELECT stage FROM schools WHERE id = $1", [schoolId]);
+  const range = ({ 1: [1, 6], 2: [7, 9], 3: [10, 12] } as Record<number, [number, number]>)[Number(r.rows[0]?.stage)];
+  if (range && grades.some((g) => g < range[0] || g > range[1])) {
+    throw new HttpError(400, `الصفوف المتأثرة يجب أن تكون ضمن حلقة المدرسة (من ${range[0]} إلى ${range[1]})`);
+  }
 }
 
 async function validateAccountTarget(schoolId: number, employeeId: number | null) {
@@ -114,15 +128,16 @@ router.post(
   handle<AuthRequest>(async (req, res) => {
     await assertCanActForSchool(req.user!);
     const b = parseBody(req.body);
+    await validateGrades(req.user!.schoolId!, b.grades);
     if (b.type === "TEACHER_ACCOUNT") await validateAccountTarget(req.user!.schoolId!, b.targetEmployeeId);
     const number = `REQ-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`; // FR-REQ-02
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
       const r = await client.query(
-        `INSERT INTO school_requests (request_number, school_id, created_by, request_type, title, description, severity, affected_students, target_employee_id, status)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'DRAFT') RETURNING id, request_number`,
-        [number, req.user!.schoolId, req.user!.id, b.type, b.title, b.description, b.severity, b.affected,
+        `INSERT INTO school_requests (request_number, school_id, created_by, request_type, title, description, severity, affected_students, affected_grades, target_employee_id, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'DRAFT') RETURNING id, request_number`,
+        [number, req.user!.schoolId, req.user!.id, b.type, b.title, b.description, b.severity, b.affected, b.grades,
          b.type === "TEACHER_ACCOUNT" ? b.targetEmployeeId : null]
       );
       await client.query(
@@ -150,13 +165,14 @@ router.put(
     const cur = await loadRequest(req.user!, id);
     if (cur.status !== "DRAFT") throw new HttpError(409, "لا يمكن تعديل الطلب بعد تقديمه");
     const b = parseBody(req.body);
+    await validateGrades(req.user!.schoolId!, b.grades);
     if (b.type === "TEACHER_ACCOUNT" && Number(cur.target_employee_id) !== b.targetEmployeeId) {
       await validateAccountTarget(req.user!.schoolId!, b.targetEmployeeId);
     }
     await pool.query(
       `UPDATE school_requests SET request_type=$1, title=$2, description=$3, severity=$4, affected_students=$5,
-              target_employee_id=$6, updated_at=now() WHERE id=$7`,
-      [b.type, b.title, b.description, b.severity, b.affected, b.type === "TEACHER_ACCOUNT" ? b.targetEmployeeId : null, id]
+              affected_grades=$6, target_employee_id=$7, updated_at=now() WHERE id=$8`,
+      [b.type, b.title, b.description, b.severity, b.affected, b.grades, b.type === "TEACHER_ACCOUNT" ? b.targetEmployeeId : null, id]
     );
     res.json({ success: true, message: "تم حفظ التعديلات" });
   })

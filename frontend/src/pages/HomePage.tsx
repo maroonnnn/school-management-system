@@ -80,7 +80,7 @@ function HomePage() {
                     if (!meta) return null;
                     return (
                       <div className="col-md-6 col-xl-4" key={a.key}>
-                        <Link to={meta.to} className="attention-item rounded-2">
+                        <Link to={user?.role === "DIRECTORATE_ADMIN" && ["/grades", "/quota", "/attendance?tab=offline"].includes(meta.to) ? "/schools" : meta.to} className="attention-item rounded-2">
                           <span className="kpi-icon" style={{ width: 36, height: 36, fontSize: "1rem" }}><i className={`bi ${meta.icon}`}></i></span>
                           <span className="flex-grow-1">{meta.label}</span>
                           <span className="attention-count">{a.count}</span>

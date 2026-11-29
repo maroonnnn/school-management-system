@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { ApiError, apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -39,7 +40,8 @@ const empty = {
 function StaffPage() {
   const { user } = useAuth();
   const canEdit = user?.role === "SCHOOL_PRINCIPAL";
-  const [schoolId, setSchoolId] = useState<number | null>(user?.schoolId ?? null);
+  const scopedSchool = useScopedSchool();
+  const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const [filter, setFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const { data, loading, error, reload } = useApi<Employee[]>(schoolId ? `/employees?schoolId=${schoolId}` : null);

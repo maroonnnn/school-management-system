@@ -381,7 +381,13 @@ for school_id, _, _, _ in SCHOOLS:
         created = datetime(2026, 10, random.randint(5, 30), 9, random.randint(0, 59)) if k < 3 else datetime(2026, 11, random.randint(1, 11), 10, 0)
         final = random.choice(FINALS)
         severity, affected = random.randint(1, 5), random.choice([0, 15, 25, 50, 150])
+        # grades touched by the problem (teacher / textbook needs name a grade); the certificate year (12) only exists in stage 3
+        stage_grades = [g for g, _ in STAGE_GRADES[SCHOOL_STAGE[school_id]]]
+        grades = [random.choice(stage_grades)] if typ in ("TEACHERS", "TEXTBOOKS") else []
+        if school_id == 5 and typ == "TEACHERS":
+            grades = [12]
         req_rows.append((rid, f"REQ-{created:%Y%m%d}-{rid:06d}", school_id, p_user, typ, title, desc, final, severity, affected,
+                         "{" + ",".join(map(str, grades)) + "}",
                          None if final == "DRAFT" else created.strftime("%Y-%m-%d %H:%M:%S") + "+03",
                          created.strftime("%Y-%m-%d %H:%M:%S") + "+03"))
         hist_rows.append((rid, None, "DRAFT", p_user, None, created))
@@ -405,7 +411,7 @@ for school_id, _, _, _ in SCHOOLS:
             comment_rows.append((rid, dir_user, "تم التواصل مع قسم الأبنية المدرسية لتقدير الكلفة", t + timedelta(hours=2)))
             comment_rows.append((rid, p_user, "شكراً، الوضع يتفاقم مع بداية الشتاء", t + timedelta(hours=26)))
 insert("school_requests", ["id", "request_number", "school_id", "created_by", "request_type", "title", "description", "status",
-                           "severity", "affected_students", "submitted_at", "created_at"], req_rows)
+                           "severity", "affected_students", "affected_grades", "submitted_at", "created_at"], req_rows)
 insert("request_status_history", ["request_id", "old_status", "new_status", "changed_by", "notes", "changed_at"],
        [(r, o, n, b, note, t.strftime("%Y-%m-%d %H:%M:%S") + "+03") for r, o, n, b, note, t in hist_rows])
 insert("request_comments", ["request_id", "author_id", "body", "created_at"],

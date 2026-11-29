@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -42,7 +43,8 @@ function GradesPage() {
   const isTeacher = user?.role === "TEACHER";
   const isSupervisor = user?.role === "SUPERVISOR";
   const [term, setTerm] = useState<number>(defaultTerm());
-  const [schoolId, setSchoolId] = useState<number | null>(user?.schoolId ?? null);
+  const scopedSchool = useScopedSchool();
+  const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const [filter, setFilter] = useState<string>(isSupervisor ? "SUBMITTED" : "");
   const [openId, setOpenId] = useState<number | null>(null);
   const [msg, setMsg] = useState({ ok: "", err: "" });

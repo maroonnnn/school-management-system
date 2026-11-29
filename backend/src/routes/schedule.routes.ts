@@ -355,10 +355,10 @@ router.delete(
 
 // ---------------------------------------------------------------- FR-SCH-04/05: settings (directorate / ministry)
 const EDITABLE_SETTINGS = ["permanent_quota_rules", "contract_lesson_rate", "lesson_duration_minutes", "late_tolerance_minutes", "period_times",
-  "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights"];
+  "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights", "grade_importance"];
 
 const WEIGHT_KEYS: Record<string, string[]> = {
-  request_priority_weights: ["severity", "affected", "waiting", "fragility", "repetition"],
+  request_priority_weights: ["severity", "affected", "waiting", "fragility", "repetition", "level"],
   school_performance_weights: ["attendance", "quota", "requests", "results"],
   school_need_weights: ["shortage", "absence", "overdue", "decline"],
 };
@@ -410,6 +410,10 @@ function validateSetting(key: string, value: unknown) {
     const v = value as Record<string, unknown>;
     if (typeof v !== "object" || v === null || !keys.every((k) => typeof v[k] === "number" && (v[k] as number) >= 0 && (v[k] as number) <= 1)) bad();
     if (keys.reduce((s, k) => s + (v[k] as number), 0) <= 0) throw new HttpError(400, "مجموع الأوزان يجب أن يكون أكبر من صفر");
+  } else if (key === "grade_importance") {
+    const v = value as Record<string, unknown>;
+    if (typeof v !== "object" || v === null) bad();
+    for (let g = 1; g <= 12; g++) if (typeof v[String(g)] !== "number" || (v[String(g)] as number) < 0 || (v[String(g)] as number) > 1) bad();
   } else if (key === "face_match_threshold") {
     if (typeof value !== "number" || value < 0.2 || value > 0.9) throw new HttpError(400, "حد التطابق بين 0.2 و 0.9");
   } else if (key === "period_times") {

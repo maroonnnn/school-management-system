@@ -155,7 +155,7 @@ front.push(
   frontHeading("Abstract"),
   fp("Ministries and local directorates supervise many schools, yet the information needed to do so, such as attendance, teaching load and pending needs, is usually collected on paper and arrives late and inconsistently. This project designed and implemented a central web system that connects a ministry, its directorates and their schools, in which every user sees only the data within the user's own scope."),
   fp("The system records staff attendance, optionally by face recognition with a liveness check, and classifies each working day automatically with a plain-language reason. It tracks the weekly teaching quota of permanent and contract teachers, manages school requests with an explainable priority score, delivers circulars with tracking of opening and acknowledgement, and lets a supervisor correct submitted term results with a logged reason. Reports and dashboards use the same functions, so their figures agree, and results can be exported to Excel or printed to PDF in Arabic. Two local and transparent statistical components rank schools and detect unusual attendance patterns, and no automated administrative action is ever taken."),
-  fp("The system uses Node.js, PostgreSQL, React and a separate Python face service, and critical rules, such as the immutability of raw attendance events, sent messages and submitted results, are enforced by database triggers. The attendance kiosk keeps working when the internet connection is lost: it stores encrypted captures on the device and the server verifies them after synchronisation. The system was verified with 61 unit tests and more than 290 API and database test cases. The calibration of the face-matching threshold with real volunteers remains future work."),
+  fp("The system uses Node.js, PostgreSQL, React and a separate Python face service, and critical rules, such as the immutability of raw attendance events, sent messages and submitted results, are enforced by database triggers. The attendance kiosk keeps working when the internet connection is lost: it stores encrypted captures on the device and the server verifies them after synchronisation. The system was verified with 64 unit tests and more than 290 API and database test cases. The calibration of the face-matching threshold with real volunteers remains future work."),
   new Paragraph({ pageBreakBefore: true, spacing: { after: 240 }, children: [run("Contents", { bold: true, size: 28 })] }),
   new TableOfContents("Contents", { hyperlink: true, headingStyleRange: "1-2" }),
   new Paragraph({ pageBreakBefore: true, spacing: { after: 240 }, children: [run("List of Figures", { bold: true, size: 28 })] }),
@@ -275,7 +275,7 @@ P("After authentication, a role check allows or denies the route, and the scope 
 // ---------------------------------------------------------------- chapter 4
 H1("Implementation of the Main Modules");
 H2("Organisation and academic data");
-P("Schools are created by the directorate with their cycle, and the grades that a school may contain must match that cycle. A third-cycle section must have a track and sections of the other cycles must not. Staff and students are added by the principal, and before saving a record the system warns the user if another record has the same name or number, and continues only after confirmation. The deputy and the directorate have read access to the staff data of the school, so that responsibility for changes stays with the principal.");
+P("Schools are created by the directorate with their cycle, and the grades that a school may contain must match that cycle. A third-cycle section must have a track and sections of the other cycles must not. Staff and students are added by the principal, and before saving a record the system warns the user if another record has the same name or number, and continues only after confirmation. The deputy and the directorate have read access to the staff data of the school, so that responsibility for changes stays with the principal. The directorate works inside one school at a time: opening a school from the list of schools shows that school's staff, classes and students, attendance, timetable, quota and term results as tabs of the school, instead of listing these pages at the same level as the school itself.");
 H2("Timetables and teaching quota");
 P("A timetable assigns a subject, a teacher and a section to each period of each working day, and an approved timetable is the reference for everything that follows. The required weekly quota of a permanent teacher is read from a rule table in the settings: 22 lessons below 10 years of service, 21 from 10 to 19 years and 19 from 20 years, and these thresholds can be edited by the directorate. The quota of a contract teacher equals the hours assigned at the school, and the total across schools cannot exceed the assignment. The system displays the estimated payment of a contract teacher only as an indicator, by multiplying the executed lessons by a configurable rate.");
 P("The status of every lesson is computed by one query in the following order of precedence: a manual correction by the principal, a recorded leave, a future lesson, an attendance interval that covers the lesson, and otherwise not executed. The weekly summary then shows, for each teacher, the required quota, the executed and compensated lessons, the lessons excused by leave, the remaining lessons, the teaching time and the presence time.");
@@ -297,7 +297,7 @@ P("The application server decrypts the embeddings of the staff of the same schoo
 H2("School requests");
 P(`A request is created by the school as a draft and then follows the life cycle in ${figLabel()}. The directorate can start a review, return the request for clarification, approve it or reject it with a mandatory reason, and then mark it in progress and completed. Only the school can close a completed request, so that the school confirms that the problem was solved. Attachments of up to 4 MB in a limited set of types and comments are supported, and each change of status creates a notification for the other party.`);
 FIG("fig_request_states", "State diagram of a school request");
-P(`The priority score orders open requests for the directorate. As shown in ${figLabel()}, five factors are normalised between 0 and 1: the severity given by the school, the share of the students affected, the waiting time, the fragility of the school and the repetition of the same type of request. The score is the weighted sum of the factors multiplied by 100, with the weights read from the settings and re-normalised to sum to one. The score is computed whenever it is displayed and is never stored, because the waiting time changes every day, and it is accompanied by a sentence that names the factors that raised it. It is only a sorting aid and never accepts or rejects a request.`);
+P(`The priority score orders open requests for the directorate. As shown in ${figLabel()}, six factors are normalised between 0 and 1: the severity given by the school, the share of the students affected, the waiting time, the fragility of the school, the repetition of the same type of request, and the educational importance of the affected grade. The last factor exists because the number of affected students is not the only thing that matters: a shortage of a mathematics teacher in the baccalaureate year, with 100 students, must rank above the same shortage in a transitional grade with 300 students. The school selects the affected grades in the request form; the importance of each grade (1.0 for the baccalaureate year and a gradual scale below it) is a setting, and when no grade is selected the factor is left out and the other weights are re-normalised. The score is the weighted sum of the factors multiplied by 100, with the weights read from the settings and re-normalised to sum to one. The score is computed whenever it is displayed and is never stored, because the waiting time changes every day, and it is accompanied by a sentence that names the factors that raised it. It is only a sorting aid and never accepts or rejects a request.`);
 FIG("fig_request_priority", "Computation of the request priority score");
 P("A particular type of request lets a principal ask the directorate to create the account of a teacher. After approval the directorate enters the employee number and an initial password, the account is created, and the password is neither stored in clear text nor shown again. For this reason a principal cannot create teacher accounts directly.");
 H2("Circulars and messages");
@@ -326,12 +326,12 @@ P("Testing was done at three levels. The algorithms are pure functions and were 
 H2("Unit tests of the algorithms");
 TBL("Unit tests", [4200, 1400, 3755], ["Component", "Tests", "What is verified"], [
   ["Daily attendance classification", "18", "Every status, tolerance, outages, leave, corrections and incomplete registrations"],
-  ["Request priority score", "10", "Normalisation, weights, explanation, overdue rule"],
+  ["Request priority score", "13", "Normalisation, weights, explanation, overdue rule, certificate year outranks a larger transitional grade"],
   ["School performance and need index", "7", "Bounds, missing data, ranking and ties, custom weights"],
   ["Attendance anomaly detection", "12", "Consecutive absence, z-score rule and its guards, weekday lateness, incomplete registrations"],
   ["Face vector encryption and similarity", "4", "Encryption round trip, tampering and similarity"],
   ["Liveness evaluation (face service)", "10", "Order of the two turns, one-way clip, missing frontal pose, direction sign"],
-  ["Total", "61", "All tests pass"],
+  ["Total", "64", "All tests pass"],
 ]);
 H2("Functional and database tests");
 P("Scripted scenarios were executed against a freshly built database after each module was completed. They check that every role receives exactly the data of its scope, that forbidden actions return the appropriate error, and that the database refuses the operations that the triggers forbid.");
@@ -397,7 +397,7 @@ TBL("Objectives compared with the outcome", [4100, 1500, 3755], ["Objective", "S
   ["Attendance with automatic explained classification", "Achieved", "18 unit tests, reports built on the same function"],
   ["Face recognition without storing images", "Partly achieved", "Implemented and tested through the interfaces; real-camera testing and threshold calibration pending"],
   ["Teaching quota for permanent and contract teachers", "Achieved", "Quota rules in settings, weekly summary tests"],
-  ["Requests with an explainable priority", "Achieved", "State transitions, 10 unit tests, 54 scenario checks"],
+  ["Requests with an explainable priority", "Achieved", "State transitions, 13 unit tests, 54 scenario checks"],
   ["Circulars with delivery tracking", "Achieved", "Routing and immutability tests"],
   ["Term results with controlled corrections", "Achieved", "25 checks including database guards"],
   ["Consistent reports and dashboards with export", "Achieved", "Dashboard output equals the central report; four exports"],
@@ -438,7 +438,8 @@ TBL("Settings", [3300, 2200, 3855], ["Parameter", "Default", "Meaning"], [
   ["Duplicate event window", "2 minutes", "Repeated events of the same type are ignored"],
   ["Face match threshold", "0.42", "Minimum cosine similarity to accept a match"],
   ["Request overdue days", "7", "An open request older than this is overdue"],
-  ["Request priority weights", "0.30 / 0.20 / 0.20 / 0.15 / 0.15", "Severity, affected students, waiting, fragility, repetition"],
+  ["Request priority weights", "0.30 / 0.20 / 0.20 / 0.15 / 0.15 / 0.25", "Severity, affected students, waiting, fragility, repetition, grade importance"],
+  ["Grade importance", "0.10 to 0.50, and 1.00 for grade 12", "Educational weight of each grade, used by the request priority"],
   ["School performance weights", "0.35 / 0.30 / 0.15 / 0.20", "Attendance, quota, request speed, results"],
   ["School need weights", "0.30 / 0.30 / 0.20 / 0.20", "Shortage, absence, overdue requests, results decline"],
 ]);

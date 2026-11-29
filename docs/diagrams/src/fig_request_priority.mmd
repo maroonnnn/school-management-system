@@ -5,6 +5,7 @@ flowchart LR
     F3["Waiting time<br/>reaches 1 at twice the overdue limit"]
     F4["School fragility<br/>absence rate and open requests"]
     F5["Repetition<br/>same type in the last 180 days"]
+    F6["Grade importance<br/>highest affected grade, baccalaureate = 1"]
   end
   W["Weights from settings<br/>re-normalised to sum 1"]
   SUM["Weighted sum x 100<br/>priority score 0-100"]
@@ -14,6 +15,7 @@ flowchart LR
   F3 --> SUM
   F4 --> SUM
   F5 --> SUM
+  F6 --> SUM
   W --> SUM
   SUM --> WHY
   SUM --> N["Computed at display time,<br/>never stored. Used only to sort."]

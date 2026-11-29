@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 4FOsrhtZSZAaRWaUZqaQQPbhKbusqQ77Hf2NYfjeokUyDkFnYUj5H8lPQofFzrQ
+\restrict Gn32laLSPmh3iVAozEHvkk9RP0cEeDrRYsq3kQF2kFzOA2VNOJOB327kg7rqyKl
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -869,8 +869,8 @@ CREATE TABLE public.offline_captures (
     frames_tag bytea,
     resolved_by bigint,
     resolved_at timestamp with time zone,
-    CONSTRAINT chk_frames_present CHECK ((((status)::text <> ALL ((ARRAY['PENDING'::character varying, 'NEEDS_REVIEW'::character varying])::text[])) OR (frames_enc IS NOT NULL))),
-    CONSTRAINT offline_captures_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'ACCEPTED'::character varying, 'NEEDS_REVIEW'::character varying, 'RESOLVED'::character varying, 'REJECTED'::character varying, 'EXPIRED'::character varying])::text[])))
+    CONSTRAINT chk_frames_present CHECK ((((status)::text <> ALL (ARRAY[('PENDING'::character varying)::text, ('NEEDS_REVIEW'::character varying)::text])) OR (frames_enc IS NOT NULL))),
+    CONSTRAINT offline_captures_status_check CHECK (((status)::text = ANY (ARRAY[('PENDING'::character varying)::text, ('ACCEPTED'::character varying)::text, ('NEEDS_REVIEW'::character varying)::text, ('RESOLVED'::character varying)::text, ('REJECTED'::character varying)::text, ('EXPIRED'::character varying)::text])))
 );
 
 
@@ -1183,9 +1183,11 @@ CREATE TABLE public.school_requests (
     assigned_to bigint,
     target_employee_id bigint,
     closed_at timestamp with time zone,
+    affected_grades smallint[] DEFAULT '{}'::smallint[] NOT NULL,
     CONSTRAINT chk_account_request_target CHECK ((((request_type)::text <> 'TEACHER_ACCOUNT'::text) OR (target_employee_id IS NOT NULL))),
     CONSTRAINT chk_priority_score CHECK (((priority_score IS NULL) OR ((priority_score >= (0)::numeric) AND (priority_score <= (100)::numeric)))),
     CONSTRAINT chk_request_affected CHECK ((affected_students >= 0)),
+    CONSTRAINT chk_request_grades CHECK ((affected_grades <@ ARRAY[(1)::smallint, (2)::smallint, (3)::smallint, (4)::smallint, (5)::smallint, (6)::smallint, (7)::smallint, (8)::smallint, (9)::smallint, (10)::smallint, (11)::smallint, (12)::smallint])),
     CONSTRAINT chk_request_severity CHECK (((severity >= 1) AND (severity <= 5))),
     CONSTRAINT chk_school_request_status CHECK (((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('SUBMITTED'::character varying)::text, ('UNDER_REVIEW'::character varying)::text, ('RETURNED'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('IN_PROGRESS'::character varying)::text, ('COMPLETED'::character varying)::text, ('CLOSED'::character varying)::text]))),
     CONSTRAINT chk_school_request_type CHECK (((request_type)::text = ANY (ARRAY[('MAINTENANCE'::character varying)::text, ('TEACHERS'::character varying)::text, ('TEXTBOOKS'::character varying)::text, ('FURNITURE'::character varying)::text, ('COMPUTERS'::character varying)::text, ('OTHER'::character varying)::text, ('TEACHER_ACCOUNT'::character varying)::text])))
@@ -3058,5 +3060,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 4FOsrhtZSZAaRWaUZqaQQPbhKbusqQ77Hf2NYfjeokUyDkFnYUj5H8lPQofFzrQ
+\unrestrict Gn32laLSPmh3iVAozEHvkk9RP0cEeDrRYsq3kQF2kFzOA2VNOJOB327kg7rqyKl
 
