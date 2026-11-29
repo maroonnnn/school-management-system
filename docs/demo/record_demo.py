@@ -1,12 +1,15 @@
 """
-Records the discussion demo as a video: drives the real running system with headless Chrome (Playwright),
-shows an Arabic caption on every step, and writes docs/demo/demo.mp4.
+Records the demo as a video with NO captions: drives the real running system (headless Chrome via Playwright) and
+performs the actions each role can do, then speeds the recording up.
 
-Needs: backend (5000) and frontend (5173) running on a freshly rebuilt demo database (database/rebuild.ps1),
-and `pip install playwright imageio-ffmpeg`. Uses the installed Google Chrome (no browser download).
-Run:  python docs/demo/record_demo.py
+Needs: backend (5000) + frontend (5173) running on a freshly rebuilt demo database (database/rebuild.ps1),
+`pip install playwright imageio-ffmpeg`. Uses the installed Google Chrome.
+Run:   python docs/demo/record_demo.py            (records docs/demo/demo.mp4)
+       python docs/demo/record_demo.py --dry      (no video, prints which steps failed)
+The demo CHANGES data (creates records, sends messages...). Rebuild the database afterwards.
 """
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -17,108 +20,242 @@ BASE = "http://localhost:5173"
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
 PASSWORD = "Test@1234"
-
-CAPTION_JS = """
-(text) => {
-  let el = document.getElementById('demo-caption');
-  if (!el) {
-    el = document.createElement('div'); el.id = 'demo-caption';
-    el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);max-width:82%;z-index:99999;' +
-      'background:rgba(11,59,46,.94);color:#fff;border:2px solid #b9a26a;border-radius:14px;padding:12px 26px;' +
-      'font:600 22px Cairo,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)';
-    document.body.appendChild(el);
-  }
-  el.textContent = text;
-}
-"""
+SPEED = 1.8          # final video is this many times faster than the recording
+DRY = "--dry" in sys.argv
+FAILED: list[str] = []
 
 
-def caption(page, text, seconds):
-    page.evaluate(CAPTION_JS, text)
-    time.sleep(seconds)
+def pause(s=0.9):
+    time.sleep(0.2 if DRY else s)
 
 
-def goto(page, path, wait=2.5):
+def step(name, fn):
+    try:
+        fn()
+    except Exception as e:  # keep going: one broken step must not stop the whole tour
+        FAILED.append(f"{name}: {str(e).splitlines()[0][:140]}")
+        print("  FAILED", FAILED[-1])
+    pause()
+
+
+def goto(page, path, wait=1.6):
     page.goto(BASE + path)
     page.wait_for_load_state("networkidle")
-    time.sleep(wait)
+    pause(wait)
 
 
 def login(page, user):
     page.evaluate("sessionStorage.clear()")
-    goto(page, "/login", 1)
+    goto(page, "/login", 0.8)
     page.locator("input").nth(0).fill(user)
     page.locator("input").nth(1).fill(PASSWORD)
     page.keyboard.press("Enter")
     page.wait_for_url(lambda u: not u.endswith("/login"), timeout=15000)
     page.wait_for_load_state("networkidle")
-    time.sleep(2)
+    pause(1.5)
 
 
-def scroll(page, y, seconds=1.5):
+def field(page, label):
+    """The input/select/textarea that follows a <label> whose text contains `label`."""
+    return page.locator(f"xpath=//label[contains(normalize-space(.), '{label}')]/following-sibling::*[self::input or self::select or self::textarea][1]").first
+
+
+def fill(page, label, value):
+    f = field(page, label)
+    f.scroll_into_view_if_needed()
+    f.fill(str(value))
+    pause(0.3)
+
+
+def pick(page, label, text):
+    f = field(page, label)
+    f.scroll_into_view_if_needed()
+    opts = f.locator("option").all_inner_texts()
+    match = next((o for o in opts if text in o), None)
+    f.select_option(label=match) if match else f.select_option(index=1)
+    pause(0.3)
+
+
+def click(page, text, exact=False, nth=0):
+    loc = page.get_by_role("button", name=text, exact=exact)
+    if loc.count() == 0:
+        loc = page.get_by_text(text, exact=exact)
+    loc.nth(nth).scroll_into_view_if_needed()
+    loc.nth(nth).click()
+    pause(1.0)
+
+
+def link(page, text, nth=0):
+    page.get_by_role("link", name=text).nth(nth).click()
+    page.wait_for_load_state("networkidle")
+    pause(1.4)
+
+
+def open_request(page, *statuses):
+    """Open the first request row whose status badge is one of `statuses` (Arabic labels)."""
+    for st in statuses:
+        rows = page.locator("tbody tr", has_text=st)
+        if rows.count():
+            rows.first.click()
+            pause(1.8)
+            return
+    raise RuntimeError(f"no request with status {statuses}")
+
+
+def scroll(page, y):
     page.mouse.wheel(0, y)
-    time.sleep(seconds)
+    pause(0.8)
+
+
+def select_by_index(page, locator, idx):
+    locator.select_option(index=idx)
+    pause(0.4)
+
+
+# ----------------------------------------------------------------------------------------------- roles
+def ministry(page):
+    login(page, "ministry.admin")
+    step("ministry dashboard filters", lambda: (click(page, "آخر 7 أيام"), click(page, "الشهر الماضي"), click(page, "هذا الشهر"), scroll(page, 600)))
+    goto(page, "/schools")
+    goto(page, "/insights")
+    step("ministry performance tab", lambda: (click(page, "مؤشر أداء المدارس"), pause(6), page.locator("tbody tr").nth(1).click(), pause(1.5)))
+    goto(page, "/reports")
+    step("ministry central report", lambda: (click(page, "التقرير المركزي"), pause(2.5), scroll(page, 500)))
+    step("ministry requests report", lambda: (click(page, "تقرير الطلبات"), pause(2.5)))
+    goto(page, "/scholarships")
+    step("ministry import results", lambda: (
+        page.locator("textarea").fill("STU-50706, 2290\nSTU-50702, 2188.5\nSTU-50746, 2301"), pause(0.6), click(page, "استيراد", exact=True), pause(1.5)))
+    goto(page, "/messages")
+    step("ministry new circular", lambda: (
+        click(page, "تعميم جديد"), pause(0.8), fill(page, "الموضوع", "تعميم بشأن تقديم طلبات المنح"),
+        fill(page, "النص", "يرجى من المدارس تزويد المديرية بقوائم طلاب الشهادة الثانوية."),
+        click(page, "إرسال", exact=True), pause(1.5)))
+    step("ministry outbox", lambda: (click(page, "الصادر"), pause(1.2), page.locator("button.list-group-item, .list-group-item").first.click(), pause(1.8)))
+    goto(page, "/settings")
+    step("ministry settings view", lambda: scroll(page, 700))
+    goto(page, "/users")
+    step("ministry create user", lambda: (
+        click(page, "حساب جديد"), pick(page, "الدور", "مدير مدرسة") if False else None,
+        fill(page, "اسم المستخدم", "demo.user"), fill(page, "الاسم الكامل", "مستخدم تجريبي"), fill(page, "كلمة المرور الأولية", "Demo@12345")))
+
+
+def directorate(page):
+    login(page, "directorate.admin")
+    step("dir dashboard", lambda: (click(page, "آخر 7 أيام"), click(page, "هذا الشهر"), scroll(page, 600), scroll(page, 600)))
+    goto(page, "/schools")
+    step("open school", lambda: link(page, "فتح المدرسة", nth=0))
+    for tab in ("الصفوف والطلاب", "الحضور والدوام", "جدول الحصص", "النصاب والحصص", "المحصّلات", "الكادر"):
+        step(f"school tab {tab}", lambda t=tab: (link(page, t), scroll(page, 300)))
+    goto(page, "/requests/review")
+    step("filter requests", lambda: (click(page, "المتأخرة فقط") if False else None, page.locator("select").first.select_option(index=2), pause(1), page.locator("select").first.select_option(index=0), pause(1)))
+    page.on("dialog", lambda d: d.accept("تم التواصل وسيتم المتابعة") if d.type == "prompt" else d.accept())
+    step("open request 1", lambda: open_request(page, "قيد المراجعة", "تم التقديم"))
+    step("request comment", lambda: (page.get_by_placeholder("أضف تعليقاً...").fill("نعمل على تأمين البديل هذا الأسبوع"), click(page, "إرسال", exact=True), pause(1.2)))
+    step("request return", lambda: (click(page, "إعادة للتوضيح"), pause(1.5)))
+    step("open submitted request", lambda: open_request(page, "تم التقديم"))
+    step("request review", lambda: (click(page, "بدء المراجعة"), pause(1.3)))
+    step("request approve", lambda: (click(page, "قبول", exact=True), pause(1.3)))
+    step("request start", lambda: (click(page, "بدء التنفيذ"), pause(1.3)))
+    step("request complete", lambda: (click(page, "تم التنفيذ"), pause(1.3)))
+    step("open request to reject", lambda: open_request(page, "قيد المراجعة", "تم التقديم"))
+    step("request reject", lambda: (click(page, "رفض", exact=True), pause(1.5)))
+    goto(page, "/insights")
+    step("insights alerts", lambda: (scroll(page, 500), click(page, "مؤشر أداء المدارس"), pause(6), page.locator("tbody tr").nth(2).click(), pause(1.6)))
+    goto(page, "/scholarships")
+    step("scholarships count", lambda: (page.locator("input[type=number]").nth(1).fill("5"), pause(1.8)))
+    goto(page, "/reports")
+    step("dir reports", lambda: (click(page, "تقرير الطلبات"), pause(2), click(page, "التقرير المركزي"), pause(2), scroll(page, 500)))
+    goto(page, "/settings")
+    step("dir settings edit", lambda: (
+        field(page, "يُعتبر الطلب متأخراً").fill("8") if False else None,
+        page.locator("input[type=number]").nth(14).fill("0.3") if False else None, scroll(page, 900)))
+    goto(page, "/messages")
+    step("dir notice to schools", lambda: (
+        click(page, "رسالة جديدة"), fill(page, "الموضوع", "إشعار بموعد زيارة المدارس"),
+        fill(page, "النص", "ستقوم لجنة من المديرية بزيارة المدارس الأسبوع القادم."), click(page, "إرسال", exact=True), pause(1.5)))
+    goto(page, "/users")
+
+
+def principal(page):
+    login(page, "principal1")
+    page.on("dialog", lambda d: d.accept("سبب تجريبي للعرض") if d.type == "prompt" else d.accept())
+    goto(page, "/staff")
+    step("add employee", lambda: (
+        click(page, "موظف جديد"), fill(page, "الاسم الكامل", "هدى عبد الله العلي"), fill(page, "التخصص", "لغة إنكليزية"),
+        pick(page, "نوع الوظيفة", "معلم"), pick(page, "نوع التعيين", "مثبّت"), fill(page, "سنوات الخبرة", "6"),
+        click(page, "حفظ", exact=True), pause(1.6)))
+    goto(page, "/students")
+    step("add student", lambda: (
+        page.locator("button.sidebar-link", has_text="شعبة").first.click(), pause(1.5),
+        page.locator("button.btn-primary", has_text="طالب").first.click(), pause(0.8),
+        fill(page, "اسم الطالب", "نور خالد الشامي"), fill(page, "ولي الأمر", "خالد الشامي"),
+        click(page, "إضافة", exact=True), pause(1.6)))
+    goto(page, "/attendance")
+    step("attendance date", lambda: page.locator("input[type=date]").fill("2026-11-26"))
+    pause(1.5)
+    step("attendance details", lambda: (page.locator("tbody tr").nth(3).click(), pause(1.6)))
+    step("attendance manual entry", lambda: (
+        fill(page, "السبب", "تعذّر التعرّف على الوجه"), click(page, "تسجيل الحركة"), pause(1.4)))
+    step("attendance corrections tab", lambda: (click(page, "التصحيحات"), pause(1.5)))
+    step("attendance outages tab", lambda: (click(page, "الانقطاعات"), pause(1.2)))
+    step("attendance excel tab", lambda: (click(page, "ملف Excel"), pause(1.2)))
+    goto(page, "/timetable")
+    step("timetable", lambda: (page.locator("select[aria-label='الشعبة']").select_option(index=1), pause(1.8), scroll(page, 300)))
+    goto(page, "/quota")
+    step("quota rows", lambda: (page.locator("tbody tr").nth(1).click(), pause(1.8), scroll(page, 500)))
+    goto(page, "/face-enroll")
+    goto(page, "/grades")
+    step("principal grades", lambda: (page.locator(".list-group-item, tbody tr").first.click(), pause(1.8), scroll(page, 400)))
+    goto(page, "/requests")
+    step("create request", lambda: (
+        click(page, "طلب جديد"), pause(0.6), fill(page, "العنوان", "نقص مدرس رياضيات للبكالوريا"),
+        fill(page, "الوصف", "شاغر مدرس رياضيات للصف الثاني عشر منذ بداية الفصل."),
+        pick(page, "نوع الطلب", "نقص كادر") if False else None,
+        fill(page, "عدد الطلاب المتأثرين", "60"), click(page, "حفظ كمسودة"), pause(1.8)))
+    step("submit request", lambda: (page.locator("tbody tr, .list-group-item").first.click(), pause(1.4), click(page, "تقديم للمديرية"), pause(1.5)))
+    goto(page, "/reports")
+    step("monthly report", lambda: (pause(1.5), page.locator("select[aria-label]").first.select_option(index=1), pause(2.5), scroll(page, 700)))
+    goto(page, "/insights")
+    goto(page, "/messages")
+    step("principal message", lambda: (
+        click(page, "رسالة جديدة") if False else click(page, "جديد"), fill(page, "الموضوع", "طلب زيارة إشرافية"),
+        fill(page, "النص", "نرجو تحديد موعد لزيارة إشرافية للمدرسة."), click(page, "إرسال", exact=True), pause(1.5)))
+    step("principal inbox", lambda: (click(page, "الوارد"), pause(1.2), page.locator(".list-group-item").first.click(), pause(1.5), click(page, "تأكيد الاستلام") if page.get_by_text("تأكيد الاستلام").count() else None))
+    goto(page, "/settings")
+
+
+def teacher(page):
+    login(page, "t1006")
+    goto(page, "/my-schedule")
+    step("teacher week", lambda: (page.locator("button[aria-label], .btn").first.click() if False else None, scroll(page, 400)))
+    goto(page, "/my-attendance")
+    step("teacher attendance", lambda: scroll(page, 400))
+    page.on("dialog", lambda d: d.accept())
+    goto(page, "/grades")
+    step("teacher grades", lambda: (page.locator(".list-group-item, tbody tr").first.click(), pause(1.8), scroll(page, 500)))
+    goto(page, "/reports")
+    step("teacher report", lambda: (pause(2), scroll(page, 500)))
+
+
+def supervisor(page):
+    login(page, "supervisor1")
+    page.on("dialog", lambda d: d.accept("سبب تجريبي للعرض") if d.type == "prompt" else d.accept())
+    goto(page, "/grades")
+    step("open sheet", lambda: (page.get_by_text("الرياضيات — الصف السابع / أ").first.click(), pause(2)))
+    step("correct a score", lambda: (
+        page.get_by_role("button", name="تصحيح", exact=True).first.click(), pause(0.8),
+        page.get_by_label("المحصّلة الصحيحة").fill("88"), pause(0.6),
+        page.get_by_placeholder("سبب التصحيح (إلزامي)").fill("خطأ في جمع العلامات"), pause(0.6),
+        page.get_by_role("button", name="حفظ التصحيح").click(), pause(1.8)))
+    goto(page, "/my-attendance")
 
 
 def run(page):
-    # 0. landing page
-    goto(page, "/welcome", 1)
-    caption(page, "النظام المركزي لإدارة ومتابعة المدارس — جولة على النظام بأدواره المختلفة", 4)
-    goto(page, "/login", 1)
-    caption(page, "تسجيل الدخول بحساب وكلمة سر؛ كل دور بيشوف نطاق بياناته فقط", 4)
-
-    # 1. directorate
-    login(page, "directorate.admin")
-    caption(page, "مدير المديرية: لوحة مؤشرات لكل مدارس المديرية، وتنبيهات تحتاج انتباهه", 5)
-    scroll(page, 520)
-    caption(page, "المؤشرات: الحضور، النصاب، الطلبات المفتوحة والمتأخرة، ووصول التعاميم", 6)
-    scroll(page, 520)
-    caption(page, "كل رقم هون هو نفس رقم التقرير المركزي المصدَّر لنفس الفترة", 5)
-    goto(page, "/requests/review")
-    caption(page, "طلبات المدارس مرتبة بدرجة أولوية قابلة للتفسير — أداة فرز وما بتقرر عن المدير", 6)
-    page.locator("tbody tr, .list-group-item, [role=button]").first.click()
-    time.sleep(2)
-    caption(page, "بالضغط على الطلب: تفاصيله وسبب الدرجة وتاريخه وإجراءات المديرية", 6)
-    goto(page, "/insights")
-    caption(page, "التحليلات الذكية: كشف أنماط الحضور غير الطبيعية، كل تنبيه معه الأرقام والتواريخ", 7)
-    page.get_by_role("button", name="مؤشر أداء المدارس").click()
-    time.sleep(8)
-    caption(page, "مؤشر أداء واحتياج المدارس وترتيبها — للمديرية والوزارة فقط", 6)
-
-    # 2. principal
-    login(page, "principal1")
-    caption(page, "مدير المدرسة: يشوف مدرسته فقط", 4)
-    goto(page, "/attendance")
-    page.locator("input[type=date]").fill("2026-11-26")
-    time.sleep(3)
-    caption(page, "الحضور اليومي: كل موظف بدوامه المتوقع وتصنيفه الآلي مع السبب — النظام ما بيعلن غياباً بنفسه", 8)
-    scroll(page, 300)
-    goto(page, "/insights")
-    caption(page, "مدير المدرسة بيشوف تنبيهات الحضور فقط؛ مؤشر ترتيب المدارس مخفي عنه", 6)
-    goto(page, "/timetable")
-    caption(page, "جدول الحصص: شبكة أيام × حصص مع إسناد المواد للمعلمين", 5)
-
-    # 3. teacher
-    login(page, "t1006")
-    caption(page, "المعلم: يشوف بياناته فقط", 3)
-    goto(page, "/my-schedule")
-    caption(page, "جدولي ونصابي: النصاب المطلوب، المنفّذ، المتبقي، ووقت التدريس", 7)
-
-    # 4. supervisor
-    login(page, "supervisor1")
-    caption(page, "الموجّه: مسؤول عن مراجعة وتصحيح المحصّلات المرفوعة", 4)
-    goto(page, "/grades")
-    page.get_by_text("الرياضيات — الصف السابع / أ").first.click()
-    time.sleep(3)
-    caption(page, "التصحيح بسبب إلزامي، وبيتسجّل بقيمته القديمة والجديدة، وبيوصل إشعار للمعلم", 7)
-    scroll(page, 400)
-
-    # 5. ministry
-    login(page, "ministry.admin")
-    caption(page, "الوزارة: أرقام مجمّعة فقط، وما بتشوف معلومات أي فرد", 5)
-    goto(page, "/messages")
-    caption(page, "التعاميم الوزارية مع تتبّع الفتح والتأكيد لكل مدرسة", 6)
-    caption(page, "انتهت الجولة — شكراً", 3)
+    ministry(page)
+    directorate(page)
+    principal(page)
+    teacher(page)
+    supervisor(page)
 
 
 def main():
@@ -127,18 +264,24 @@ def main():
         f.unlink()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        ctx = browser.new_context(viewport={"width": 1280, "height": 720}, locale="ar",
-                                  record_video_dir=str(RAW), record_video_size={"width": 1280, "height": 720})
+        kw = {} if DRY else {"record_video_dir": str(RAW), "record_video_size": {"width": 1280, "height": 720}}
+        ctx = browser.new_context(viewport={"width": 1280, "height": 720}, locale="ar", **kw)
         page = ctx.new_page()
+        page.set_default_timeout(6000)
         try:
+            goto(page, "/welcome", 1.5)
+            goto(page, "/login", 0.8)
             run(page)
         finally:
             ctx.close()
             browser.close()
+    print(f"\n{len(FAILED)} step(s) failed" + ("" if not FAILED else ":\n  " + "\n  ".join(FAILED)))
+    if DRY:
+        return
     webm = max(RAW.glob("*.webm"), key=lambda f: f.stat().st_mtime)
     out = HERE / "demo.mp4"
-    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(webm), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                    "-crf", "23", str(out)], check=True, capture_output=True)
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(webm), "-vf", f"setpts=PTS/{SPEED}", "-an", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-crf", "24", str(out)], check=True, capture_output=True)
     print("saved", out, round(out.stat().st_size / 1e6, 1), "MB")
 
 
