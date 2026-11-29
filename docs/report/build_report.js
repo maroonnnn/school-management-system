@@ -236,6 +236,7 @@ B([
   "Term results: entry by the teacher, submission, correction by the supervisor and notification of the teacher.",
   "Reports and dashboards: monthly teacher and school reports with approval, requests and central reports, indicators with period and school filters, and export.",
   "Decision support: a school performance and need index and the detection of unusual attendance patterns.",
+  "Scholarship candidates: import of the national baccalaureate results by the ministry and a list of the top students of every baccalaureate class for the directorate.",
 ]);
 H2("Non-functional requirements");
 B([
@@ -257,7 +258,7 @@ TBL("Main technologies", [2600, 6755], ["Layer", "Technology"], [
   ["Deployment", "Docker Compose with an nginx front end (prepared; see Chapter 6)"],
 ]);
 H2("Database design");
-P(`The database contains 40 tables. To keep the diagrams readable they are presented in nine parts, ${figLabel()} to Figure ${chapter}.${figN + 9}, in the order in which they appear below. Foreign keys that point to the users table from author columns, such as created_by or decided_by, are kept as attributes but their lines are omitted. Entities drawn with only an identifier are shown for context and are described in another part.`);
+P(`The database contains 41 tables. To keep the diagrams readable they are presented in nine parts, ${figLabel()} to Figure ${chapter}.${figN + 9}, in the order in which they appear below. Foreign keys that point to the users table from author columns, such as created_by or decided_by, are kept as attributes but their lines are omitted. Entities drawn with only an identifier are shown for context and are described in another part.`);
 FIG("erd_1_organisation", "Entity-relationship diagram, part 1: ministry, directorates, schools and accounts");
 FIG("erd_2_staff", "Entity-relationship diagram, part 2: employees and assignments");
 FIG("erd_3_classes_students", "Entity-relationship diagram, part 3: classes, sections and students");
@@ -305,6 +306,8 @@ P("Mailboxes belong to organisations and not to individuals: the principal and t
 H2("Term results");
 P(`The teacher enters one total between 0 and 100 for each student, subject and term, and the sheet can be submitted only when every student of the section has a result, as shown in ${figLabel()}. After submission the sheet is locked, and only the supervisor can correct a single result. A correction requires a reason, stores the old and the new value together with the author, and sends the teacher a personal notification. Until submission, only the teacher can see the values entered.`);
 FIG("fig_results_workflow", "Term results workflow");
+H2("Scholarship candidates");
+P("The directorate wants to identify the top students of every school that has a baccalaureate class, in order to offer them a financial scholarship. The ranking is based on the total of the national baccalaureate examination, which is issued by the ministry and does not exist in the school data, so the ministry imports it, one line per student with the student number and the total, and a repeated import of the same student and year replaces the earlier value. The ministry sees only the number of imported results per year and never a student. The directorate then opens a page that lists, for each of its schools with a baccalaureate class, the first students by total (three by default, a number that the directorate can change in the settings), with ties sharing the last place, and can export the list to Excel or print it. Every view of the list is recorded in the audit log, and the page states that it helps the decision and awards nothing automatically.");
 H2("Reports and dashboards");
 P("Four reports are available. The monthly teacher report lists each day with its status and reasons, the lessons, the leave, the corrections, the quota and, for contract teachers, an indicative estimate. The principal approves it only after the month has ended and after pending corrections and incomplete registrations are resolved, and days of possible absence must be acknowledged; the approval stores a frozen copy of the figures. The school report summarises every employee, the requests report shows the number and the processing time of requests per school, and the central report gives aggregated figures by directorate and by school without any individual.");
 P("The dashboard shows the number of schools, teachers and students, the attendance rate, the quota completion, the open and overdue requests, the shortage of staff, the share of submitted results, the daily attendance trend, the most frequent types of request, the delivery of circulars and a comparison of schools, with filters for the period and the school. Because the dashboard and the central report call the same function, the figures are identical for the same period, which was verified by comparing their output. Reports are exported to Excel by the server with right-to-left sheets, and to PDF through the print function of the browser with an official header and signature area, which avoids the problems of shaping Arabic text in a server-side PDF generator.");
@@ -446,7 +449,7 @@ TBL("Settings", [3300, 2200, 3855], ["Parameter", "Default", "Meaning"], [
 APPENDIX("Database tables by group");
 TBL("Tables of the database", [2700, 6655], ["Group", "Tables"], [
   ["Organisation and accounts (9)", "ministries, directorates, schools, roles, users, employees, employee_assignments, teacher_profiles, school_deputy_authorizations"],
-  ["Academic structure and timetables (9)", "academic_years, classes, sections, students, student_enrollments, subjects, teaching_assignments, timetables, timetable_periods"],
+  ["Academic structure and timetables (10)", "academic_years, classes, sections, students, student_enrollments, baccalaureate_results, subjects, teaching_assignments, timetables, timetable_periods"],
   ["Attendance (5)", "attendance_events, face_embeddings, attendance_corrections, power_outages, offline_captures"],
   ["Leave, lessons and reports (3)", "employee_leaves, lesson_executions, report_approvals"],
   ["Requests and communication (9)", "school_requests, request_status_history, request_attachments, request_comments, notifications, notification_reads, messages, message_recipients, message_attachments"],

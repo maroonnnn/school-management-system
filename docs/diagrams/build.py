@@ -25,7 +25,7 @@ MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
 ERD_PARTS = [
     ("erd_1_organisation", ["ministries", "directorates", "schools", "roles", "users"]),
     ("erd_2_staff", ["employees", "employee_assignments", "teacher_profiles", "school_deputy_authorizations"]),
-    ("erd_3_classes_students", ["academic_years", "classes", "sections", "students", "student_enrollments"]),
+    ("erd_3_classes_students", ["academic_years", "classes", "sections", "students", "student_enrollments", "baccalaureate_results"]),
     ("erd_4_teaching_timetables", ["subjects", "teaching_assignments", "timetables", "timetable_periods"]),
     ("erd_5_attendance", ["attendance_events", "face_embeddings", "attendance_corrections", "power_outages", "offline_captures"]),
     ("erd_6_leave_lessons_reports", ["employee_leaves", "lesson_executions", "report_approvals"]),

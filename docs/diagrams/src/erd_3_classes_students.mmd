@@ -1,4 +1,5 @@
 erDiagram
+  students ||--o{ baccalaureate_results : student_id
   academic_years ||--o{ classes : academic_year_id
   schools ||--o{ classes : school_id
   sections ||--o{ student_enrollments : section_id
@@ -40,6 +41,15 @@ erDiagram
     date enrollment_date
     date withdrawal_date
     varchar status
+  }
+  baccalaureate_results {
+    bigint id PK
+    bigint student_id FK
+    smallint exam_year
+    numeric total_score
+    numeric max_score
+    bigint imported_by FK
+    timestamptz imported_at
   }
   schools {
     bigint id PK

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Gn32laLSPmh3iVAozEHvkk9RP0cEeDrRYsq3kQF2kFzOA2VNOJOB327kg7rqyKl
+\restrict bnkhLCjp3cYi25Uiae0ySQgRaNCSUG28bRpy4GuTMGjuNc94Ua6BF9WfKrScmG6
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -482,6 +482,44 @@ ALTER TABLE public.audit_logs ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: baccalaureate_results; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.baccalaureate_results (
+    id bigint NOT NULL,
+    student_id bigint NOT NULL,
+    exam_year smallint NOT NULL,
+    total_score numeric(6,1) NOT NULL,
+    max_score numeric(6,1) DEFAULT 2400 NOT NULL,
+    imported_by bigint,
+    imported_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT baccalaureate_results_exam_year_check CHECK (((exam_year >= 2000) AND (exam_year <= 2100))),
+    CONSTRAINT baccalaureate_results_max_score_check CHECK ((max_score > (0)::numeric)),
+    CONSTRAINT baccalaureate_results_total_score_check CHECK ((total_score >= (0)::numeric)),
+    CONSTRAINT chk_bac_total_le_max CHECK ((total_score <= max_score))
+);
+
+
+--
+-- Name: baccalaureate_results_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.baccalaureate_results_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: baccalaureate_results_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.baccalaureate_results_id_seq OWNED BY public.baccalaureate_results.id;
 
 
 --
@@ -1580,6 +1618,13 @@ CREATE VIEW public.v_teacher_quota AS
 
 
 --
+-- Name: baccalaureate_results id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.baccalaureate_results ALTER COLUMN id SET DEFAULT nextval('public.baccalaureate_results_id_seq'::regclass);
+
+
+--
 -- Name: academic_years academic_years_name_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1617,6 +1662,14 @@ ALTER TABLE ONLY public.attendance_events
 
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT audit_logs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: baccalaureate_results baccalaureate_results_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.baccalaureate_results
+    ADD CONSTRAINT baccalaureate_results_pkey PRIMARY KEY (id);
 
 
 --
@@ -1988,6 +2041,14 @@ ALTER TABLE ONLY public.timetables
 
 
 --
+-- Name: baccalaureate_results uq_bac_student_year; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.baccalaureate_results
+    ADD CONSTRAINT uq_bac_student_year UNIQUE (student_id, exam_year);
+
+
+--
 -- Name: classes uq_class_per_year; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2151,6 +2212,13 @@ CREATE INDEX idx_audit_logs_action_time ON public.audit_logs USING btree (action
 --
 
 CREATE INDEX idx_audit_logs_user_time ON public.audit_logs USING btree (user_id, created_at DESC);
+
+
+--
+-- Name: idx_bac_year_score; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_bac_year_score ON public.baccalaureate_results USING btree (exam_year, total_score DESC);
 
 
 --
@@ -2486,6 +2554,22 @@ ALTER TABLE ONLY public.attendance_events
 
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT audit_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: baccalaureate_results baccalaureate_results_imported_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.baccalaureate_results
+    ADD CONSTRAINT baccalaureate_results_imported_by_fkey FOREIGN KEY (imported_by) REFERENCES public.users(id);
+
+
+--
+-- Name: baccalaureate_results baccalaureate_results_student_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.baccalaureate_results
+    ADD CONSTRAINT baccalaureate_results_student_id_fkey FOREIGN KEY (student_id) REFERENCES public.students(id);
 
 
 --
@@ -3060,5 +3144,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Gn32laLSPmh3iVAozEHvkk9RP0cEeDrRYsq3kQF2kFzOA2VNOJOB327kg7rqyKl
+\unrestrict bnkhLCjp3cYi25Uiae0ySQgRaNCSUG28bRpy4GuTMGjuNc94Ua6BF9WfKrScmG6
 
