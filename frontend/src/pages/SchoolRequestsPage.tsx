@@ -13,6 +13,7 @@ export interface RequestRow {
 }
 
 const empty = { requestType: "MAINTENANCE", title: "", description: "", severity: "3", affectedStudents: "0", targetEmployeeId: "" };
+const GRADE_NAMES = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر (البكالوريا)"];
 
 // FR-REQ-01..03, 11, 13 — the school's own requests (principal / authorised deputy)
 function SchoolRequestsPage() {
@@ -21,6 +22,9 @@ function SchoolRequestsPage() {
   const [status, setStatus] = useState("");
   const list = useApi<RequestRow[]>(`/requests${status ? `?status=${status}` : ""}`);
   const teachers = useApi<{ id: number; full_name: string; employee_number: string }[]>("/requests/meta/teachers-without-account");
+  const structure = useApi<{ classes: { gradeLevel: number }[] }>("/academics/structure");
+  const schoolGrades = [...new Set((structure.data?.classes ?? []).map((c) => Number(c.gradeLevel)))].sort((a, b) => a - b);
+  const [grades, setGrades] = useState<number[]>([]);
   const [form, setForm] = useState(empty);
   const [showForm, setShowForm] = useState(false);
   const [msg, setMsg] = useState({ ok: "", err: "" });
@@ -32,11 +36,12 @@ function SchoolRequestsPage() {
     try {
       const r = await apiFetch<{ message: string; data: { id: number } }>("/requests", {
         method: "POST",
-        body: JSON.stringify({ ...form, severity: Number(form.severity), affectedStudents: Number(form.affectedStudents), targetEmployeeId: form.targetEmployeeId || null }),
+        body: JSON.stringify({ ...form, severity: Number(form.severity), affectedStudents: Number(form.affectedStudents), targetEmployeeId: form.targetEmployeeId || null, affectedGrades: grades }),
       });
       setMsg({ ok: `${r.message} — راجعها ثم اضغط «تقديم للمديرية»`, err: "" });
       setShowForm(false);
       setForm(empty);
+      setGrades([]);
       list.reload();
       teachers.reload();
       setParams({ open: String(r.data.id) });
@@ -84,6 +89,19 @@ function SchoolRequestsPage() {
                   </select>
                 </Field>
                 <Field label="عدد الطلاب المتأثرين" col="col-md-4"><input type="number" min={0} className="form-control" value={form.affectedStudents} onChange={set("affectedStudents")} /></Field>
+                <div className="col-12">
+                  <label className="form-label small fw-semibold mb-1">الصفوف المتأثرة (اختياري)</label>
+                  <div className="d-flex flex-wrap gap-3">
+                    {schoolGrades.map((g) => (
+                      <div className="form-check" key={g}>
+                        <input id={`grade-${g}`} type="checkbox" className="form-check-input" checked={grades.includes(g)}
+                          onChange={(e) => setGrades(e.target.checked ? [...grades, g] : grades.filter((x) => x !== g))} />
+                        <label htmlFor={`grade-${g}`} className="form-check-label">الصف {GRADE_NAMES[g] ?? g}</label>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="small text-secondary mt-1">سنة الشهادة (البكالوريا) تأخذ أولوية أعلى حتى لو كان عدد المتأثرين أقل.</div>
+                </div>
               </>
             )}
             <div className="col-12 d-flex gap-2"><button className="btn btn-primary">حفظ كمسودة</button><button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>إلغاء</button></div>

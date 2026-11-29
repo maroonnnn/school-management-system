@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -134,7 +135,10 @@ function SchoolsPage() {
                     <td>{s.employees_count}</td>
                     <td>{s.students_count}</td>
                     <td>{s.is_active ? <span className="badge text-bg-success">فعّالة</span> : <span className="badge text-bg-secondary">موقوفة</span>}</td>
-                    <td><button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(s)}>تعديل</button></td>
+                    <td className="text-nowrap">
+                      {user?.role === "DIRECTORATE_ADMIN" && <Link className="btn btn-sm btn-primary ms-1" to={`/schools/${s.id}/staff`}>فتح المدرسة</Link>}
+                      <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(s)}>تعديل</button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

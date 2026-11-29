@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { ApiError, apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -23,7 +24,8 @@ const emptyStudent = { fullName: "", studentNumber: "", dateOfBirth: "", guardia
 function StudentsPage() {
   const { user } = useAuth();
   const canEdit = user?.role === "SCHOOL_PRINCIPAL" || user?.role === "SCHOOL_DEPUTY";
-  const [schoolId, setSchoolId] = useState<number | null>(user?.schoolId ?? null);
+  const scopedSchool = useScopedSchool();
+  const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const structure = useApi<Structure>(schoolId ? `/academics/structure?schoolId=${schoolId}` : null);
   const [sectionId, setSectionId] = useState<number | null>(null);
   const roster = useApi<Student[]>(sectionId ? `/academics/sections/${sectionId}/students` : null);

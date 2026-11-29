@@ -64,3 +64,25 @@ test("factor contributions add up to the score", () => {
   const r = computePriority({ ...base, severity: 3, affectedStudents: 30, waitingDays: 4, schoolAbsenceRate: 0.03, schoolOpenRequests: 2, sameTypeRecent: 1 });
   assert.equal(Math.round(r.factors.reduce((s, f) => s + f.contribution, 0)), r.score);
 });
+
+// The head of the directorate's example: a maths-teacher shortage for the baccalaureate year (100 students)
+// must outrank the same shortage for a transitional grade (300 students), because a certificate year matters more.
+const importance = { 10: 0.45, 12: 1 } as Record<number, number>;
+test("a certificate-year request outranks a transitional-grade request with more affected students", () => {
+  const common = { ...base, severity: 3, schoolStudents: 600, waitingDays: 5 };
+  const bac = computePriority({ ...common, affectedStudents: 100, affectedGrades: [12], levelImportance: importance[12] });
+  const grade10 = computePriority({ ...common, affectedStudents: 300, affectedGrades: [10], levelImportance: importance[10] });
+  assert.ok(bac.score > grade10.score, `bac ${bac.score} should exceed grade 10 ${grade10.score}`);
+  assert.match(bac.reason, /البكالوريا/);
+});
+
+test("without grades the level factor is left out and the other weights are re-normalised", () => {
+  const withNone = computePriority({ ...base, severity: 5 });
+  assert.equal(withNone.factors.some((f) => f.key === "level"), false);
+  assert.equal(withNone.score, 30); // same as before the level factor existed
+});
+
+test("the highest grade among several decides the level importance label", () => {
+  const r = computePriority({ ...base, severity: 3, affectedStudents: 10, affectedGrades: [10, 12], levelImportance: 1 });
+  assert.match(r.reason, /الصفوف الثاني عشر/);
+});

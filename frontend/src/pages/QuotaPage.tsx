@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -46,7 +47,8 @@ interface Employee { id: number; full_name: string; employee_number: string }
 function QuotaPage() {
   const { user } = useAuth();
   const isPrincipal = user?.role === "SCHOOL_PRINCIPAL";
-  const [schoolId, setSchoolId] = useState<number | null>(user?.schoolId ?? null);
+  const scopedSchool = useScopedSchool();
+  const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const [date, setDate] = useState(todayIso());
   const [openId, setOpenId] = useState<string | null>(null);
   const [msg, setMsg] = useState({ ok: "", err: "" });

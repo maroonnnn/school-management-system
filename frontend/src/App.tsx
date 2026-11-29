@@ -24,6 +24,7 @@ import FaceEnrollPage from "./pages/FaceEnrollPage";
 import KioskPage from "./pages/KioskPage";
 import SchoolRequestsPage from "./pages/SchoolRequestsPage";
 import MessagesPage from "./pages/MessagesPage";
+import SchoolWorkspace from "./pages/SchoolWorkspace";
 
 const roles = (path: string) => NAV_ITEMS.find((i) => i.path === path)?.roles ?? "ALL";
 
@@ -43,6 +44,8 @@ function App() {
           >
             <Route index element={<HomePage />} />
             <Route path="schools" element={<RequireAuth roles={roles("/schools")}><SchoolsPage /></RequireAuth>} />
+            <Route path="schools/:schoolId" element={<Navigate to="staff" replace />} />
+            <Route path="schools/:schoolId/:tab" element={<RequireAuth roles={["DIRECTORATE_ADMIN"]}><SchoolWorkspace /></RequireAuth>} />
             <Route path="staff" element={<RequireAuth roles={roles("/staff")}><StaffPage /></RequireAuth>} />
             <Route path="students" element={<RequireAuth roles={roles("/students")}><StudentsPage /></RequireAuth>} />
             <Route path="attendance" element={<RequireAuth roles={roles("/attendance")}><AttendancePage /></RequireAuth>} />

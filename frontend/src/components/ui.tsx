@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
 
@@ -45,7 +46,8 @@ export interface SchoolOption {
 /** For directorate/ministry users: choose a school. School users don't see it (their school is implied). */
 export function SchoolPicker({ value, onChange }: { value: number | null; onChange: (id: number) => void }) {
   const { user } = useAuth();
-  const needsPicker = user?.role === "DIRECTORATE_ADMIN" || user?.role === "MINISTRY_ADMIN";
+  const scoped = useScopedSchool();
+  const needsPicker = !scoped && (user?.role === "DIRECTORATE_ADMIN" || user?.role === "MINISTRY_ADMIN");
   const { data } = useApi<SchoolOption[]>(needsPicker ? "/schools" : null);
   if (!needsPicker) return null;
   return (

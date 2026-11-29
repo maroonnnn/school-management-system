@@ -162,7 +162,7 @@ export async function listRequests(u: AuthenticatedUser, f: ListFilters) {
 
   const rows = (await pool.query(
     `SELECT sr.id, sr.request_number, sr.school_id, s.name AS school_name, sr.request_type, sr.title, sr.status,
-            sr.severity, sr.affected_students, sr.assigned_department, au.full_name AS assigned_to_name,
+            sr.severity, sr.affected_students, sr.affected_grades, sr.assigned_department, au.full_name AS assigned_to_name,
             to_char(sr.submitted_at AT TIME ZONE 'Asia/Damascus', 'YYYY-MM-DD') AS submitted_date,
             to_char(sr.updated_at AT TIME ZONE 'Asia/Damascus', 'YYYY-MM-DD HH24:MI') AS updated_at,
             EXTRACT(EPOCH FROM now() - COALESCE(sr.submitted_at, sr.created_at)) / 86400 AS waiting_days,
@@ -197,6 +197,8 @@ export async function listRequests(u: AuthenticatedUser, f: ListFilters) {
           schoolAbsenceRate: sc?.absenceRate ?? 0,
           schoolOpenRequests: Math.max(0, (sc?.open ?? 0) - 1),
           sameTypeRecent: Math.max(0, (ctx.sameType.get(`${r.school_id}|${r.request_type}`) ?? 0) - 1),
+          affectedGrades: (r.affected_grades ?? []).map(Number),
+          levelImportance: levelImportance((r.affected_grades ?? []).map(Number), ctx.gradeImportance),
         }, ctx.weights)
       : null;
     // A request returned for clarification is waiting on the school, not the directorate → not "overdue"
@@ -206,11 +208,18 @@ export async function listRequests(u: AuthenticatedUser, f: ListFilters) {
   return f.overdue ? out.filter((r) => r.overdue) : out;
 }
 
+/** Highest importance among the affected grades (settings.grade_importance); null when the school did not say. */
+function levelImportance(grades: number[], table: Record<string, number>): number | null {
+  if (!grades.length) return null;
+  return Math.max(...grades.map((g) => Number(table[String(g)] ?? 0)));
+}
+
 /** Per-school figures the priority needs, computed in bulk. */
 async function priorityContext(schoolIds: number[]) {
-  const settings = await pool.query("SELECT key, value FROM settings WHERE key IN ('request_priority_weights', 'request_overdue_days')");
+  const settings = await pool.query("SELECT key, value FROM settings WHERE key IN ('request_priority_weights', 'request_overdue_days', 'grade_importance')");
   const weights: PriorityWeights = { ...DEFAULT_WEIGHTS, ...(settings.rows.find((s) => s.key === "request_priority_weights")?.value ?? {}) };
   const overdueDays = Number(settings.rows.find((s) => s.key === "request_overdue_days")?.value ?? 7);
+  const gradeImportance = (settings.rows.find((s) => s.key === "grade_importance")?.value ?? {}) as Record<string, number>;
 
   const stats = await pool.query(
     `WITH days AS (
@@ -245,6 +254,7 @@ async function priorityContext(schoolIds: number[]) {
   return {
     weights,
     overdueDays,
+    gradeImportance,
     schools: new Map(stats.rows.map((r) => [Number(r.id), { students: r.students, open: r.open, absenceRate: Number(r.absence_rate) }])),
     sameType: new Map(sameType.rows.map((r) => [`${r.school_id}|${r.request_type}`, r.n])),
   };

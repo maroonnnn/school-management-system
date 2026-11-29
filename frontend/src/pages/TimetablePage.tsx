@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -17,7 +18,8 @@ interface Teacher { assignment_id: number; full_name: string; position_type: str
 function TimetablePage() {
   const { user } = useAuth();
   const canEdit = user?.role === "SCHOOL_PRINCIPAL" || user?.role === "SCHOOL_DEPUTY";
-  const [schoolId, setSchoolId] = useState<number | null>(user?.schoolId ?? null);
+  const scopedSchool = useScopedSchool();
+  const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const [sectionId, setSectionId] = useState("");
   const [editing, setEditing] = useState<{ day: number; period: number } | null>(null);
   const [msg, setMsg] = useState({ ok: "", err: "" });

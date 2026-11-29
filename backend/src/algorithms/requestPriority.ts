@@ -1,6 +1,6 @@
 /**
  * FR-ALG-02 / 03 / 04, FR-REQ-15 / 16 / 17
- * Priority score 0–100 of an open request = weighted sum of five factors, each normalised to [0, 1].
+ * Priority score 0–100 of an open request = weighted sum of six factors, each normalised to [0, 1].
  * Pure function — computed at display time (never stored, because waiting time changes every day).
  * The score only helps ordering; it never accepts or rejects anything (FR-REQ-17).
  */
@@ -11,6 +11,7 @@ export interface PriorityWeights {
   waiting: number;
   fragility: number;
   repetition: number;
+  level: number;
 }
 
 export interface PriorityInput {
@@ -22,6 +23,8 @@ export interface PriorityInput {
   schoolAbsenceRate: number;   // 0–1, share of "possible absence" staff-days in the last 30 days
   schoolOpenRequests: number;  // other open requests of the same school
   sameTypeRecent: number;      // same-type requests from the same school in the last 180 days (excluding this one)
+  affectedGrades?: number[];   // grades the problem touches (e.g. [12] = baccalaureate year)
+  levelImportance?: number | null; // 0–1, the highest importance among those grades (settings); null/absent = not specified
 }
 
 export interface PriorityResult {
@@ -31,7 +34,7 @@ export interface PriorityResult {
   reason: string;              // Arabic explanation of what raised the score (FR-ALG-03)
 }
 
-export const DEFAULT_WEIGHTS: PriorityWeights = { severity: 0.3, affected: 0.2, waiting: 0.2, fragility: 0.15, repetition: 0.15 };
+export const DEFAULT_WEIGHTS: PriorityWeights = { severity: 0.3, affected: 0.2, waiting: 0.2, fragility: 0.15, repetition: 0.15, level: 0.25 };
 
 const clamp01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
 
@@ -46,7 +49,17 @@ export function normaliseFactors(i: PriorityInput): Record<keyof PriorityWeights
     fragility: clamp01((clamp01(i.schoolAbsenceRate / 0.1) + clamp01(i.schoolOpenRequests / 5)) / 2),
     // the same need keeps coming back: 3 earlier same-type requests → 1
     repetition: clamp01(i.sameTypeRecent / 3),
+    // educational weight of the affected level: a certificate year outweighs a transitional one even with fewer students
+    level: clamp01(i.levelImportance ?? 0),
   };
+}
+
+const GRADE_NAMES = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر"];
+export function gradesLabel(grades: number[]): string {
+  const g = [...grades].sort((a, b) => b - a);
+  if (!g.length) return "صفاً غير محدد";
+  const names = g.map((x) => (x === 12 ? "الثاني عشر (البكالوريا)" : GRADE_NAMES[x] ?? String(x)));
+  return `${g.length > 1 ? "الصفوف" : "الصف"} ${names.join(" و")}`;
 }
 
 function describe(key: keyof PriorityWeights, i: PriorityInput): string {
@@ -56,12 +69,14 @@ function describe(key: keyof PriorityWeights, i: PriorityInput): string {
     case "waiting": return `ينتظر منذ ${Math.floor(i.waitingDays)} يوماً`;
     case "fragility": return `مدرسة هشّة (غياب محتمل ${Math.round(i.schoolAbsenceRate * 100)}%، ${i.schoolOpenRequests} طلبات مفتوحة أخرى)`;
     case "repetition": return `تكرّر نفس النوع ${i.sameTypeRecent} مرات خلال 6 أشهر`;
+    case "level": return `يمسّ ${gradesLabel(i.affectedGrades ?? [])}`;
   }
 }
 
 export function computePriority(input: PriorityInput, weights: PriorityWeights = DEFAULT_WEIGHTS): PriorityResult {
   const f = normaliseFactors(input);
-  const keys = Object.keys(DEFAULT_WEIGHTS) as (keyof PriorityWeights)[];
+  // when the school did not say which grades are affected, the level factor is left out and the other weights are re-normalised
+  const keys = (Object.keys(DEFAULT_WEIGHTS) as (keyof PriorityWeights)[]).filter((k) => k !== "level" || input.levelImportance != null);
   const totalWeight = keys.reduce((s, k) => s + Math.max(0, weights[k] ?? 0), 0) || 1;
   const factors = keys.map((k) => {
     const w = Math.max(0, weights[k] ?? 0) / totalWeight;

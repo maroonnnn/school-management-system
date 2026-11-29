@@ -37,6 +37,7 @@ function SettingsPage() {
   const rules = ((valueOf("permanent_quota_rules") as Rule[]) ?? []).slice().sort((a, b) => a.minYears - b.minYears);
   const times = (valueOf("period_times") as Record<string, string>) ?? {};
   const weights = (valueOf("request_priority_weights") as Record<string, number>) ?? {};
+  const gradeImp = (valueOf("grade_importance") as Record<string, number>) ?? {};
   const saveBtn = (k: string) => canEdit ? <button className="btn btn-sm btn-primary" disabled={!(k in drafts)} onClick={() => save(k)}>حفظ</button> : null;
 
   return (
@@ -94,11 +95,25 @@ function SettingsPage() {
             {saveBtn("request_priority_weights")}
           </div>
           <div className="row g-2">
-            {([["severity", "الخطورة"], ["affected", "عدد المتأثرين"], ["waiting", "مدة الانتظار"], ["fragility", "هشاشة المدرسة"], ["repetition", "تكرار الطلب"]] as const).map(([k, label]) => (
+            {([["severity", "الخطورة"], ["affected", "عدد المتأثرين"], ["waiting", "مدة الانتظار"], ["fragility", "هشاشة المدرسة"], ["repetition", "تكرار الطلب"], ["level", "أهمية الصف المتأثر"]] as const).map(([k, label]) => (
               <div className="col-6 col-md" key={k}>
                 <label className="form-label small mb-0">{label}</label>
                 <input type="number" min={0} max={1} step={0.05} className="form-control form-control-sm" disabled={!canEdit}
                   value={weights[k] ?? 0} onChange={(e) => setDraft("request_priority_weights", { ...weights, [k]: Number(e.target.value) })} />
+              </div>
+            ))}
+          </div>
+          <h3 className="h6 fw-bold mt-3 mb-1">الأهمية التعليمية لكل صف</h3>
+          <div className="d-flex justify-content-between align-items-center mb-1">
+            <span className="small text-secondary">من 0 إلى 1؛ سنة الشهادة (12) الأعلى. تُستخدم لما تحدد المدرسة الصفوف المتأثرة بالطلب.</span>
+            {saveBtn("grade_importance")}
+          </div>
+          <div className="row g-2 mb-2">
+            {Array.from({ length: 12 }, (_, i) => i + 1).map((g) => (
+              <div className="col-4 col-md-2" key={g}>
+                <label className="form-label small mb-0">الصف {g}</label>
+                <input type="number" min={0} max={1} step={0.05} className="form-control form-control-sm" disabled={!canEdit}
+                  value={gradeImp[String(g)] ?? 0} onChange={(e) => setDraft("grade_importance", { ...gradeImp, [String(g)]: Number(e.target.value) })} />
               </div>
             ))}
           </div>
