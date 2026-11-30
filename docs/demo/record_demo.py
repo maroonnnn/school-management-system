@@ -19,8 +19,9 @@ from playwright.sync_api import sync_playwright
 BASE = "http://localhost:5173"
 HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
+EXAM_PDF = RAW / "exam.pdf"
 PASSWORD = "Test@1234"
-SPEED = 1.8          # final video is this many times faster than the recording
+SPEED = 1.3          # final video is this many times faster than the recording
 DRY = "--dry" in sys.argv
 FAILED: list[str] = []
 
@@ -171,6 +172,9 @@ def directorate(page):
         field(page, "يُعتبر الطلب متأخراً").fill("8") if False else None,
         page.locator("input[type=number]").nth(14).fill("0.3") if False else None, scroll(page, 900)))
     goto(page, "/messages")
+    step("dir forwards the ministry circular", lambda: (
+        page.locator("button.list-group-item", has_text="تعميم").first.click(), pause(1.5),
+        click(page, "إحالة للمدارس"), pause(2), click(page, "إرسال", exact=True), pause(1.8)))
     step("dir notice to schools", lambda: (
         click(page, "رسالة جديدة"), fill(page, "الموضوع", "إشعار بموعد زيارة المدارس"),
         fill(page, "النص", "ستقوم لجنة من المديرية بزيارة المدارس الأسبوع القادم."), click(page, "إرسال", exact=True), pause(1.5)))
@@ -216,6 +220,8 @@ def principal(page):
     step("submit request", lambda: (page.locator("tbody tr, .list-group-item").first.click(), pause(1.4), click(page, "تقديم للمديرية"), pause(1.5)))
     goto(page, "/reports")
     step("monthly report", lambda: (pause(1.5), page.locator("select[aria-label]").first.select_option(index=1), pause(2.5), scroll(page, 700)))
+    goto(page, "/exam-papers")
+    step("principal receives the exam paper", lambda: (pause(1.2), click(page, "تم الاستلام"), pause(1.5)))
     goto(page, "/insights")
     goto(page, "/messages")
     step("principal message", lambda: (
@@ -236,6 +242,13 @@ def teacher(page):
     step("teacher grades", lambda: (page.locator(".list-group-item, tbody tr").first.click(), pause(1.8), scroll(page, 500)))
     goto(page, "/reports")
     step("teacher report", lambda: (pause(2), scroll(page, 500)))
+    goto(page, "/exam-papers")
+    EXAM_PDF.write_bytes(b"%PDF-1.4 demo question paper " * 40)
+    step("teacher sends an exam paper", lambda: (
+        click(page, "إرسال نموذج جديد"), pause(0.6), page.locator("select").nth(1).select_option(index=1), pause(0.4),
+        fill(page, "العنوان", "فحص الفصل الأول — الجبر"), fill(page, "ملاحظات للمدير", "الورقة جاهزة للطباعة"),
+        page.locator("input[type=file]").set_input_files(str(EXAM_PDF)), pause(0.8),
+        click(page, "إرسال إلى المدير"), pause(2)))
 
 
 def supervisor(page):
@@ -254,8 +267,8 @@ def supervisor(page):
 def run(page):
     ministry(page)
     directorate(page)
+    teacher(page)      # before the principal, so the principal receives the paper the teacher just sent
     principal(page)
-    teacher(page)
     supervisor(page)
 
 
