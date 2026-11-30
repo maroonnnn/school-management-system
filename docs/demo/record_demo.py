@@ -116,7 +116,8 @@ def select_by_index(page, locator, idx):
 def ministry(page):
     login(page, "ministry.admin")
     step("ministry dashboard filters", lambda: (click(page, "آخر 7 أيام"), click(page, "الشهر الماضي"), click(page, "هذا الشهر"), scroll(page, 600)))
-    goto(page, "/schools")
+    goto(page, "/directorates", 6)
+    step("ministry open directorate", lambda: (page.get_by_role("heading", name="مديرية تربية ريف دمشق").click(), pause(2), scroll(page, 500)))
     goto(page, "/insights")
     step("ministry performance tab", lambda: (click(page, "مؤشر أداء المدارس"), pause(6), page.locator("tbody tr").nth(1).click(), pause(1.5)))
     goto(page, "/reports")

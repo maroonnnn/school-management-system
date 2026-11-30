@@ -34,7 +34,7 @@ router.get(
   handle<AuthRequest>(async (req, res) => {
     const u = req.user!;
     const result = u.role === "MINISTRY_ADMIN"
-      ? await pool.query("SELECT id, name FROM directorates ORDER BY name")
+      ? await pool.query("SELECT id, name, phone FROM directorates ORDER BY name")
       : await pool.query("SELECT id, name FROM directorates WHERE id = $1", [u.directorateId]);
     res.json({ success: true, data: result.rows });
   })

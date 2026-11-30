@@ -23,10 +23,13 @@ interface School {
 const empty = { name: "", schoolCode: "", address: "", phone: "", stage: "", directorateId: "", isActive: true };
 
 // FR-DATA-01
-function SchoolsPage() {
+function SchoolsPage({ fixedDirectorateId }: { fixedDirectorateId?: number } = {}) {
   const { user } = useAuth();
   const isMinistry = user?.role === "MINISTRY_ADMIN";
-  const { data, loading, error, reload } = useApi<School[]>("/schools");
+  const all = useApi<School[]>("/schools");
+  const { loading, error, reload } = all;
+  // inside a directorate page (ministry) only that directorate's schools are shown and new schools belong to it
+  const data = fixedDirectorateId ? all.data?.filter((s) => Number(s.directorate_id) === fixedDirectorateId) : all.data;
   const directorates = useApi<{ id: number; name: string }[]>(isMinistry ? "/schools/directorates" : null);
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -48,7 +51,7 @@ function SchoolsPage() {
     setSaving(true);
     setMsg({ ok: "", err: "" });
     try {
-      const body = JSON.stringify({ ...form, stage: Number(form.stage), directorateId: form.directorateId ? Number(form.directorateId) : undefined });
+      const body = JSON.stringify({ ...form, stage: Number(form.stage), directorateId: fixedDirectorateId ?? (form.directorateId ? Number(form.directorateId) : undefined) });
       const r = await apiFetch<{ message: string }>(editingId ? `/schools/${editingId}` : "/schools", {
         method: editingId ? "PUT" : "POST",
         body,
@@ -68,10 +71,10 @@ function SchoolsPage() {
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
 
   return (
-    <div className="container-fluid p-3 p-lg-4">
+    <div className={fixedDirectorateId ? "" : "container-fluid p-3 p-lg-4"}>
       <PageHeader
-        title="المدارس"
-        subtitle={isMinistry ? "جميع مدارس الوزارة" : "مدارس مديريتك"}
+        title={fixedDirectorateId ? "إدارة مدارس المديرية" : "المدارس"}
+        subtitle={fixedDirectorateId ? "إضافة المدارس وتعديلها" : "مدارس مديريتك"}
         actions={
           <button className="btn btn-primary" onClick={() => { setForm(empty); setEditingId(null); setShowForm((s) => !s); }}>
             <i className="bi bi-plus-lg ms-1"></i>مدرسة جديدة
@@ -95,7 +98,7 @@ function SchoolsPage() {
                 {Object.entries(STAGE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </Field>
-            {isMinistry && (
+            {isMinistry && !fixedDirectorateId && (
               <Field label="المديرية *" col="col-md-3">
                 <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
                   <option value="">اختر...</option>
