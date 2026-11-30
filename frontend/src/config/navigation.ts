@@ -143,6 +143,14 @@ export const NAV_ITEMS: NavItem[] = [
     group: "followup",
   },
   {
+    path: "/exam-papers",
+    label: "نماذج الأسئلة",
+    icon: "bi-file-earmark-lock",
+    description: "المعلم يرسل نموذج أسئلة المذاكرة أو الفحص مباشرة إلى المدير، والمدير يستلمه أو يعيده للتعديل — سرّي.",
+    roles: ["TEACHER", "SCHOOL_PRINCIPAL"],
+    group: "followup",
+  },
+  {
     path: "/users",
     label: "الحسابات",
     icon: "bi-person-gear",
