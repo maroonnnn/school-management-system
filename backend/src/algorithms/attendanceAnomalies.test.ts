@@ -69,6 +69,14 @@ test("ALG-11: weekly absence z-score above 2 for two consecutive weeks → schoo
   assert.match(a[0]!.reason, /Z =/);
 });
 
+test("ALG-11: both spike weeks use the same baseline, so a two-week spike is not hidden by its own first week", () => {
+  const days = school(SUNDAYS, [1, 1, 1, 1, 8, 6]); // 5% baseline, then 40% and 30%
+  const a = detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE");
+  assert.equal(a.length, 1);
+  assert.equal(a[0]!.evidence.baselineMean, 5); // the four weeks before the first spike week
+  assert.ok(Number(a[0]!.evidence.z2) > 2);
+});
+
 test("ALG-11: a single bad week is not an alert", () => {
   const days = school(SUNDAYS, [1, 1, 2, 1, 1, 7]);
   assert.equal(detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE").length, 0);

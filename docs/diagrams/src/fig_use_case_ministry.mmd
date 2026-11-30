@@ -1,0 +1,16 @@
+flowchart LR
+  MIN(["Ministry<br/>administrator"])
+  subgraph SYS["Ministry"]
+    U18["Browse directorates and their<br/>aggregated figures"]
+    U1["View indicators and<br/>school ranking"]
+    U2["Review attendance<br/>anomaly alerts"]
+    U3["Send circulars to the<br/>directorates, track delivery"]
+    U20["Import baccalaureate<br/>results"]
+    U12["Export reports<br/>(Excel and PDF)"]
+  end
+  MIN --- U18
+  MIN --- U1
+  MIN --- U2
+  MIN --- U3
+  MIN --- U20
+  MIN --- U12

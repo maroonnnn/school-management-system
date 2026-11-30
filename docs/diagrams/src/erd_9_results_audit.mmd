@@ -1,4 +1,7 @@
 erDiagram
+  schools ||--o{ exam_papers : school_id
+  sections ||--o{ exam_papers : section_id
+  subjects ||--o{ exam_papers : subject_id
   term_results ||--o{ result_corrections : result_id
   teaching_assignments ||--o{ result_sheets : teaching_assignment_id
   student_enrollments ||--o{ term_results : enrollment_id
@@ -26,6 +29,19 @@ erDiagram
     bigint corrected_by FK
     timestamptz corrected_at
   }
+  exam_papers {
+    bigint id PK
+    bigint school_id FK
+    bigint uploader_user_id FK
+    varchar kind
+    bigint subject_id FK
+    bigint section_id FK
+    smallint term
+    date exam_date
+    varchar title
+    text notes
+    bigint decided_by FK
+  }
   audit_logs {
     bigint id PK
     bigint user_id FK
@@ -35,7 +51,16 @@ erDiagram
     jsonb details
     varchar ip_address
   }
+  schools {
+    bigint id PK
+  }
+  sections {
+    bigint id PK
+  }
   student_enrollments {
+    bigint id PK
+  }
+  subjects {
     bigint id PK
   }
   teaching_assignments {

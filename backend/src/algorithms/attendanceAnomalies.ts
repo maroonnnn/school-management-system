@@ -111,9 +111,12 @@ function schoolSpike(days: AnomalyDay[], o: AnomalyOptions): AnomalyAlert[] {
       weekly.set(w, t);
     }
     const rate = (w: string) => { const t = weekly.get(w); return t && t.duty ? (t.absent / t.duty) * 100 : null; };
+    // Both weeks are compared with the SAME baseline: the weeks before the first of the two. (Comparing the second week with the
+    // weeks before it would put the first spike week into its own baseline and hide a two-week spike.)
+    const firstWeek = shift(lastWeek, -7);
     const check = (w: string) => {
       const x = rate(w);
-      const base = Array.from({ length: o.baselineWeeks }, (_, k) => rate(shift(w, -7 * (k + 1)))).filter((v): v is number => v != null);
+      const base = Array.from({ length: o.baselineWeeks }, (_, k) => rate(shift(firstWeek, -7 * (k + 1)))).filter((v): v is number => v != null);
       if (x == null || base.length < o.baselineWeeks) return null;
       const m = mean(base);
       const s = Math.max(sd(base), o.minSdPoints);

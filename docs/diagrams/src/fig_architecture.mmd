@@ -8,15 +8,15 @@ flowchart LR
   subgraph APP["Application server"]
     direction TB
     MW["Middleware<br/>JWT, role check, scope isolation,<br/>audit log, login lockout"]
-    RT["Routes<br/>auth, users, schools, employees,<br/>academics, schedule, attendance,<br/>face, requests, messages, grades,<br/>reports, dashboard, analytics"]
+    RT["Routes<br/>auth, users, schools, employees,<br/>academics, schedule, attendance,<br/>face, requests, messages, grades,<br/>exam papers, scholarships,<br/>reports, dashboard, analytics"]
     SV["Services<br/>business rules and SQL"]
     AL["Pure algorithms (unit tested)<br/>attendance classifier, request priority,<br/>school performance index,<br/>anomaly detection"]
     MW --> RT --> SV --> AL
   end
   subgraph STORE["Data"]
     direction TB
-    DB[("PostgreSQL<br/>41 tables, triggers, views")]
-    FS[("File storage<br/>request and message<br/>attachments")]
+    DB[("PostgreSQL<br/>42 tables, triggers, views")]
+    FS[("File storage<br/>request, message and<br/>(encrypted) exam paper files")]
   end
   FACE["Face service<br/>Python, FastAPI<br/>OpenCV YuNet and SFace"]
   CLIENT -->|"HTTPS, JSON, bearer token"| APP

@@ -32,7 +32,7 @@ ERD_PARTS = [
     ("erd_7_requests", ["school_requests", "request_status_history", "request_attachments", "request_comments"]),
     ("erd_8_messages_notifications", ["messages", "message_recipients", "message_attachments", "notifications",
                                       "notification_reads"]),
-    ("erd_9_results_audit", ["result_sheets", "term_results", "result_corrections", "audit_logs"]),
+    ("erd_9_results_audit", ["result_sheets", "term_results", "result_corrections", "exam_papers", "audit_logs"]),
 ]
 SKIP_COLS = {"created_at", "updated_at"}
 MAX_PLAIN_COLS = 5
