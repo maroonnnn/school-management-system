@@ -154,8 +154,8 @@ const fp = (text) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing
 front.push(
   frontHeading("Abstract"),
   fp("Ministries and local directorates supervise many schools, yet the information needed to do so, such as attendance, teaching load and pending needs, is usually collected on paper and arrives late and inconsistently. This project designed and implemented a central web system that connects a ministry, its directorates and their schools, in which every user sees only the data within the user's own scope."),
-  fp("The system records staff attendance, optionally by face recognition with a liveness check, and classifies each working day automatically with a plain-language reason. It tracks the weekly teaching quota of permanent and contract teachers, manages school requests with an explainable priority score, delivers circulars with tracking of opening and acknowledgement, and lets a supervisor correct submitted term results with a logged reason. Reports and dashboards use the same functions, so their figures agree, and results can be exported to Excel or printed to PDF in Arabic. Two local and transparent statistical components rank schools and detect unusual attendance patterns, and no automated administrative action is ever taken."),
-  fp("The system uses Node.js, PostgreSQL, React and a separate Python face service, and critical rules, such as the immutability of raw attendance events, sent messages and submitted results, are enforced by database triggers. The attendance kiosk keeps working when the internet connection is lost: it stores encrypted captures on the device and the server verifies them after synchronisation. The system was verified with 64 unit tests and more than 290 API and database test cases. The calibration of the face-matching threshold with real volunteers remains future work."),
+  fp("The system records staff attendance, optionally by face recognition with a liveness check, and classifies each working day automatically with a plain-language reason. It tracks the weekly teaching quota of permanent and contract teachers, manages school requests with an explainable priority score, delivers circulars from the ministry to the directorates, which forward them to their schools, with tracking of opening and acknowledgement, receives the question papers of quizzes and exams from teachers confidentially, and lets a supervisor correct submitted term results with a logged reason. Reports and dashboards use the same functions, so their figures agree, and results can be exported to Excel or printed to PDF in Arabic. Two local and transparent statistical components rank schools and detect unusual attendance patterns, and no automated administrative action is ever taken."),
+  fp("The system uses Node.js, PostgreSQL, React and a separate Python face service, and critical rules, such as the immutability of raw attendance events, sent messages and submitted results, are enforced by database triggers. The attendance kiosk keeps working when the internet connection is lost: it stores encrypted captures on the device and the server verifies them after synchronisation. The system was verified with 65 unit tests and more than 340 API and database test cases. The calibration of the face-matching threshold with real volunteers remains future work."),
   new Paragraph({ pageBreakBefore: true, spacing: { after: 240 }, children: [run("Contents", { bold: true, size: 28 })] }),
   new TableOfContents("Contents", { hyperlink: true, headingStyleRange: "1-2" }),
   new Paragraph({ pageBreakBefore: true, spacing: { after: 240 }, children: [run("List of Figures", { bold: true, size: 28 })] }),
@@ -180,13 +180,15 @@ B([
   "records staff attendance, including attendance by face recognition without storing face images, and classifies each day automatically with an explanation;",
   "calculates the weekly teaching quota of permanent and contract teachers from approved timetables, leave and actual attendance;",
   "manages school requests through a defined life cycle and orders them by an explainable priority score;",
-  "delivers circulars from the ministry and directorates and tracks which school opened and acknowledged them;",
+  "delivers circulars from the ministry to the directorates, which forward them to their schools, and tracks which recipient opened and acknowledged them;",
+  "lets a teacher send the question paper of a quiz or an exam directly and confidentially to the principal of the school;",
+  "lists, for each directorate, the top baccalaureate students of its schools from the examination results of the ministry, as scholarship candidates;",
   "allows teachers to submit term results that only a supervisor can correct, with a logged reason and a notification to the teacher;",
   "produces consistent reports and dashboards, with export to Excel and printing to PDF in Arabic;",
   "supports decisions with transparent statistics, namely a school performance index and the detection of unusual attendance patterns, without taking any automatic action.",
 ]);
 H2("Scope and limitations");
-P("The system was developed and demonstrated with generated data for one ministry, one directorate and five schools, as no real personal data was used. Payroll is outside the scope: for contract teachers the system only displays an indicative estimate of the payment for executed lessons. Attendance without an internet connection is supported by the installable kiosk, but it was tested with a stand-in face service and not with a real camera, and the face-matching threshold was set from the published characteristics of the model and not yet calibrated with a group of volunteers.");
+P("The system was developed and demonstrated with generated data for one ministry, two directorates (Damascus and Rif Dimashq) and eight schools, one of them a primary school, as no real personal data was used. Payroll is outside the scope: for contract teachers the system only displays an indicative estimate of the payment for executed lessons. Attendance without an internet connection is supported by the installable kiosk, but it was tested with a stand-in face service and not with a real camera, and the face-matching threshold was set from the published characteristics of the model and not yet calibrated with a group of volunteers.");
 H2("Organisation of the report");
 P("Chapter 2 presents the background: the structure of the education system that the project serves, attendance technologies, the security techniques that are used, and the idea of explainable decision support. Chapter 3 describes the stakeholders, the requirements and the design of the architecture, the database and the security. Chapter 4 explains how each module was implemented. Chapter 5 reports the testing and the results. Chapter 6 evaluates the work against the objectives, and Chapter 7 concludes and suggests future work. The appendices list the configurable parameters, the database tables and the organisation of the source code.");
 
@@ -213,17 +215,18 @@ H1("Requirements and System Design");
 H2("Stakeholders and roles");
 P("The system serves seven roles. The ministry administrator sees only aggregated figures and never information about individuals. The directorate administrator sees the schools of the directorate, reviews their requests and configures the local parameters. Within a school, the principal manages staff, students, timetables and attendance, the deputy principal helps with a subset of these tasks when authorised by the principal, the supervisor handles term results, teachers see only their own schedule, attendance and results, and administrative staff can use the attendance kiosk.");
 TBL("User roles and their data scope", [2200, 2300, 4855], ["Role", "Data scope", "Main functions"], [
-  ["Ministry administrator", "Aggregated data of all directorates", "Indicators, school ranking, circulars, aggregated and requests reports"],
-  ["Directorate administrator", "Schools of the directorate", "Review and decide on requests, create teacher accounts, settings, circulars, reports"],
-  ["School principal", "Own school", "Staff, students, timetables, attendance, face enrolment, corrections, report approval, requests"],
+  ["Ministry administrator", "Aggregated data of all directorates", "Browse the directorates, indicators, school ranking, circulars to the directorates, import of baccalaureate results, aggregated and requests reports"],
+  ["Directorate administrator", "Schools of the directorate", "Open a school, review and decide on requests, create teacher accounts, settings, forward circulars to the schools, scholarship candidates, reports"],
+  ["School principal", "Own school", "Staff, students, timetables, attendance, face enrolment, corrections, report approval, requests, receiving question papers"],
   ["Deputy principal", "Own school (when authorised)", "Staff and student data, timetables, proposing attendance corrections, requests"],
   ["Supervisor", "Own school", "Review and correct submitted term results"],
-  ["Teacher", "Own data only", "Own schedule, quota and attendance, entering and submitting term results"],
+  ["Teacher", "Own data only", "Own schedule, quota and attendance, entering and submitting term results, sending question papers to the principal"],
   ["Administrative staff", "Own data only", "Check-in at the attendance kiosk"],
 ]);
 H2("Functional requirements");
-P(`The functional requirements are grouped by module and illustrated by the use-case diagrams in ${figLabel()}, Figure ${chapter}.${figN + 2} and Figure ${chapter}.${figN + 3}.`);
-FIG("fig_use_case_central", "Use cases of the ministry and directorate administrators", 330);
+P(`The functional requirements are grouped by module and illustrated by the use-case diagrams in ${figLabel()}, Figure ${chapter}.${figN + 2}, Figure ${chapter}.${figN + 3} and Figure ${chapter}.${figN + 4}.`);
+FIG("fig_use_case_ministry", "Use cases of the ministry administrator", 470);
+FIG("fig_use_case_directorate", "Use cases of the directorate administrator", 540);
 FIG("fig_use_case_school_management", "Use cases of the school principal and deputy principal", 330);
 FIG("fig_use_case_school_users", "Use cases of teachers, supervisors and administrative staff", 330);
 B([
@@ -232,8 +235,9 @@ B([
   "Attendance: raw events from the kiosk or manual entry, daily classification, corrections, power-outage records and a monthly Excel file.",
   "Face recognition: enrolment by the principal and automatic check-in with a liveness challenge.",
   "School requests: creation, review, decision, execution and closing, with attachments, comments, notifications and an explainable priority.",
-  "Messages: circulars, notices and messages between the three levels, with tracking of opening and acknowledgement.",
+  "Messages: circulars from the ministry to the directorates, forwarded by each directorate to its schools, notices and messages, with tracking of opening and acknowledgement.",
   "Term results: entry by the teacher, submission, correction by the supervisor and notification of the teacher.",
+  "Question papers: a teacher sends the paper of a quiz or an exam to the principal, who receives it or returns it with a reason; the file is encrypted and visible only to the two of them.",
   "Reports and dashboards: monthly teacher and school reports with approval, requests and central reports, indicators with period and school filters, and export.",
   "Decision support: a school performance and need index and the detection of unusual attendance patterns.",
   "Scholarship candidates: import of the national baccalaureate results by the ministry and a list of the top students of every baccalaureate class for the directorate.",
@@ -258,20 +262,20 @@ TBL("Main technologies", [2600, 6755], ["Layer", "Technology"], [
   ["Deployment", "Docker Compose with an nginx front end (prepared; see Chapter 6)"],
 ]);
 H2("Database design");
-P(`The database contains 41 tables. To keep the diagrams readable they are presented in nine parts, ${figLabel()} to Figure ${chapter}.${figN + 9}, in the order in which they appear below. Foreign keys that point to the users table from author columns, such as created_by or decided_by, are kept as attributes but their lines are omitted. Entities drawn with only an identifier are shown for context and are described in another part.`);
+P(`The database contains 42 tables. To keep the diagrams readable they are presented in nine parts, ${figLabel()} to Figure ${chapter}.${figN + 9}, in the order in which they appear below. Foreign keys that point to the users table from author columns, such as created_by or decided_by, are kept as attributes but their lines are omitted. Entities drawn with only an identifier are shown for context and are described in another part.`);
 FIG("erd_1_organisation", "Entity-relationship diagram, part 1: ministry, directorates, schools and accounts");
 FIG("erd_2_staff", "Entity-relationship diagram, part 2: employees and assignments");
-FIG("erd_3_classes_students", "Entity-relationship diagram, part 3: classes, sections and students");
+FIG("erd_3_classes_students", "Entity-relationship diagram, part 3: classes, sections, students and baccalaureate results");
 FIG("erd_4_teaching_timetables", "Entity-relationship diagram, part 4: subjects, teaching assignments and timetables");
 FIG("erd_5_attendance", "Entity-relationship diagram, part 5: attendance, face vectors, corrections and outages");
 FIG("erd_6_leave_lessons_reports", "Entity-relationship diagram, part 6: leave, lesson corrections and report approvals");
 FIG("erd_7_requests", "Entity-relationship diagram, part 7: school requests");
 FIG("erd_8_messages_notifications", "Entity-relationship diagram, part 8: messages and notifications");
-FIG("erd_9_results_audit", "Entity-relationship diagram, part 9: term results and audit log");
+FIG("erd_9_results_audit", "Entity-relationship diagram, part 9: term results, question papers and audit log");
 P("Several design decisions are enforced inside the database and not only in the application code, because a defect or a direct database access in the application must not be able to break them. Triggers reject any update or deletion of raw attendance events, audit records, correction logs and report approvals. A sent message and its recipients can change only in the columns that record opening and acknowledgement. A submitted result sheet cannot return to draft, and a submitted result can change only inside a supervisor correction. Other triggers ensure that the grades of a school match its cycle, that a third-cycle section has a track, that a teacher cannot be in two lessons at the same time in any school, and that the hours of a contract teacher across schools do not exceed the assignment. Values that may change, such as the quota rules, the length of the lesson, the late tolerance and all the weights, are read from a settings table.");
 H2("Security design");
 P("Authentication and authorisation are applied in layers. A login request is checked against the stored bcrypt hash, and five failed attempts for the same user name and address lock further attempts for 15 minutes. A successful login returns a token that expires after 30 minutes and is re-issued while the user remains active, so that the idle time-out is enforced by the server. On every request the server verifies the signature and the algorithm, rejects tokens that were issued for another purpose, such as the short face-challenge token, and confirms that the account is still active, so that a disabled account loses access immediately.");
-P("After authentication, a role check allows or denies the route, and the scope service restricts the data to the school or directorate of the user. A denied request is recorded in the audit log, which also records logins, failed logins, views of personal reports, status changes and report approvals. Uploaded files are stored under random names with a type whitelist and a path check on download. In production the server refuses to start if the signing secret is short or still has its placeholder value.");
+P("After authentication, a role check allows or denies the route, and the scope service restricts the data to the school or directorate of the user. A denied request is recorded in the audit log, which also records logins, failed logins, views of personal reports, status changes and report approvals. Uploaded files are stored under random names with a type whitelist and a path check on download. Question papers are the exception: they are encrypted with AES-256-GCM before they are written to disk, can be read only by the teacher who sent them and by the principal of the school, and every download is recorded in the audit log. In production the server refuses to start if the signing secret is short or still has its placeholder value.");
 
 // ---------------------------------------------------------------- chapter 4
 H1("Implementation of the Main Modules");
@@ -302,10 +306,12 @@ P(`The priority score orders open requests for the directorate. As shown in ${fi
 FIG("fig_request_priority", "Computation of the request priority score");
 P("A particular type of request lets a principal ask the directorate to create the account of a teacher. After approval the directorate enters the employee number and an initial password, the account is created, and the password is neither stored in clear text nor shown again. For this reason a principal cannot create teacher accounts directly.");
 H2("Circulars and messages");
-P("Mailboxes belong to organisations and not to individuals: the principal and the deputy share the inbox of the school. The ministry may write to all schools, to chosen directorates or to chosen schools, and the directorate then receives a copy; a directorate writes to its own schools only, and a school writes to its directorate only. A message can be edited while it is a draft, and after sending a trigger prevents any change except the recording of opening and acknowledgement. The sender sees, for each recipient, whether the message was opened, by whom and when, and whether it was acknowledged when an acknowledgement was requested.");
+P("Mailboxes belong to organisations and not to individuals: the principal and the deputy share the inbox of the school. Circulars follow the hierarchy: the ministry writes to the directorates only, to all of them or to chosen ones, and a directorate writes to its own schools only. A button on a received ministry circular creates a draft notice to the schools of the directorate with the same text and files, so that the directorate forwards the circular after reviewing it. A school writes to its directorate only. A message can be edited while it is a draft, and after sending a trigger prevents any change except the recording of opening and acknowledgement. The sender sees, for each recipient, whether the message was opened, by whom and when, and whether it was acknowledged when an acknowledgement was requested.");
 H2("Term results");
 P(`The teacher enters one total between 0 and 100 for each student, subject and term, and the sheet can be submitted only when every student of the section has a result, as shown in ${figLabel()}. After submission the sheet is locked, and only the supervisor can correct a single result. A correction requires a reason, stores the old and the new value together with the author, and sends the teacher a personal notification. Until submission, only the teacher can see the values entered.`);
 FIG("fig_results_workflow", "Term results workflow");
+H2("Question papers");
+P("A teacher can send the question paper of a quiz or of an exam straight to the principal of the school. The teacher chooses the type, the subject and the section, which must be ones that the teacher actually teaches, the term, the date and a PDF or Word file of at most 5 MB. Because an exam paper is confidential, the file is encrypted with AES-256-GCM before it is written to disk, and only the teacher who sent it and the principal of the school can read it: the deputy, the supervisor, the directorate and the principals of other schools cannot, and every download is recorded in the audit log. The principal receives a notification and either confirms the receipt or returns the paper with a mandatory reason, in which case the teacher sends a corrected file and the revision number increases. A paper that was received is final, which a database trigger enforces.");
 H2("Scholarship candidates");
 P("The directorate wants to identify the top students of every school that has a baccalaureate class, in order to offer them a financial scholarship. The ranking is based on the total of the national baccalaureate examination, which is issued by the ministry and does not exist in the school data, so the ministry imports it, one line per student with the student number and the total, and a repeated import of the same student and year replaces the earlier value. The ministry sees only the number of imported results per year and never a student. The directorate then opens a page that lists, for each of its schools with a baccalaureate class, the first students by total (three by default, a number that the directorate can change in the settings), with ties sharing the last place, and can export the list to Excel or print it. Every view of the list is recorded in the audit log, and the page states that it helps the decision and awards nothing automatically.");
 H2("Reports and dashboards");
@@ -320,7 +326,7 @@ P(`The detector, summarised in ${figLabel()}, works on the classified days of th
 FIG("fig_anomaly_pipeline", "Attendance anomaly detection pipeline");
 P("The alerts are computed when they are requested and are not stored. The ministry receives school-level alerts and only the number of individual alerts per school, in line with the rule that the ministry does not see information about individuals.");
 H2("Deployment");
-P("The repository contains a Docker Compose configuration that starts the database, the face service, the application server and an nginx container that serves the web application and forwards requests to the API. For development, a script rebuilds the database in one step: it generates a demonstration data set for the last working day before the date of execution, drops and creates the database, and loads the schema, the default settings and the data. The demonstration set contains one ministry, one directorate, five schools, about 88 employees, 750 students, 900 timetable periods and nearly ten thousand attendance events, including deliberately inserted anomalies.");
+P("The repository contains a Docker Compose configuration that starts the database, the face service, the application server and an nginx container that serves the web application and forwards requests to the API. For development, a script rebuilds the database in one step: it generates a demonstration data set for the last working day before the date of execution, drops and creates the database, and loads the schema, the default settings and the data. The demonstration set contains one ministry, two directorates, eight schools (a primary school, a preparatory school and a secondary school in the countryside of Damascus, and five schools in Damascus), 142 employees, 1200 students, 1440 timetable periods and more than seventeen thousand attendance events, including deliberately inserted anomalies.");
 
 // ---------------------------------------------------------------- chapter 5
 H1("Results and Testing");
@@ -331,10 +337,10 @@ TBL("Unit tests", [4200, 1400, 3755], ["Component", "Tests", "What is verified"]
   ["Daily attendance classification", "18", "Every status, tolerance, outages, leave, corrections and incomplete registrations"],
   ["Request priority score", "13", "Normalisation, weights, explanation, overdue rule, certificate year outranks a larger transitional grade"],
   ["School performance and need index", "7", "Bounds, missing data, ranking and ties, custom weights"],
-  ["Attendance anomaly detection", "12", "Consecutive absence, z-score rule and its guards, weekday lateness, incomplete registrations"],
+  ["Attendance anomaly detection", "13", "Consecutive absence, z-score rule and its guards, weekday lateness, incomplete registrations"],
   ["Face vector encryption and similarity", "4", "Encryption round trip, tampering and similarity"],
   ["Liveness evaluation (face service)", "10", "Order of the two turns, one-way clip, missing frontal pose, direction sign"],
-  ["Total", "64", "All tests pass"],
+  ["Total", "65", "All tests pass"],
 ]);
 H2("Functional and database tests");
 P("Scripted scenarios were executed against a freshly built database after each module was completed. They check that every role receives exactly the data of its scope, that forbidden actions return the appropriate error, and that the database refuses the operations that the triggers forbid.");
@@ -347,7 +353,9 @@ TBL("Scripted API and database test campaigns", [3500, 1300, 4555], ["Module", "
   ["Face recognition", "12", "Permissions, challenge token, round trip to the face service"],
   ["Attendance without an internet connection", "38", "Challenge pool, idempotent synchronisation, replay and clock-drift rules, review queue, deletion of frames"],
   ["School requests", "54", "Transitions, mandatory reasons, attachments, notifications, teacher account request"],
-  ["Messages and circulars", "28 + 5", "Routing rules, immutability after sending, delivery tracking"],
+  ["Messages and circulars", "28 + 5 + 10", "Ministry to directorates only, forwarding to schools, immutability after sending, delivery tracking"],
+  ["Question papers", "21", "Upload rules, encrypted storage, access by teacher and principal only, return and resubmission, receipt is final"],
+  ["Scholarship candidates", "12", "Import validation, ranking with ties, scope per role, repeated import"],
   ["Term results", "25", "Entry, submission, correction with reason, notification, database guards"],
   ["Reports", "20", "Scope, approval rules, four exports"],
   ["Dashboard and analytics", "6 roles", "Role scope, equality with the central report, ministry restrictions"],
@@ -366,8 +374,8 @@ TBL("Security tests", [3600, 5755], ["Test", "Result"], [
 ]);
 P("All 19 security checks passed. A scan of the code found no query built from user input and no insertion of user text into the page as HTML. A dependency audit reported two moderate findings in a library used by the Excel exporter; they concern a function that the project does not call, and updating would break the exporter, so they were documented and left unchanged.");
 H2("Results of the decision-support components");
-P("On the demonstration data the performance indices of the five schools for October 2026 were between 72 and 74 and the need indices between 11 and 52, which is consistent with data generated with similar parameters for every school. Each school is ranked with an explanation of the factors that lowered its performance or raised its need, and a school that lacks a factor is ranked using the remaining factors with a note, as verified by the unit tests.");
-P("The anomaly detector found all four patterns that were deliberately inserted into the data: a school whose absence rate rose for two weeks, a teacher who was absent for four consecutive days, a teacher who arrived late every Tuesday, and an administrative employee who regularly forgot to check out. It also reported a few patterns that arose by chance from the random data, such as a teacher who happened to be late on several Thursdays, which illustrates both the sensitivity of the rules and the need for a human review of every alert.");
+P("On the demonstration data the performance indices of the eight schools for October 2026 were between 70 and 74 and the need indices between 25 and 55, which is consistent with data generated with similar parameters for every school. Each school is ranked with an explanation of the factors that lowered its performance or raised its need, and a school that lacks a factor is ranked using the remaining factors with a note, as verified by the unit tests.");
+P("The anomaly detector found all four patterns that were deliberately inserted into the data: a school whose absence rate rose for two weeks, a teacher who was absent for four consecutive days, a teacher who arrived late every Tuesday, and an administrative employee who regularly forgot to check out. It also reported a few patterns that arose by chance from the random data, such as a teacher who happened to be late on several Thursdays, which illustrates both the sensitivity of the rules and the need for a human review of every alert. Preparing these results also exposed a flaw: on a new data set the two-week rise of absence was missed, because the second week was compared with a baseline that already contained the first week of the rise. Both weeks are now compared with the same baseline, the four weeks before the first of them, and a unit test covers this case.");
 H2("Screenshots of the main screens");
 P("The screens below were captured from the running system with the demonstration data. The interface is in Arabic and is displayed from right to left, as required by its users. Each user sees only the screens and the data that belong to the role of that user.");
 P(`${figLabel()} shows the login page, which is the only screen available before authentication. After login, the dashboard of a directorate administrator, shown in Figure ${chapter}.${figN + 2} and Figure ${chapter}.${figN + 3}, gives the indicators of the selected period and a comparison of the schools; the period and the school can be changed with the filters above the indicators, and the same figures are available as an exported report.`);
@@ -384,6 +392,14 @@ SHOT("08_school_ranking", "School performance and need indices with the explanat
 P(`${figLabel()} shows the term results submitted by a teacher as the supervisor sees them: the pencil icon marks a result that was corrected, and the log under the table records the old value, the new value, the reason and the author. Finally, ${`Figure ${chapter}.${figN + 2}`} shows the delivery status of a ministry circular, with the time at which each school opened it and the person who opened it.`);
 SHOT("09_term_results", "Term results submitted by a teacher, as seen by the supervisor, with a correction in the log");
 SHOT("10_messages", "Delivery status of a ministry circular");
+P(`The ministry works through the directorates. ${figLabel()} shows the page of one directorate as the ministry sees it: the aggregated indicators of the directorate, a comparison of its schools and the form for managing them. The ministry never sees information about individuals.`);
+SHOT("11_directorates", "Page of a directorate, as seen by the ministry");
+P(`A directorate works inside one school at a time. ${figLabel()} shows the daily attendance of a school that was opened from the list of schools; the other pages of the school, such as the staff, the timetable and the term results, are its tabs.`);
+SHOT("12_school_workspace", "School opened by a directorate: attendance, with the other school pages as tabs");
+P(`${figLabel()} shows the question papers received by a principal. Each paper can be downloaded, confirmed as received or returned to the teacher with a reason, and only the principal and the teacher who sent it can open it.`);
+SHOT("13_exam_papers", "Question papers sent by teachers, as seen by the principal", 300);
+P(`${figLabel()} shows the scholarship candidates of a directorate: the first students of every school that has a baccalaureate class, ranked by the total of the national examination that the ministry imported.`);
+SHOT("14_scholarships", "Top baccalaureate students of the schools of a directorate", 330);
 H2("Limitations of the tests");
 B([
   "The face-recognition path, including the offline synchronisation, was verified through the interfaces and with a stand-in face service, but not with real faces and a real camera, because no camera was available on the development machine. The threshold of 0.42 comes from the characteristics of the model and has not been calibrated with the false accept and false reject rates measured on volunteers.",
@@ -401,10 +417,11 @@ TBL("Objectives compared with the outcome", [4100, 1500, 3755], ["Objective", "S
   ["Face recognition without storing images", "Partly achieved", "Implemented and tested through the interfaces; real-camera testing and threshold calibration pending"],
   ["Teaching quota for permanent and contract teachers", "Achieved", "Quota rules in settings, weekly summary tests"],
   ["Requests with an explainable priority", "Achieved", "State transitions, 13 unit tests, 54 scenario checks"],
-  ["Circulars with delivery tracking", "Achieved", "Routing and immutability tests"],
+  ["Circulars through the hierarchy with delivery tracking", "Achieved", "Routing, forwarding and immutability tests"],
+  ["Confidential question papers sent to the principal", "Achieved", "21 checks including encrypted storage and access control"],
   ["Term results with controlled corrections", "Achieved", "25 checks including database guards"],
   ["Consistent reports and dashboards with export", "Achieved", "Dashboard output equals the central report; four exports"],
-  ["Transparent decision support", "Achieved", "19 unit tests, explanations and evidence in every result"],
+  ["Transparent decision support", "Achieved", "20 unit tests, explanations and evidence in every result"],
   ["Attendance without an internet connection", "Achieved", "Installable kiosk, encrypted local queue, synchronisation and review (Section 4.5)"],
   ["Containerised deployment", "Prepared, not executed", "Docker files written; not run"],
 ]);
@@ -453,7 +470,7 @@ TBL("Tables of the database", [2700, 6655], ["Group", "Tables"], [
   ["Attendance (5)", "attendance_events, face_embeddings, attendance_corrections, power_outages, offline_captures"],
   ["Leave, lessons and reports (3)", "employee_leaves, lesson_executions, report_approvals"],
   ["Requests and communication (9)", "school_requests, request_status_history, request_attachments, request_comments, notifications, notification_reads, messages, message_recipients, message_attachments"],
-  ["Results and audit (4)", "result_sheets, term_results, result_corrections, audit_logs"],
+  ["Results, papers and audit (5)", "result_sheets, term_results, result_corrections, exam_papers, audit_logs"],
   ["Configuration (1)", "settings"],
 ]);
 APPENDIX("Organisation of the source code");

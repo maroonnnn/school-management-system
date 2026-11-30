@@ -64,8 +64,22 @@ def top_request_id():
     return max(rows, key=lambda r: r["priority"])["id"]
 
 
+def ensure_exam_paper():
+    """Makes sure the principal's question-paper page has something to show: one paper sent by a teacher."""
+    import base64
+    token, _ = login("t1006")
+    if api("/exam-papers", token)["data"]:
+        return
+    meta = api("/exam-papers/meta", token)["data"][0]
+    pdf = base64.b64encode(b"%PDF-1.4 demo question paper " * 40).decode()
+    api("/exam-papers", token, {"kind": "EXAM", "sectionId": meta["section_id"], "subjectId": meta["subject_id"], "term": 1,
+                                "examDate": "2026-12-22", "title": "فحص الفصل الأول",
+                                "file": {"fileName": "exam-term1.pdf", "mimeType": "application/pdf", "dataBase64": pdf}})
+
+
 def shots():
     day = last_working_day()
+    ensure_exam_paper()
     return [
         dict(name="01_login", user=None, path="/login", h=620, wait=3000, steps=""),
         dict(name="02_dashboard", user="directorate.admin", path="/", h=1080, wait=9000,
@@ -84,6 +98,11 @@ def shots():
              steps="byText(d, 'button.list-group-item', 'الرياضيات').click(); await sleep(4000);"),
         dict(name="10_messages", user="ministry.admin", path="/messages", h=1000, wait=6000,
              steps="d.querySelector('.list-group-item').click(); await sleep(4000);"),
+        dict(name="11_directorates", user="ministry.admin", path="/directorates/2", h=1150, wait=30000, steps=""),
+        dict(name="12_school_workspace", user="directorate.admin", path="/schools/5/attendance", h=900, wait=9000,
+             steps=f"setValue(d.querySelector('input[aria-label=\"التاريخ\"]'), '{day}'); await sleep(4000);"),
+        dict(name="13_exam_papers", user="principal1", path="/exam-papers", h=560, wait=6000, steps=""),
+        dict(name="14_scholarships", user="directorate.admin", path="/scholarships", h=620, wait=6000, steps=""),
     ]
 
 
