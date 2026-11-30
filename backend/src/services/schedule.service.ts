@@ -41,8 +41,9 @@ lessons AS (
      WHERE d.lesson_date >= t.effective_from AND (t.effective_to IS NULL OR d.lesson_date <= t.effective_to)
        AND d.lesson_date >= ta.start_date AND (ta.end_date IS NULL OR d.lesson_date <= ta.end_date)
 ),
-intervals AS (
-    SELECT employee_assignment_id, event_time AS presence_start,
+-- MATERIALIZED: otherwise the planner inlines the window function into the per-lesson EXISTS and recomputes it for every lesson
+intervals AS MATERIALIZED (
+    SELECT employee_assignment_id, event_time AS presence_start, (event_time AT TIME ZONE 'Asia/Damascus')::date AS presence_date,
            LEAD(event_time) OVER w AS presence_end, event_type,
            LEAD(event_type) OVER w AS next_type
       FROM attendance_events
@@ -51,7 +52,7 @@ intervals AS (
        AND event_time <  ($2::date + 1)::timestamp AT TIME ZONE 'Asia/Damascus'
     WINDOW w AS (PARTITION BY employee_assignment_id, (event_time AT TIME ZONE 'Asia/Damascus')::date ORDER BY event_time)
 ),
-presence AS (
+presence AS MATERIALIZED (
     SELECT * FROM intervals WHERE event_type = 'IN' AND next_type = 'OUT'
 ),
 lesson_status AS (
@@ -62,13 +63,14 @@ lesson_status AS (
              WHEN le.status IS NOT NULL THEN le.status
              WHEN lv.leave_type IS NOT NULL THEN 'EXCUSED'
              WHEN l.lesson_start > now() THEN 'UPCOMING'
-             WHEN EXISTS (SELECT 1 FROM presence p
-                           WHERE p.employee_assignment_id = l.employee_assignment_id
-                             AND p.presence_start <= l.lesson_start AND p.presence_end >= l.lesson_end)
-               THEN 'EXECUTED'
+             WHEN cov.employee_assignment_id IS NOT NULL THEN 'EXECUTED'
              ELSE 'NOT_EXECUTED'
            END AS status
       FROM lessons l
+      -- an IN→OUT interval of the same day that fully covers the lesson (intervals never overlap, so at most one match;
+      -- a join instead of EXISTS inside CASE, which the planner can only run as a per-lesson subplan)
+      LEFT JOIN presence cov ON cov.employee_assignment_id = l.employee_assignment_id AND cov.presence_date = l.lesson_date
+                            AND cov.presence_start <= l.lesson_start AND cov.presence_end >= l.lesson_end
       LEFT JOIN lesson_executions le ON le.timetable_period_id = l.period_id AND le.lesson_date = l.lesson_date
       LEFT JOIN LATERAL (
           SELECT leave_type FROM employee_leaves lv
