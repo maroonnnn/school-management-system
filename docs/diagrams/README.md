@@ -35,6 +35,9 @@ such as `created_by`, `recorded_by`, `decided_by`) are kept as attributes but th
 Entities drawn with only an `id` are shown for context and are fully described in another part. Settings and
 reference tables without relations (`settings`) are described in the text.
 
+The four use-case figures (`fig_use_case_*`) are drawn by `usecases.py` (wide layout: actor on top, use cases in one or two
+staggered rows), not by Mermaid: `python docs/diagrams/usecases.py`.
+
 ## Rebuilding
 
 The ERDs are generated from the live PostgreSQL schema, so they always match the database.

@@ -225,10 +225,10 @@ TBL("User roles and their data scope", [2200, 2300, 4855], ["Role", "Data scope"
 ]);
 H2("Functional requirements");
 P(`The functional requirements are grouped by module and illustrated by the use-case diagrams in ${figLabel()}, Figure ${chapter}.${figN + 2}, Figure ${chapter}.${figN + 3} and Figure ${chapter}.${figN + 4}.`);
-FIG("fig_use_case_ministry", "Use cases of the ministry administrator", 470);
-FIG("fig_use_case_directorate", "Use cases of the directorate administrator", 540);
-FIG("fig_use_case_school_management", "Use cases of the school principal and deputy principal", 330);
-FIG("fig_use_case_school_users", "Use cases of teachers, supervisors and administrative staff", 330);
+FIG("fig_use_case_ministry", "Use cases of the ministry administrator", 330);
+FIG("fig_use_case_directorate", "Use cases of the directorate administrator", 330);
+FIG("fig_use_case_school_management", "Use cases of the school principal and deputy principal", 440);
+FIG("fig_use_case_school_users", "Use cases of teachers, supervisors and administrative staff", 380);
 B([
   "Organisation and academic data: schools with their cycle, staff, students, classes and sections, with a warning when a record appears to be a duplicate.",
   "Timetables and quota: weekly timetables, the status of every lesson, and the weekly quota of each teacher with the remaining lessons.",
