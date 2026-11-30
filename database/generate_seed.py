@@ -1,5 +1,5 @@
 """
-Generates database/seed.sql — Pilot data: 1 ministry, 1 directorate, 5 schools.
+Generates database/seed.sql — Pilot data: 1 ministry, 2 directorates (Damascus, Rif Dimashq), 8 schools.
 Deterministic (fixed random seed). Run:  python database/generate_seed.py [YYYY-MM-DD]   (or use database/rebuild.ps1)
 All test users share the password: Test@1234
 """
@@ -60,20 +60,27 @@ def person():
 
 # ---------------- organisation ----------------
 insert("ministries", ["id", "name"], [(1, "وزارة التربية والتعليم")])
-insert("directorates", ["id", "ministry_id", "name", "phone"], [(1, 1, "مديرية تربية دمشق", "011-2210000")])
+insert("directorates", ["id", "ministry_id", "name", "phone"],
+       [(1, 1, "مديرية تربية دمشق", "011-2210000"), (2, 1, "مديرية تربية ريف دمشق", "011-5110000")])
 SCHOOLS = [  # (id, name, code, area) — stage in SCHOOL_STAGE
     (1, "مدرسة التجربة", "SCH-001", "المزة"),
     (2, "مدرسة ابن خلدون", "SCH-002", "المالكي"),
     (3, "مدرسة الشهيد باسل", "SCH-003", "ركن الدين"),
-    (4, "مدرسة دار السلام", "SCH-004", "الميدان"),
+    (4, "مدرسة دار السلام الابتدائية", "SCH-004", "الميدان"),
     (5, "ثانوية الفيحاء", "SCH-005", "باب توما"),
+    (6, "مدرسة دوما الابتدائية", "SCH-006", "دوما"),
+    (7, "مدرسة جرمانا الإعدادية", "SCH-007", "جرمانا"),
+    (8, "ثانوية التل", "SCH-008", "التل"),
 ]
-SCHOOL_STAGE = {1: 2, 2: 2, 3: 2, 4: 2, 5: 3}  # 2 = حلقة ثانية (7-9), 3 = حلقة ثالثة (10-12)
-STAGE_GRADES = {2: [(7, "السابع"), (8, "الثامن"), (9, "التاسع")],
+SCHOOL_STAGE = {1: 2, 2: 2, 3: 2, 4: 1, 5: 3, 6: 1, 7: 2, 8: 3}  # 1 = حلقة أولى (1-6), 2 = حلقة ثانية (7-9), 3 = حلقة ثالثة (10-12)
+SCHOOL_DIR = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2}
+DIR_CITY = {1: "دمشق", 2: "ريف دمشق"}
+STAGE_GRADES = {1: [(1, "الأول"), (2, "الثاني"), (3, "الثالث"), (4, "الرابع"), (5, "الخامس"), (6, "السادس")],
+                2: [(7, "السابع"), (8, "الثامن"), (9, "التاسع")],
                 3: [(10, "العاشر"), (11, "الحادي عشر"), (12, "الثاني عشر")]}
 SECTION_TRACKS = {"أ": "GENERAL_SCIENTIFIC", "ب": "GENERAL_LITERARY"}  # stage 3 only
 insert("schools", ["id", "directorate_id", "name", "school_code", "address", "stage"],
-       [(i, 1, n, c, f"دمشق - {a}", SCHOOL_STAGE[i]) for i, n, c, a in SCHOOLS])
+       [(i, SCHOOL_DIR[i], n, c, f"{DIR_CITY[SCHOOL_DIR[i]]} - {a}", SCHOOL_STAGE[i]) for i, n, c, a in SCHOOLS])
 
 insert("roles", ["id", "name", "description"], [
     (1, "MINISTRY_ADMIN", "مسؤول الوزارة"),
@@ -139,6 +146,9 @@ section_enrollments = {}  # section_id -> [enrollment ids]
 users.append((nid("user"), 1, 1, None, None, "مسؤول الوزارة", "ministry.admin", "ministry@example.test", PWD_HASH, None))
 dir_user = nid("user")
 users.append((dir_user, 2, None, 1, None, "مسؤول مديرية دمشق", "directorate.admin", "directorate@example.test", PWD_HASH, None))
+dir2_user = nid("user")
+users.append((dir2_user, 2, None, 2, None, "مسؤول مديرية ريف دمشق", "directorate2.admin", "directorate2@example.test", PWD_HASH, None))
+DIR_USER = {1: dir_user, 2: dir2_user}
 
 emp_no = 1000
 stu_no = 50000
@@ -201,7 +211,7 @@ for school_id, _, _, _ in SCHOOLS:
     for grade, grade_name in STAGE_GRADES[stage]:
         c = nid("cls")
         classes.append((c, school_id, 1, f"الصف {grade_name}", grade))
-        for sname in ("أ", "ب"):
+        for sname in (("أ",) if stage == 1 else ("أ", "ب")):
             s = nid("sec")
             sections.append((s, c, sname, 30, SECTION_TRACKS[sname] if stage == 3 else None))
             school_sections.append(s)
@@ -384,7 +394,7 @@ for school_id, _, _, _ in SCHOOLS:
         # grades touched by the problem (teacher / textbook needs name a grade); the certificate year (12) only exists in stage 3
         stage_grades = [g for g, _ in STAGE_GRADES[SCHOOL_STAGE[school_id]]]
         grades = [random.choice(stage_grades)] if typ in ("TEACHERS", "TEXTBOOKS") else []
-        if school_id == 5 and typ == "TEACHERS":
+        if SCHOOL_STAGE[school_id] == 3 and typ == "TEACHERS":
             grades = [12]
         req_rows.append((rid, f"REQ-{created:%Y%m%d}-{rid:06d}", school_id, p_user, typ, title, desc, final, severity, affected,
                          "{" + ",".join(map(str, grades)) + "}",
@@ -402,13 +412,13 @@ for school_id, _, _, _ in SCHOOLS:
         prev, t = "DRAFT", created
         for st in path:
             t += timedelta(days=random.randint(1, 3))
-            by = p_user if st in ("SUBMITTED", "CLOSED") else dir_user
+            by = p_user if st in ("SUBMITTED", "CLOSED") else DIR_USER[SCHOOL_DIR[school_id]]
             note = {"REJECTED": "لا تتوفر ميزانية حالياً لهذا البند", "RETURNED": "يرجى إرفاق صورة توضّح حجم الضرر وعدد الصفوف المتأثرة",
                     "CLOSED": "تم استلام التنفيذ، شكراً"}.get(st)
             hist_rows.append((rid, prev, st, by, note, t))
             prev = st
         if final in ("UNDER_REVIEW", "IN_PROGRESS"):
-            comment_rows.append((rid, dir_user, "تم التواصل مع قسم الأبنية المدرسية لتقدير الكلفة", t + timedelta(hours=2)))
+            comment_rows.append((rid, DIR_USER[SCHOOL_DIR[school_id]], "تم التواصل مع قسم الأبنية المدرسية لتقدير الكلفة", t + timedelta(hours=2)))
             comment_rows.append((rid, p_user, "شكراً، الوضع يتفاقم مع بداية الشتاء", t + timedelta(hours=26)))
 insert("school_requests", ["id", "request_number", "school_id", "created_by", "request_type", "title", "description", "status",
                            "severity", "affected_students", "affected_grades", "submitted_at", "created_at"], req_rows)
@@ -497,13 +507,16 @@ MSGS = [
     # (kind, sender_type, sender_ref, sender_user, subject, body, requires_ack, target_summary, sent day offset, recipients)
     ("CIRCULAR", "MINISTRY", 1, ministry_user, "تعميم بشأن مواعيد امتحانات الفصل الأول",
      "تُجرى امتحانات الفصل الأول اعتباراً من 2026-12-20 وفق البرنامج المرفق. يُرجى إبلاغ الكادر والطلاب وتأكيد الاستلام.",
-     True, "كل المدارس", 9, [("SCHOOL", s[0]) for s in SCHOOLS] + [("DIRECTORATE", 1)]),
+     True, "كل المدارس", 9, [("SCHOOL", s[0]) for s in SCHOOLS] + [("DIRECTORATE", 1), ("DIRECTORATE", 2)]),
     ("CIRCULAR", "MINISTRY", 1, ministry_user, "تعميم بشأن تفعيل نظام الحضور بالتعرف على الوجه",
      "يُطلب من مدراء المدارس استكمال تسجيل وجوه الكادر التدريسي والإداري قبل نهاية الشهر الجاري.",
-     False, "كل المدارس", 4, [("SCHOOL", s[0]) for s in SCHOOLS] + [("DIRECTORATE", 1)]),
+     False, "كل المدارس", 4, [("SCHOOL", s[0]) for s in SCHOOLS] + [("DIRECTORATE", 1), ("DIRECTORATE", 2)]),
     ("NOTICE", "DIRECTORATE", 1, dir_user, "اجتماع مدراء المدارس",
      "يُعقد اجتماع مدراء المدارس يوم الخميس القادم الساعة العاشرة صباحاً في مبنى المديرية.",
-     True, "كل مدارس المديرية", 6, [("SCHOOL", s[0]) for s in SCHOOLS]),
+     True, "كل مدارس المديرية", 6, [("SCHOOL", s[0]) for s in SCHOOLS if SCHOOL_DIR[s[0]] == 1]),
+    ("NOTICE", "DIRECTORATE", 2, dir2_user, "زيارة ميدانية لمدارس الريف",
+     "ستقوم لجنة من المديرية بزيارة مدارس ريف دمشق الأسبوع القادم، يُرجى تجهيز سجلات الدوام.",
+     True, "كل مدارس المديرية", 5, [("SCHOOL", s[0]) for s in SCHOOLS if SCHOOL_DIR[s[0]] == 2]),
     ("MESSAGE", "SCHOOL", 1, school_users[1][0], "طلب تزويد المدرسة بكتب إضافية",
      "نرجو تزويدنا بنسخ إضافية من كتاب العلوم للصف السابع بسبب زيادة عدد الطلاب.",
      False, "المديرية", 3, [("DIRECTORATE", 1)]),
@@ -514,7 +527,7 @@ for i, (kind, stype, sref, suser, subj, body, ack, summary, ago, rcpts) in enume
     for k, (rtype, rid) in enumerate(rcpts):
         opened = random.random() < 0.7
         acked = ack and opened and random.random() < 0.7
-        opener = (school_users[rid][0] if rtype == "SCHOOL" else dir_user) if opened else None
+        opener = (school_users[rid][0] if rtype == "SCHOOL" else DIR_USER[rid]) if opened else None
         rcpt_rows.append((i, rtype, rid, ts(sent_day, 11, k) if opened else None, opener,
                           ts(sent_day, 12, k) if acked else None, opener if acked else None))
         msg_notif.append((rid if rtype == "SCHOOL" else None, rid if rtype == "DIRECTORATE" else None,
@@ -555,7 +568,7 @@ SELECT DISTINCT se.student_id, 2026,
  WHERE se.status = 'ACTIVE';""")
 
 header = f"""-- AUTO-GENERATED by database/generate_seed.py — do not edit by hand.
--- Pilot data: 1 ministry, 1 directorate, 5 schools, {len(employees)} employees, {len(students)} students,
+-- Pilot data: 1 ministry, 2 directorates, 8 schools, {len(employees)} employees, {len(students)} students,
 -- {len(periods)} timetable periods, {len(ev_rows)} attendance events, {len(req_rows)} requests.
 -- Load into an EMPTY database created from schema.sql (which already includes migrations). All test users: password Test@1234
 BEGIN;
