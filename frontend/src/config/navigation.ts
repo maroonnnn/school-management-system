@@ -31,11 +31,19 @@ export const NAV_ITEMS: NavItem[] = [
     group: "general",
   },
   {
+    path: "/directorates",
+    label: "المديريات",
+    icon: "bi-diagram-3",
+    description: "اختر مديرية لعرض معلوماتها ومدارسها وأرقامها المجمّعة، وإضافة مدارس لها.",
+    roles: ["MINISTRY_ADMIN"],
+    group: "data",
+  },
+  {
     path: "/schools",
     label: "المدارس",
     icon: "bi-building",
     description: "إضافة المدارس وربطها بالمديرية وتعديل بياناتها.",
-    roles: ["MINISTRY_ADMIN", "DIRECTORATE_ADMIN"],
+    roles: ["DIRECTORATE_ADMIN"],
     group: "data",
   },
   {
