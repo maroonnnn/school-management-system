@@ -153,7 +153,7 @@ router.post(
 );
 
 // ---------------------------------------------------------------- compose (draft) — FR-MSG-01, 02, 04, 08
-interface Target { mode: "ALL_SCHOOLS" | "DIRECTORATES" | "SCHOOLS" | "MY_DIRECTORATE"; ids?: number[] }
+interface Target { mode: "ALL_DIRECTORATES" | "DIRECTORATES" | "ALL_SCHOOLS" | "SCHOOLS" | "MY_DIRECTORATE"; ids?: number[] }
 
 /** Resolves who receives the message and enforces who may write to whom. */
 async function resolveRecipients(u: AuthenticatedUser, t: Target) {
@@ -161,23 +161,18 @@ async function resolveRecipients(u: AuthenticatedUser, t: Target) {
   const rows: { type: "DIRECTORATE" | "SCHOOL"; id: number }[] = [];
   let summary = "";
   if (u.role === "MINISTRY_ADMIN") {
-    let schools: { id: number; directorate_id: number }[];
-    if (t.mode === "ALL_SCHOOLS") {
-      schools = (await pool.query("SELECT id, directorate_id FROM schools WHERE is_active")).rows;
-      summary = "كل المدارس";
+    // the ministry writes to the directorates only; each directorate then forwards to its own schools
+    let dirs: number[];
+    if (t.mode === "ALL_DIRECTORATES") {
+      dirs = (await pool.query("SELECT id FROM directorates")).rows.map((r) => Number(r.id));
+      summary = "كل المديريات";
     } else if (t.mode === "DIRECTORATES") {
       if (!ids.length) throw new HttpError(400, "اختر مديرية واحدة على الأقل");
-      schools = (await pool.query("SELECT id, directorate_id FROM schools WHERE is_active AND directorate_id = ANY($1)", [ids])).rows;
+      dirs = (await pool.query("SELECT id FROM directorates WHERE id = ANY($1)", [ids])).rows.map((r) => Number(r.id));
       const names = (await pool.query("SELECT name FROM directorates WHERE id = ANY($1)", [ids])).rows.map((r) => r.name);
-      summary = `مدارس ${names.join("، ")}`;
-    } else if (t.mode === "SCHOOLS") {
-      if (!ids.length) throw new HttpError(400, "اختر مدرسة واحدة على الأقل");
-      schools = (await pool.query("SELECT id, directorate_id FROM schools WHERE is_active AND id = ANY($1)", [ids])).rows;
-      summary = `${schools.length} مدارس محددة`;
-    } else throw new HttpError(400, "جهة الإرسال غير صالحة");
-    schools.forEach((s) => rows.push({ type: "SCHOOL", id: Number(s.id) }));
-    // directorates get a copy of ministry circulars that concern their schools
-    [...new Set(schools.map((s) => Number(s.directorate_id)))].forEach((d) => rows.push({ type: "DIRECTORATE", id: d }));
+      summary = names.join("، ");
+    } else throw new HttpError(403, "الوزارة تراسل المديريات فقط، والمديرية هي التي تعمّم على مدارسها");
+    dirs.forEach((d) => rows.push({ type: "DIRECTORATE", id: d }));
   } else if (u.role === "DIRECTORATE_ADMIN") {
     const mine = (await readableSchoolIds(u)) ?? [];
     let chosen: number[];
@@ -269,6 +264,52 @@ router.post(
       await client.query("COMMIT");
       void audit({ userId: u.id, action: "DATA_CREATE", entityType: "message", entityId: id, details: { send, recipients: rows.length }, req });
       res.status(201).json({ success: true, message: send ? `تم الإرسال إلى ${summary}` : "تم حفظ المسودة", data: { id } });
+    } catch (e) {
+      await client.query("ROLLBACK");
+      throw e;
+    } finally {
+      client.release();
+    }
+  })
+);
+
+// A directorate forwards a ministry circular to its schools: a draft notice is created (text and files copied) and opened for editing.
+router.post(
+  "/:id/forward",
+  requireRole("DIRECTORATE_ADMIN"),
+  handle<AuthRequest>(async (req, res) => {
+    const u = req.user!;
+    const id = requireId(req.params.id);
+    const { m, isSender } = await loadMessage(u, id);
+    if (isSender || m.kind !== "CIRCULAR") throw new HttpError(409, "يمكن إحالة التعاميم الواردة من الوزارة فقط");
+    const { rows, summary } = await resolveRecipients(u, { mode: "ALL_SCHOOLS" });
+    const box = mailbox(u);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const n = await client.query(
+        `INSERT INTO messages (kind, sender_type, sender_ref_id, sender_user_id, subject, body, requires_ack, reply_to_id, target_summary)
+         VALUES ('NOTICE', $1, $2, $3, $4, $5, $6, NULL, $7) RETURNING id`,
+        [box.type, box.id, u.id, `إحالة: ${m.subject}`.slice(0, 200), `إحالة من تعميم وزارة التربية:\n\n${m.body}`, m.requires_ack, summary]
+      );
+      const newId = Number(n.rows[0].id);
+      for (const r of rows) {
+        await client.query("INSERT INTO message_recipients (message_id, recipient_type, recipient_ref_id) VALUES ($1, $2, $3)", [newId, r.type, r.id]);
+      }
+      const files = await client.query("SELECT file_name, file_path, file_type, file_size FROM message_attachments WHERE message_id = $1", [id]);
+      for (const f of files.rows) {
+        const src = path.resolve(UPLOAD_DIR, f.file_path);
+        if (!src.startsWith(UPLOAD_DIR + path.sep)) continue;
+        const dir = path.join(UPLOAD_DIR, String(newId));
+        await fs.mkdir(dir, { recursive: true });
+        const dest = path.join(dir, `${crypto.randomUUID()}${path.extname(src)}`);
+        await fs.copyFile(src, dest);
+        await client.query("INSERT INTO message_attachments (message_id, file_name, file_path, file_type, file_size) VALUES ($1, $2, $3, $4, $5)",
+          [newId, f.file_name, path.relative(UPLOAD_DIR, dest), f.file_type, f.file_size]);
+      }
+      await client.query("COMMIT");
+      void audit({ userId: u.id, action: "DATA_CREATE", entityType: "message", entityId: newId, details: { forwardedFrom: id }, req });
+      res.status(201).json({ success: true, message: "تم تجهيز مسودة الإحالة — راجعها ثم أرسلها للمدارس", data: { id: newId } });
     } catch (e) {
       await client.query("ROLLBACK");
       throw e;

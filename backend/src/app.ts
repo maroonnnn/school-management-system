@@ -18,6 +18,7 @@ import faceRoutes from "./routes/face.routes.js";
 import notificationsRoutes from "./routes/notifications.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
 import scholarshipsRoutes from "./routes/scholarships.routes.js";
+import examPapersRoutes from "./routes/examPapers.routes.js";
 import messagesRoutes from "./routes/messages.routes.js";
 
 const app = express();
@@ -57,6 +58,7 @@ app.use("/api/face", faceRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/scholarships", scholarshipsRoutes);
+app.use("/api/exam-papers", examPapersRoutes);
 app.use("/api/messages", messagesRoutes);
 
 // Test route

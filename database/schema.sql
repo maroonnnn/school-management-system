@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict bnkhLCjp3cYi25Uiae0ySQgRaNCSUG28bRpy4GuTMGjuNc94Ua6BF9WfKrScmG6
+\restrict 3vMIDw1dNC4FE7nzCf5DIYWzXCEBRmQcJrWNdb9jRz4Ye8Kf8eUHyJFtHpwrWSx
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -18,6 +18,21 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
+
+--
+-- Name: exam_papers_lock_received(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.exam_papers_lock_received() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF OLD.status = 'RECEIVED' THEN
+    RAISE EXCEPTION 'لا يمكن تعديل نموذج أسئلة تم استلامه من المدير';
+  END IF;
+  RETURN NEW;
+END $$;
+
 
 --
 -- Name: permanent_quota(integer); Type: FUNCTION; Schema: public; Owner: -
@@ -678,6 +693,59 @@ ALTER TABLE public.employees ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: exam_papers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.exam_papers (
+    id bigint NOT NULL,
+    school_id bigint NOT NULL,
+    uploader_user_id bigint NOT NULL,
+    kind character varying(10) NOT NULL,
+    subject_id bigint NOT NULL,
+    section_id bigint NOT NULL,
+    term smallint NOT NULL,
+    exam_date date,
+    title character varying(200) NOT NULL,
+    notes text,
+    file_name character varying(200) NOT NULL,
+    file_path character varying(300) NOT NULL,
+    file_type character varying(100) NOT NULL,
+    file_size integer NOT NULL,
+    file_iv bytea NOT NULL,
+    file_tag bytea NOT NULL,
+    revision integer DEFAULT 1 NOT NULL,
+    status character varying(12) DEFAULT 'SUBMITTED'::character varying NOT NULL,
+    principal_notes text,
+    decided_by bigint,
+    decided_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT exam_papers_kind_check CHECK (((kind)::text = ANY ((ARRAY['QUIZ'::character varying, 'EXAM'::character varying])::text[]))),
+    CONSTRAINT exam_papers_status_check CHECK (((status)::text = ANY ((ARRAY['SUBMITTED'::character varying, 'RECEIVED'::character varying, 'RETURNED'::character varying])::text[]))),
+    CONSTRAINT exam_papers_term_check CHECK ((term = ANY (ARRAY[1, 2])))
+);
+
+
+--
+-- Name: exam_papers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.exam_papers_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: exam_papers_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.exam_papers_id_seq OWNED BY public.exam_papers.id;
 
 
 --
@@ -1625,6 +1693,13 @@ ALTER TABLE ONLY public.baccalaureate_results ALTER COLUMN id SET DEFAULT nextva
 
 
 --
+-- Name: exam_papers id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers ALTER COLUMN id SET DEFAULT nextval('public.exam_papers_id_seq'::regclass);
+
+
+--
 -- Name: academic_years academic_years_name_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1718,6 +1793,14 @@ ALTER TABLE ONLY public.employees
 
 ALTER TABLE ONLY public.employees
     ADD CONSTRAINT employees_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: exam_papers exam_papers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers
+    ADD CONSTRAINT exam_papers_pkey PRIMARY KEY (id);
 
 
 --
@@ -2257,6 +2340,20 @@ CREATE INDEX idx_enrollments_student ON public.student_enrollments USING btree (
 
 
 --
+-- Name: idx_exam_papers_school_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_exam_papers_school_status ON public.exam_papers USING btree (school_id, status);
+
+
+--
+-- Name: idx_exam_papers_uploader; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_exam_papers_uploader ON public.exam_papers USING btree (uploader_user_id);
+
+
+--
 -- Name: idx_leaves_employee_dates; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2422,6 +2519,13 @@ CREATE TRIGGER trg_class_grade_stage BEFORE INSERT OR UPDATE OF grade_level, sch
 --
 
 CREATE TRIGGER trg_contract_hours BEFORE INSERT OR UPDATE ON public.employee_assignments FOR EACH ROW EXECUTE FUNCTION public.validate_contract_hours();
+
+
+--
+-- Name: exam_papers trg_exam_papers_lock_received; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_exam_papers_lock_received BEFORE UPDATE ON public.exam_papers FOR EACH ROW EXECUTE FUNCTION public.exam_papers_lock_received();
 
 
 --
@@ -2602,6 +2706,46 @@ ALTER TABLE ONLY public.employee_leaves
 
 ALTER TABLE ONLY public.employee_leaves
     ADD CONSTRAINT employee_leaves_employee_id_fkey FOREIGN KEY (employee_id) REFERENCES public.employees(id);
+
+
+--
+-- Name: exam_papers exam_papers_decided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers
+    ADD CONSTRAINT exam_papers_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES public.users(id);
+
+
+--
+-- Name: exam_papers exam_papers_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers
+    ADD CONSTRAINT exam_papers_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
+
+
+--
+-- Name: exam_papers exam_papers_section_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers
+    ADD CONSTRAINT exam_papers_section_id_fkey FOREIGN KEY (section_id) REFERENCES public.sections(id);
+
+
+--
+-- Name: exam_papers exam_papers_subject_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers
+    ADD CONSTRAINT exam_papers_subject_id_fkey FOREIGN KEY (subject_id) REFERENCES public.subjects(id);
+
+
+--
+-- Name: exam_papers exam_papers_uploader_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.exam_papers
+    ADD CONSTRAINT exam_papers_uploader_user_id_fkey FOREIGN KEY (uploader_user_id) REFERENCES public.users(id);
 
 
 --
@@ -3144,5 +3288,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bnkhLCjp3cYi25Uiae0ySQgRaNCSUG28bRpy4GuTMGjuNc94Ua6BF9WfKrScmG6
+\unrestrict 3vMIDw1dNC4FE7nzCf5DIYWzXCEBRmQcJrWNdb9jRz4Ye8Kf8eUHyJFtHpwrWSx
 

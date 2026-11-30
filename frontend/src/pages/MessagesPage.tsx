@@ -40,7 +40,7 @@ function MessagesPage() {
   const targets = useApi<Targets>(box === "compose" && !isSchool ? "/messages/meta/targets" : null);
   const [msg, setMsg] = useState({ ok: "", err: "" });
 
-  const emptyForm = { subject: "", body: "", requiresAck: false, mode: isSchool ? "MY_DIRECTORATE" : "ALL_SCHOOLS", ids: [] as number[], replyToId: null as number | null };
+  const emptyForm = { subject: "", body: "", requiresAck: false, mode: isMinistry ? "ALL_DIRECTORATES" : isSchool ? "MY_DIRECTORATE" : "ALL_SCHOOLS", ids: [] as number[], replyToId: null as number | null };
   const [form, setForm] = useState(emptyForm);
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [editingDraft, setEditingDraft] = useState<number | null>(null);
@@ -108,7 +108,7 @@ function MessagesPage() {
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="المراسلات والتعاميم" subtitle={isMinistry ? "تعاميم الوزارة للمديريات والمدارس" : isDirectorate ? "وارد وصادر المديرية — المراسلة مع مدارسها فقط" : "وارد وصادر المدرسة — المراسلة مع المديرية فقط"} />
+      <PageHeader title="المراسلات والتعاميم" subtitle={isMinistry ? "تعاميم الوزارة للمديريات — والمديرية تعمّمها على مدارسها" : isDirectorate ? "وارد وصادر المديرية — المراسلة مع مدارسها فقط" : "وارد وصادر المدرسة — المراسلة مع المديرية فقط"} />
       <ul className="nav nav-pills mb-3">
         {tabs.map(([k, label]) => (
           <li className="nav-item" key={k}>
@@ -129,14 +129,14 @@ function MessagesPage() {
               {isSchool ? <div className="form-control bg-light">مديرية التربية التابعة لها المدرسة</div> : (
                 <>
                   <div className="d-flex flex-wrap gap-3 mb-2">
-                    {([["ALL_SCHOOLS", isMinistry ? "كل المدارس" : "كل مدارس المديرية"], ...(isMinistry ? [["DIRECTORATES", "مديريات محددة"]] : []), ["SCHOOLS", "مدارس محددة"]] as [string, string][]).map(([v, l]) => (
+                    {((isMinistry ? [["ALL_DIRECTORATES", "كل المديريات"], ["DIRECTORATES", "مديريات محددة"]] : [["ALL_SCHOOLS", "كل مدارس المديرية"], ["SCHOOLS", "مدارس محددة"]]) as [string, string][]).map(([v, l]) => (
                       <div className="form-check" key={v}>
                         <input id={`mode-${v}`} type="radio" className="form-check-input" checked={form.mode === v} onChange={() => setForm({ ...form, mode: v, ids: [] })} />
                         <label htmlFor={`mode-${v}`} className="form-check-label">{l}</label>
                       </div>
                     ))}
                   </div>
-                  {form.mode !== "ALL_SCHOOLS" && (
+                  {form.mode !== "ALL_SCHOOLS" && form.mode !== "ALL_DIRECTORATES" && (
                     <div className="d-flex flex-wrap gap-2 p-2 border rounded-3" style={{ maxHeight: 160, overflowY: "auto" }}>
                       {(form.mode === "DIRECTORATES" ? targets.data?.directorates : targets.data?.schools)?.map((t) => (
                         <button type="button" key={t.id} onClick={() => toggleId(Number(t.id))}
@@ -242,6 +242,14 @@ function MessagesPage() {
                         {!d.isSender && d.acknowledged && <span className="badge text-bg-success p-2">تم تأكيد الاستلام</span>}
                         {!d.isSender && !isMinistry && (isSchool || d.kind === "MESSAGE") && (
                           <button className="btn btn-outline-primary btn-sm" onClick={() => reply(d)}><i className="bi bi-reply ms-1"></i>رد</button>
+                        )}
+                        {!d.isSender && isDirectorate && d.kind === "CIRCULAR" && (
+                          <button className="btn btn-outline-primary btn-sm" onClick={() => {
+                            setMsg({ ok: "", err: "" });
+                            apiFetch<{ message: string; data: { id: number } }>(`/messages/${d.id}/forward`, { method: "POST" })
+                              .then((r) => { setMsg({ ok: r.message, err: "" }); go("outbox", r.data.id); })
+                              .catch((e) => setMsg({ ok: "", err: (e as Error).message }));
+                          }}><i className="bi bi-send-arrow-up ms-1"></i>إحالة للمدارس</button>
                         )}
                         {d.isSender && d.status === "DRAFT" && (
                           <>
