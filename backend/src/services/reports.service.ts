@@ -342,7 +342,23 @@ interface CentralRow {
 
 // ---------------------------------------------------------------- FR-RPT-06: central aggregated report (no individuals)
 
-export async function centralReport(schoolIds: number[] | null, from: string, to: string) {
+// The central figures classify every working day of every school, which takes a few seconds, and the dashboard, the
+// ministry's directorate pages and the report all ask for the same period: keep the result for a minute.
+const CENTRAL_TTL_MS = 60_000;
+const centralCache = new Map<string, { at: number; value: Promise<Awaited<ReturnType<typeof computeCentralReport>>> }>();
+
+export function centralReport(schoolIds: number[] | null, from: string, to: string) {
+  const key = `${schoolIds ? [...schoolIds].sort((a, b) => a - b).join(",") : "*"}|${from}|${to}`;
+  const hit = centralCache.get(key);
+  if (hit && Date.now() - hit.at < CENTRAL_TTL_MS) return hit.value;
+  const value = computeCentralReport(schoolIds, from, to);
+  centralCache.set(key, { at: Date.now(), value });
+  value.catch(() => centralCache.delete(key));
+  if (centralCache.size > 200) centralCache.delete(centralCache.keys().next().value!);
+  return value;
+}
+
+async function computeCentralReport(schoolIds: number[] | null, from: string, to: string) {
   const schools = await pool.query(
     `SELECT s.id, s.name, s.stage, d.id AS directorate_id, d.name AS directorate_name,
             (SELECT COUNT(*) FROM student_enrollments se JOIN sections sc ON sc.id = se.section_id JOIN classes c ON c.id = sc.class_id
@@ -373,8 +389,10 @@ export async function centralReport(schoolIds: number[] | null, from: string, to
 
   const rows: CentralRow[] = [];
   const daily = new Map<string, { duty: number; attended: number }>();
-  for (const s of schools.rows) {
-    const days = await classifyRange(from, to, { schoolId: Number(s.id) });
+  // schools are classified in parallel (each is independent)
+  const classified = await Promise.all(schools.rows.map((s) => classifyRange(from, to, { schoolId: Number(s.id) })));
+  for (const [i, s] of schools.rows.entries()) {
+    const days = classified[i]!;
     const dc = countDays(days);
     for (const d of days) {
       const b = dayBucket(d);
