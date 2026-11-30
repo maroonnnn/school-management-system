@@ -20,8 +20,8 @@
 | الدور | اسم المستخدم |
 |---|---|
 | الوزارة | `ministry.admin` |
-| المديرية | `directorate.admin` |
-| مدير مدرسة | `principal1` … `principal5` |
+| المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) |
+| مدير مدرسة | `principal1` … `principal8` |
 | نائب مدير | `deputy1` … `deputy5` |
 | موجّه | `supervisor1` … `supervisor5` |
 | موظف إداري | `staff1` … `staff5` |

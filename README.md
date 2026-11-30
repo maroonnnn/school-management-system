@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  مشروع تخرّج · نموذج أولي (Pilot) لمديرية واحدة وخمس مدارس ببيانات مولّدة
+  مشروع تخرّج · نموذج أولي (Pilot) لمديريتين (دمشق وريف دمشق) وثماني مدارس ببيانات مولّدة
 </p>
 
 ---
@@ -159,8 +159,8 @@ python -m venv .venv
 | الدور | اسم المستخدم |
 |---|---|
 | الوزارة | `ministry.admin` |
-| المديرية | `directorate.admin` |
-| مدراء المدارس | `principal1` … `principal5` |
+| المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) |
+| مدراء المدارس | `principal1` … `principal8` |
 | النوّاب | `deputy1` … `deputy5` |
 | الموجّهون | `supervisor1` … `supervisor5` |
 | موظفو المدارس | `staff1` … `staff5` |
