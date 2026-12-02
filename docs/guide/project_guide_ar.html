@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل المشروع — النظام المركزي لإدارة ومتابعة المدارس</title>
+<style>
+@font-face { font-family: "CairoF"; font-weight: 400; src: url("file:///C:/Users/USER/Desktop/school-management-system/frontend/node_modules/@fontsource/cairo/files/cairo-arabic-400-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "CairoF"; font-weight: 700; src: url("file:///C:/Users/USER/Desktop/school-management-system/frontend/node_modules/@fontsource/cairo/files/cairo-arabic-700-normal.woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "CairoF"; font-weight: 400; src: url("file:///C:/Users/USER/Desktop/school-management-system/frontend/node_modules/@fontsource/cairo/files/cairo-latin-400-normal.woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "CairoF"; font-weight: 700; src: url("file:///C:/Users/USER/Desktop/school-management-system/frontend/node_modules/@fontsource/cairo/files/cairo-latin-700-normal.woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+:root { --g9:#0b3b2e; --g7:#14604a; --g1:#e8f2ed; --gold:#b9a26a; --ink:#17231f; --mut:#5b6b64; }
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "CairoF", "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 11.5pt; line-height: 1.75; margin: 0; }
+h1, h2, h3 { color: var(--g9); line-height: 1.4; }
+h1 { font-size: 21pt; margin: 0 0 6px; }
+h2 { font-size: 16pt; margin: 26px 0 8px; padding-bottom: 5px; border-bottom: 3px solid var(--gold); page-break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 16px 0 4px; color: var(--g7); page-break-after: avoid; }
+p { margin: 5px 0 8px; text-align: justify; }
+ul, ol { margin: 4px 0 10px; padding-inline-start: 22px; }
+li { margin: 2px 0; }
+code, .en { font-family: Consolas, "Courier New", monospace; direction: ltr; unicode-bidi: embed; background: #f1f4f2; padding: 0 4px; border-radius: 3px; font-size: 10pt; }
+.cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; page-break-after: always; background: linear-gradient(160deg, var(--g9), var(--g7)); color: #fff; border-radius: 10px; }
+.cover h1 { color: #fff; font-size: 30pt; }
+.cover .sub { font-size: 15pt; color: #e9dfc2; margin-top: 6px; }
+.cover .meta { margin-top: 40px; font-size: 12pt; color: #d6e6de; line-height: 2; }
+.cover .bar { width: 120px; height: 4px; background: var(--gold); margin: 22px auto; }
+.toc { page-break-after: always; }
+.toc ol { font-size: 12.5pt; line-height: 2.1; }
+.toc a { color: var(--g9); text-decoration: none; }
+section { page-break-inside: auto; }
+.pb { page-break-before: always; }
+.box { background: var(--g1); border-right: 5px solid var(--g7); padding: 8px 14px; border-radius: 6px; margin: 10px 0; page-break-inside: avoid; }
+.warn { background: #fbf4e3; border-right-color: var(--gold); }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 10pt; page-break-inside: auto; }
+th { background: var(--g9); color: #fff; font-weight: 700; padding: 6px 8px; text-align: right; }
+td { border: 1px solid #cfd9d4; padding: 5px 8px; vertical-align: top; }
+tr { page-break-inside: avoid; }
+tr:nth-child(even) td { background: #f7faf8; }
+.c { text-align: center; }
+.y { color: #0f7a4d; font-weight: 700; }
+.r { color: #8a6d1f; font-weight: 700; }
+.n { color: #b8c2bd; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card { border: 1px solid #cfd9d4; border-radius: 8px; padding: 8px 12px; page-break-inside: avoid; }
+.card h3 { margin-top: 2px; }
+svg text { font-family: "CairoF", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============================ غلاف ============================ -->
+<div class="cover">
+  <div style="font-size:13pt;color:#e9dfc2">الجمهورية العربية السورية · وزارة التربية والتعليم</div>
+  <div class="bar"></div>
+  <h1>النظام المركزي لإدارة ومتابعة المدارس</h1>
+  <div class="sub">دليل المشروع: الفكرة والوحدات والتقنيات ولماذا اخترناها</div>
+  <div class="bar"></div>
+  <div class="meta">
+    مشروع تخرّج — جامعة اليرموك الخاصة<br>
+    كلية هندسة المعلوماتية والاتصالات — قسم هندسة البرمجيات<br>
+    إعداد: Abdalrhmn Boubes، Lilas Dasoki<br>
+    إشراف: د. Mostafa Dakak، م. Faris Dadosh<br>
+    الإصدار: كانون الأول 2026
+  </div>
+</div>
+
+<!-- ============================ فهرس ============================ -->
+<div class="toc">
+  <h1>المحتويات</h1>
+  <ol>
+    <li><a href="#s1">فكرة المشروع والمشكلة التي بيحلّها</a></li>
+    <li><a href="#s2">الأطراف والأدوار والصلاحيات</a></li>
+    <li><a href="#s3">الوحدات: شو بيعمل النظام بالتفصيل</a></li>
+    <li><a href="#s4">البنية العامة للنظام</a></li>
+    <li><a href="#s5">التقنيات المستخدمة ولماذا اخترناها</a></li>
+    <li><a href="#s6">قاعدة البيانات وقواعدها المفروضة</a></li>
+    <li><a href="#s7">الأمان والخصوصية</a></li>
+    <li><a href="#s8">الخوارزميات والذكاء الاصطناعي المحلي</a></li>
+    <li><a href="#s9">الحضور دون اتصال بالإنترنت</a></li>
+    <li><a href="#s10">الاختبارات والجودة</a></li>
+    <li><a href="#s11">تشغيل المشروع على جهازك</a></li>
+    <li><a href="#s12">هيكل المجلدات وأين أجد كل شي</a></li>
+    <li><a href="#s13">أهم القرارات التصميمية ولماذا</a></li>
+    <li><a href="#s14">الحالة الحالية وحدود المشروع</a></li>
+  </ol>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<section id="s1">
+<h2>1. فكرة المشروع والمشكلة التي بيحلّها</h2>
+<p>الوزارة بتشرف على مديريات، والمديريات بتشرف على مدارس. المعلومات اللازمة للإشراف (مين حضر، كم حصة انعطت، شو الطلبات المعلّقة، كيف الأداء) بتنجمع عادةً ورقياً وبتوصل متأخرة وغير متسقة، وكل مكتب عنده أرقام مختلفة. النظام هو <b>منصة ويب مركزية</b> بتربط المستويات التلاتة بنفس البيانات، وكل مستخدم بيشوف بس اللي بيخص نطاقه.</p>
+<h3>التحديات الأساسية اللي صمّمنا حولها</h3>
+<ul>
+  <li><b>الحضور صعب التحقق منه:</b> السجلات اليدوية ممكن تتغيّر. الحل: أحداث حضور خام ما بتتعدّل أبداً، وتصنيف آلي مع سبب مكتوب، وتعرّف على الوجه اختياري.</li>
+  <li><b>النصاب التدريسي معقّد:</b> المعلم المثبّت نصابه بيتغيّر حسب سنين الخدمة (22 / 21 / 19)، والوكيل عنده ساعات تكليف ممكن تتوزّع على أكتر من مدرسة.</li>
+  <li><b>الطلبات بدون ترتيب موضوعي:</b> مدرسة بتطلب معلم ومدرسة بتطلب صيانة، والمديرية بتقرّر بالإحساس. الحل: درجة أولوية قابلة للتفسير (بتقترح ولا بتقرّر).</li>
+  <li><b>الأرقام بتختلف بين التقارير:</b> الحل: كل الشاشات والتقارير واللوحات بتستدعي نفس الدوال، فالأرقام متطابقة بالضرورة.</li>
+  <li><b>الخصوصية:</b> الوزارة ما بتشوف أفراد، والأوراق الحساسة (نماذج الأسئلة، متجهات الوجوه) مشفّرة.</li>
+</ul>
+<div class="box"><b>مبدأ عام بالمشروع:</b> الذكاء الاصطناعي هون "دعم قرار" فقط: خوارزميات إحصائية بسيطة، محلية، بتعطي تنبيهاً مع الأرقام اللي سبّبته، وما بتنفّذ أي إجراء إداري لحالها.</div>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section id="s2" class="pb">
+<h2>2. الأطراف والأدوار والصلاحيات</h2>
+<p>في 7 أدوار. كل دور إله نطاق بيانات، والنطاق بيتفرض بالـ backend (مش بس بإخفاء أزرار بالواجهة).</p>
+<table>
+<tr><th style="width:15%">الدور</th><th style="width:16%">حساب تجريبي</th><th style="width:22%">نطاق البيانات</th><th>أهم ما يقدر يعمله</th></tr>
+<tr><td><b>الوزارة</b></td><td><code>ministry.admin</code></td><td>أرقام مجمّعة لكل المديريات (بدون أي فرد)</td><td>تصفّح المديريات وأرقامها، إضافة المدارس، مؤشر أداء المدارس وترتيبها، تعاميم للمديريات، استيراد نتائج البكالوريا، الإعدادات، إنشاء كل أنواع الحسابات</td></tr>
+<tr><td><b>المديرية</b></td><td><code>directorate.admin</code><br><code>directorate2.admin</code></td><td>مدارس مديريتها</td><td>فتح أي مدرسة (قراءة)، مراجعة طلبات المدارس والبت فيها، إنشاء حسابات المعلمين بعد الموافقة، إحالة التعاميم لمدارسها، اعتماد تصحيحات الحضور اللي يقترحها المدير، قائمة الأوائل للمنحة، الإعدادات والتقارير</td></tr>
+<tr><td><b>مدير المدرسة</b></td><td><code>principal1…8</code></td><td>مدرسته</td><td>إدارة الكادر والطلاب والجداول، الحضور (إدخال يدوي، اعتماد التصحيحات، الانقطاعات)، تسجيل الوجوه وجهاز الحضور، اعتماد التقارير الشهرية، رفع الطلبات للمديرية، استلام نماذج الأسئلة</td></tr>
+<tr><td><b>نائب المدير</b></td><td><code>deputy1…8</code></td><td>مدرسته</td><td>مساعدة بالكادر والطلاب والجداول، اقتراح تصحيحات الحضور (ما بيعتمد)، الطلبات والمراسلة إذا فوّضه المدير</td></tr>
+<tr><td><b>الموجّه</b></td><td><code>supervisor1…8</code></td><td>مدرسته</td><td>مراجعة المحصّلات المرفوعة وتصحيحها بسبب إلزامي</td></tr>
+<tr><td><b>المعلم</b></td><td><code>t1006</code> …</td><td>نفسه فقط</td><td>جدوله ونصابه وحضوره، إدخال المحصّلات ورفعها، إرسال نماذج الأسئلة للمدير</td></tr>
+<tr><td><b>الموظف الإداري</b></td><td><code>staff1…8</code></td><td>نفسه فقط</td><td>تسجيل حضوره على جهاز الحضور</td></tr>
+</table>
+<p>كلمة سر كل الحسابات التجريبية: <code>Test@1234</code>.</p>
+
+<h3>مصفوفة الصلاحيات (مختصرة)</h3>
+<table>
+<tr><th>الوظيفة</th><th class="c">وزارة</th><th class="c">مديرية</th><th class="c">مدير</th><th class="c">نائب</th><th class="c">موجّه</th><th class="c">معلم</th><th class="c">موظف</th></tr>
+<tr><td>إضافة/تعديل المدارس</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>عرض الكادر</td><td class="c n">—</td><td class="c r">◐</td><td class="c y">●</td><td class="c r">◐</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إضافة/تعديل الكادر</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>الصفوف والطلاب (عرض)</td><td class="c n">—</td><td class="c r">◐</td><td class="c y">●</td><td class="c y">●</td><td class="c r">◐</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>الصفوف والطلاب (إضافة/تعديل)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>جدول الحصص (تعديل)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إجازات وتصحيح حالة الحصص</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إدخال حضور يدوي / انقطاع كهرباء</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>اقتراح تصحيح حضور</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>اعتماد تصحيح حضور</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تسجيل الوجوه</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>جهاز الحضور (kiosk)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td></tr>
+<tr><td>إدخال المحصّلات ورفعها</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
+<tr><td>تصحيح المحصّلات المرفوعة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إرسال نماذج الأسئلة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
+<tr><td>استلام نماذج الأسئلة</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>رفع طلبات للمديرية</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c r">◐ مفوَّض</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>البت بالطلبات</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تعاميم: إرسال</td><td class="c y">● للمديريات</td><td class="c y">● لمدارسها</td><td class="c r">◐ للمديرية</td><td class="c r">◐ مفوَّض</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>مؤشر أداء المدارس وترتيبها</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تنبيهات أنماط الحضور</td><td class="c r">◐ مجمّع</td><td class="c y">●</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>استيراد نتائج البكالوريا / قائمة الأوائل</td><td class="c y">● استيراد</td><td class="c y">● قائمة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>اعتماد التقرير الشهري للمعلم</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إنشاء الحسابات</td><td class="c y">● الكل</td><td class="c r">◐ مدراء مدارسها</td><td class="c r">◐ نائب، موظف، موجّه</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+</table>
+<p style="font-size:10pt"><b>●</b> عرض وتعديل &nbsp;&nbsp; <b>◐</b> عرض فقط أو جزئي &nbsp;&nbsp; <b>—</b> لا يملك الصلاحية. المعلم والموجّه والموظف يشوفوا بياناتهم الشخصية فقط (جدول، حضور، نصاب).</p>
+<div class="box warn"><b>ضوابط فصل المسؤوليات:</b> اللي بيقترح تصحيحاً ما بيقدر يعتمده. تصحيح المدير بتعتمده المديرية. المدير ما بينشئ حساب معلم مباشرة (لازم طلب للمديرية). الوزارة ما بتشوف أي فرد. نماذج الأسئلة بيشوفها المعلم اللي أرسلها ومدير المدرسة فقط.</div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section id="s3" class="pb">
+<h2>3. الوحدات: شو بيعمل النظام بالتفصيل</h2>
+
+<h3>3.1 البيانات التنظيمية والأكاديمية</h3>
+<p>وزارة ← مديريات ← مدارس. كل مدرسة إلها <b>حلقة</b> وحدة: أولى (صفوف 1–6)، ثانية (7–9)، ثالثة (10–12)، والصفوف لازم تطابق الحلقة (trigger بقاعدة البيانات). شعب الحلقة التالتة إلها فرع (علمي، أدبي، تجاري، صناعي). النظام بيحذّر من التكرار قبل حفظ موظف أو طالب. بيانات العرض: مديريتين (دمشق وريف دمشق)، 8 مدارس، 142 موظف، 1200 طالب.</p>
+
+<h3>3.2 الجداول والنصاب التدريسي</h3>
+<p>جدول أسبوعي لكل شعبة (شبكة أيام × حصص) مع إسناد المادة للمعلم، والنظام بيمنع تعارض المعلم بحصتين بنفس الوقت حتى عبر عدة مدارس. <b>النصاب:</b> المعلم المثبّت (22 حصة لأقل من 10 سنين خدمة، 21 من 10 لـ 19، 19 من 20 سنة — قابلة للتعديل من الإعدادات). المعلم الوكيل: ساعات تكليف من المديرية ممكن يغطيها بأكتر من مدرسة، ويُحسب إلو تقدير أجر عن الحصص المنفّذة (مؤشر فقط، مش راتب رسمي).</p>
+<p><b>حالة كل حصة</b> بتنحسب بالترتيب: تصحيح يدوي من المدير ← إجازة ← مستقبلية ← حضور يغطي كل مدة الحصة (منفّذة) ← وإلا غير منفّذة. الأسبوع أحد→سبت.</p>
+
+<h3>3.3 الحضور والدوام</h3>
+<ul>
+  <li><b>أحداث خام:</b> كل دخول أو خروج بيتخزّن كحدث ما بيتعدّل ولا بيتحذف (trigger). المصدر: التعرّف على الوجه أو إدخال يدوي بسبب إلزامي.</li>
+  <li><b>تصنيف يومي آلي</b> (دالة نقية): حاضر، متأخر، خروج مبكر، تسجيل ناقص، <u>غياب محتمل</u> (النظام ما بيعلن غياباً لحاله، المدير بيراجع)، معذور، معفى بسبب انقطاع كهرباء… ومع كل نتيجة السبب بنص عربي.</li>
+  <li><b>التصحيحات:</b> النائب أو المدير بيقترح، والمدير بيعتمد (المقترح ما بيعتمد تصحيحه)، وتصحيح المدير بتعتمده المديرية.</li>
+  <li><b>انقطاع الكهرباء:</b> بيتسجّل بوقت بداية ونهاية وبيستثني الحصص المتأثرة من الحساب. <b>Excel شهري</b> بيتولّد عند الطلب من الأحداث الخام.</li>
+</ul>
+
+<h3>3.4 التعرّف على الوجه</h3>
+<p>جهاز الحضور (صفحة <code>/kiosk</code>) بيأخد لقطات من كاميرا المتصفح وبيبعتها لخدمة Python منفصلة. الخدمة بتتأكد من: وجه واحد فقط، نفس الشخص بكل اللقطات، <b>حيوية</b> (تحدّي بلف الرأس باتجاهين عشوائيين مثلاً يمين ثم يسار)، وبترجّع متجه رقمي من 128 قيمة. الصور بتنحفظ بالذاكرة وبتنتلف فوراً؛ المحفوظ فقط المتجه مشفّراً. المطابقة بتصير مع موظفي نفس المدرسة فقط وبعتبة وحدة قابلة للضبط (0.42).</p>
+
+<h3>3.5 طلبات المدارس</h3>
+<p>دورة حياة: مسودة ← مقدَّم ← قيد المراجعة ⇄ مُعاد للتوضيح ← مقبول / مرفوض (بسبب إلزامي) ← قيد التنفيذ ← مكتمل ← <b>مغلق بتأكيد المدرسة فقط</b>. مرفقات وتعليقات وإشعارات لكل تغيير. <b>درجة الأولوية</b> (0–100) بتنحسب عند العرض من 6 عوامل مطبّعة: الخطورة، نسبة الطلاب المتأثرين، مدة الانتظار، هشاشة المدرسة، تكرار نفس النوع، <u>وأهمية الصف المتأثر</u> (البكالوريا بأعلى وزن، فنقص أستاذ رياضيات لبكالوريا 100 طالب بيتقدّم على نقص لصف عاشر 300 طالب). الأوزان بالإعدادات، وكل درجة معها جملة بتشرح ليش.</p>
+<p>طلب خاص: <b>إنشاء حساب معلم</b> — المدير بيرفعه والمديرية بتوافق وبتدخل الرقم الوظيفي وكلمة السر؛ كلمة السر ما بتنحفظ ولا بتنعرض مرة تانية.</p>
+
+<h3>3.6 المراسلات والتعاميم</h3>
+<p>بالهرمية: <b>الوزارة ← المديريات فقط</b>، والمديرية بتحيل التعميم لمدارسها بزر "إحالة للمدارس" (بينشئ مسودة بنفس النص والملفات)، والمدرسة بتراسل مديريتها فقط. صناديق البريد للجهات مش للأشخاص (المدير والنائب بيتشاركوا وارد المدرسة). بعد الإرسال الرسالة ما بتتعدّل (trigger)، والمرسِل بيشوف لكل جهة: فُتحت؟ مين؟ إيمتى؟ وتأكيد الاستلام.</p>
+
+<h3>3.7 المحصّلات (نتائج الفصل)</h3>
+<p>المعلم بيدخل محصّلة وحدة (0–100) لكل طالب×مادة×فصل ثم بيرفعها (لازم كل طلاب الشعبة). بعد الرفع ما بيعدّل. <b>الموجّه وحده</b> بيصحّح، بسبب إلزامي، والتصحيح بينسجّل (القيمة القديمة والجديدة والمصحّح) وبيوصل إشعار شخصي للمعلم.</p>
+
+<h3>3.8 نماذج الأسئلة (مذاكرة / فحص)</h3>
+<p>المعلم بيرفع ملف PDF أو Word (حتى 5 ميغا) لمادة وشعبة بيدرّسها، وبيروح <b>للمدير مباشرة</b>. الملف <b>مشفّر</b> على القرص، وما بيقدر يقرأه غير المعلم نفسه ومدير المدرسة؛ كل تنزيل بيتسجّل بسجل التدقيق. المدير بيأكّد الاستلام أو بيعيد النموذج بسبب (والمعلم بيرسل نسخة معدّلة)، وبعد الاستلام النموذج بيصير نهائي.</p>
+
+<h3>3.9 التقارير واللوحات</h3>
+<p>تقرير المعلم الشهري (أيام بأسبابها، حصص، إجازات، نصاب) مع <b>اعتماد</b> من المدير بعد نهاية الشهر وبعد حل التصحيحات المعلّقة (الاعتماد بيخزّن نسخة مجمّدة من الأرقام). تقرير المدرسة، تقرير الطلبات، والتقرير المركزي (مجمّع بدون أفراد). كلها بتصدّر Excel، والـ PDF عبر طباعة المتصفح. لوحة المؤشرات بالرئيسية بتستدعي <b>نفس دالة التقرير المركزي</b> فالأرقام متطابقة.</p>
+
+<h3>3.10 التحليلات الذكية</h3>
+<p>مؤشر أداء واحتياج المدارس (للمديرية والوزارة) وكشف أنماط الحضور غير الطبيعية (تفاصيلها بالفصل 8).</p>
+
+<h3>3.11 منح الأوائل</h3>
+<p>الوزارة بتستورد نتائج الفحص العام للبكالوريا (رقم الطالب + المجموع)، والمديرية بتشوف أول N طلاب (افتراضياً 3) بكل مدرسة فيها بكالوريا، مرتّبين بالمجموع (المتعادلون بيشاركوا آخر مرتبة)، مع تصدير Excel. الوزارة بتشوف أعداداً مجمّعة فقط.</p>
+</section>
+
+<!-- ============================ 4 ============================ -->
+<section id="s4" class="pb">
+<h2>4. البنية العامة للنظام</h2>
+<p>النظام من ثلاث طبقات رئيسية + خدمة وجه منفصلة:</p>
+<svg viewBox="0 0 900 330" width="100%" style="margin:6px 0 12px">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#14604a"/></marker></defs>
+  <rect x="20" y="20" width="250" height="150" rx="10" fill="#e8f2ed" stroke="#0b3b2e" stroke-width="2"/>
+  <text x="145" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#0b3b2e">المتصفح (العميل)</text>
+  <text x="145" y="76" text-anchor="middle" font-size="13">React 19 + TypeScript</text>
+  <text x="145" y="98" text-anchor="middle" font-size="13">Vite + Bootstrap 5 (RTL)</text>
+  <text x="145" y="120" text-anchor="middle" font-size="13">Service Worker + IndexedDB</text>
+  <text x="145" y="142" text-anchor="middle" font-size="13">كاميرا جهاز الحضور</text>
+
+  <rect x="325" y="20" width="250" height="230" rx="10" fill="#e8f2ed" stroke="#0b3b2e" stroke-width="2"/>
+  <text x="450" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#0b3b2e">خادم التطبيق</text>
+  <text x="450" y="72" text-anchor="middle" font-size="13">Node.js + Express 5 + TypeScript</text>
+  <text x="450" y="104" text-anchor="middle" font-size="13">Middleware: JWT، الدور، النطاق، التدقيق</text>
+  <text x="450" y="130" text-anchor="middle" font-size="13">Routes ← Services (منطق + SQL)</text>
+  <text x="450" y="156" text-anchor="middle" font-size="13">خوارزميات نقية (مصنّف الحضور،</text>
+  <text x="450" y="176" text-anchor="middle" font-size="13">الأولوية، الأداء، الشذوذ)</text>
+  <text x="450" y="212" text-anchor="middle" font-size="12" fill="#5b6b64">يعمل على المنفذ 5000</text>
+
+  <rect x="630" y="20" width="250" height="110" rx="10" fill="#f6efd9" stroke="#b9a26a" stroke-width="2"/>
+  <text x="755" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#0b3b2e">PostgreSQL</text>
+  <text x="755" y="74" text-anchor="middle" font-size="13">42 جدول + triggers + views</text>
+  <text x="755" y="96" text-anchor="middle" font-size="13">SQL مباشر عبر مكتبة pg</text>
+
+  <rect x="630" y="160" width="250" height="90" rx="10" fill="#f6efd9" stroke="#b9a26a" stroke-width="2"/>
+  <text x="755" y="188" text-anchor="middle" font-size="17" font-weight="700" fill="#0b3b2e">خدمة الوجه (Python)</text>
+  <text x="755" y="214" text-anchor="middle" font-size="13">FastAPI + OpenCV (YuNet + SFace)</text>
+  <text x="755" y="234" text-anchor="middle" font-size="12" fill="#5b6b64">المنفذ 8001 — بدون حالة</text>
+
+  <line x1="270" y1="95" x2="323" y2="95" stroke="#14604a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <line x1="577" y1="75" x2="628" y2="75" stroke="#14604a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <line x1="577" y1="200" x2="628" y2="200" stroke="#14604a" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="297" y="82" text-anchor="middle" font-size="11">HTTPS/JSON</text>
+  <text x="603" y="62" text-anchor="middle" font-size="11">SQL</text>
+  <text x="603" y="187" text-anchor="middle" font-size="11">لقطات</text>
+
+  <rect x="20" y="270" width="860" height="42" rx="8" fill="#fff" stroke="#cfd9d4" stroke-dasharray="6 5"/>
+  <text x="450" y="296" text-anchor="middle" font-size="13">النشر: Docker Compose (قاعدة + خدمة الوجه + backend + nginx يخدم الواجهة ويمرّر /api)</text>
+</svg>
+<h3>تدفّق الطلب النموذجي</h3>
+<ol>
+  <li>الواجهة بتبعت الطلب عبر <code>apiFetch</code> مع توكن JWT.</li>
+  <li>الـ backend بيتحقق من التوقيع ومن إنو الحساب لسا فعّال (<code>authenticateToken</code>).</li>
+  <li><code>requireRole</code> بيسمح أو بيمنع حسب الدور، وخدمة النطاق (<code>scope.service</code>) بتحصر البيانات بمدرسة أو مديرية المستخدم.</li>
+  <li>الخدمة بتنفّذ SQL محدّد المعاملات، وأي خرق لقاعدة بالـ triggers بيرجع رسالة عربية واضحة.</li>
+  <li>الاطلاع على بيانات شخصية والتعديلات الحساسة بتنسجّل بجدول التدقيق.</li>
+</ol>
+</section>
+
+<!-- ============================ 5 ============================ -->
+<section id="s5" class="pb">
+<h2>5. التقنيات المستخدمة ولماذا اخترناها</h2>
+
+<h3>5.1 الواجهة الأمامية (Frontend)</h3>
+<table>
+<tr><th style="width:24%">التقنية</th><th>ليش استخدمناها</th></tr>
+<tr><td><b>React 19</b></td><td>واجهة بصفحات كتيرة وتفاعلية (لوحات، جداول، نماذج). مكوّنات قابلة لإعادة الاستخدام (متل <code>PageHeader</code> و<code>Field</code>)، ومنظومة كبيرة من المكتبات، وبتشتغل كتطبيق صفحة واحدة بسرعة.</td></tr>
+<tr><td><b>TypeScript</b></td><td>أنواع صريحة بتمنع أخطاء كتيرة وقت الكتابة (مثلاً نسيان حقل برد الـ API). كمان بتوثّق شكل البيانات بين الواجهة والـ backend.</td></tr>
+<tr><td><b>Vite</b></td><td>تشغيل وبناء سريع جداً مقارنة بالأدوات القديمة، وتحديث فوري بوقت التطوير.</td></tr>
+<tr><td><b>Bootstrap 5 (نسخة RTL)</b></td><td>الواجهة كلها عربية من اليمين لليسار؛ Bootstrap بيعطي نسخة RTL جاهزة بدل ما نكتب كل التخطيط بإيدينا، فمكوّنات الجداول والنماذج جاهزة وسريعة التخصيص.</td></tr>
+<tr><td><b>React Router 7</b></td><td>مسارات الصفحات وحمايتها حسب الدور (<code>RequireAuth</code>) من مكان واحد (<code>navigation.ts</code>) بيتحكّم بالقائمة والبطاقات والمسارات.</td></tr>
+<tr><td><b>Cairo (خط محلي)</b></td><td>خط عربي واضح بيتضمّن بالمشروع (<code>@fontsource/cairo</code>) فبيشتغل بدون إنترنت وبشكل متطابق عند الكل.</td></tr>
+<tr><td><b>Service Worker + IndexedDB (PWA)</b></td><td>صفحة جهاز الحضور بتنثبّت كتطبيق وبتشتغل وقت انقطاع الإنترنت، وبتخزّن اللقطات مشفّرة محلياً لحد ما ترجع المزامنة.</td></tr>
+</table>
+
+<h3>5.2 الخادم (Backend)</h3>
+<table>
+<tr><th style="width:24%">التقنية</th><th>ليش استخدمناها</th></tr>
+<tr><td><b>Node.js + Express 5</b></td><td>نفس اللغة (TypeScript/JavaScript) بالواجهة والخادم، فبتسهّل العمل على شخصين وبتخلّي الأنواع مشتركة بالمفهوم. Express بسيط ومعروف وكافي لواجهة REST.</td></tr>
+<tr><td><b>TypeScript + tsx</b></td><td>نفس فوائد TypeScript بالواجهة، و<code>tsx</code> بيشغّل الملفات مباشرة بوقت التطوير بدون خطوة بناء.</td></tr>
+<tr><td><b>مكتبة pg (SQL مباشر) بدل ORM</b></td><td>قواعد المشروع المعقّدة (حالة الحصص، التقارير، النصاب) محتاجة استعلامات SQL متقدمة (CTE، window functions). كتابتها مباشرة أوضح وأسرع وأسهل بالتحسين من ORM. وبنمنع الحقن باستخدام معاملات محدّدة (parameterised) بكل استعلام.</td></tr>
+<tr><td><b>JWT</b></td><td>توكن موقّع فيه الهوية والدور والنطاق، فما في حاجة لجلسات بالخادم. عملنا جلسة <b>منزلقة</b> 30 دقيقة (بيتجدّد طالما المستخدم نشيط).</td></tr>
+<tr><td><b>bcryptjs</b></td><td>تجزئة كلمات السر بخوارزمية بطيئة عمداً تقاوم التخمين.</td></tr>
+<tr><td><b>ExcelJS</b></td><td>توليد ملفات Excel بأوراق من اليمين لليسار وبتنسيق عربي، من غير أي برنامج خارجي.</td></tr>
+<tr><td><b>node:test</b></td><td>إطار اختبار مدمج بـ Node، كفاية لاختبار الخوارزميات النقية بدون مكتبات إضافية.</td></tr>
+</table>
+
+<h3>5.3 قاعدة البيانات</h3>
+<table>
+<tr><th style="width:24%">التقنية</th><th>ليش استخدمناها</th></tr>
+<tr><td><b>PostgreSQL 18</b></td><td>علائقية قوية: مفاتيح أجنبية، قيود CHECK، <b>triggers</b> و<b>views</b>، ودعم ممتاز لـ SQL المتقدم. بيانات المشروع مترابطة بشدة (وزارة ← مديرية ← مدرسة ← صف ← شعبة ← طالب…) وبتحتاج قواعد مفروضة بالقاعدة.</td></tr>
+<tr><td><b>ملفات migration + <code>schema.sql</code></b></td><td>كل تغيير بالـ schema بملف migration مرقّم (001…016) وبنصدّر schema كامل، فأي حدا بيقدر يبني القاعدة من الصفر بنفس الشكل.</td></tr>
+<tr><td><b>جدول <code>settings</code></b></td><td>كل القيم اللي ممكن تتغيّر (شرائح النصاب، أوزان الأولوية، العتبات…) بتنقرأ من القاعدة مش من الكود، والمديرية بتعدّلها من الواجهة.</td></tr>
+</table>
+
+<h3>5.4 التعرّف على الوجه (خدمة Python)</h3>
+<table>
+<tr><th style="width:24%">التقنية</th><th>ليش استخدمناها</th></tr>
+<tr><td><b>Python + FastAPI</b></td><td>أفضل بيئة لمعالجة الصور والنماذج. FastAPI خفيف وسريع وبيعطي توثيقاً تلقائياً. عزلنا الخدمة منفصلة (قرار اتخذناه بالبداية) لأنها بتحتاج مكتبات ثقيلة، وبتتحمّل الأعطال لحالها: إذا وقفت الخدمة، كل باقي النظام بيضل شغّال والإدخال اليدوي متاح.</td></tr>
+<tr><td><b>OpenCV Zoo: YuNet + SFace</b></td><td>نموذجين خفيفين مفتوحين (YuNet لكشف الوجه والنقاط، SFace لاستخراج المتجه 128) بيشتغلوا على معالج عادي بدون كرت شاشة، وبيناسبوا أي مدرسة بدون عتاد خاص. دقتهم مقبولة لحالة المقارنة ضمن موظفي نفس المدرسة (عشرات مش ملايين).</td></tr>
+<tr><td><b>تحدّي الحيوية (لف الرأس باتجاهين)</b></td><td>بيمنع الخداع بصورة ثابتة أو فيديو باتجاه واحد، وبيحسب دوران الرأس من موقع الأنف نسبة للعينين بدون نموذج إضافي. الاتجاهات عشوائية وموقّعة من الخادم فما بتنعاد.</td></tr>
+<tr><td><b>AES-256-GCM</b></td><td>بنشفّر متجهات الوجوه (ونماذج الأسئلة) بمفتاح خارج قاعدة البيانات. GCM بيعطي سرّية وكشف تلاعب بنفس الوقت.</td></tr>
+</table>
+
+<h3>5.5 النشر والأدوات المساعدة</h3>
+<table>
+<tr><th style="width:24%">التقنية</th><th>ليش استخدمناها</th></tr>
+<tr><td><b>Docker Compose + nginx</b></td><td>تشغيل كل الخدمات (قاعدة، وجه، backend، واجهة) بأمر واحد على أي سيرفر، مع nginx بيخدم الواجهة ويمرّر <code>/api</code>. (ملاحظة: ملفات Docker انكتبت لكن ما انختبرت على جهازنا لأنو Docker مش مثبّت.)</td></tr>
+<tr><td><b>سكربت <code>rebuild.ps1</code> + <code>generate_seed.py</code></b></td><td>بيعيد بناء القاعدة بنقرة وبيولّد بيانات عرض واقعية (مديريتين، 8 مدارس، حضور من أول السنة، شذوذات مزروعة) لأي تاريخ، فالعرض دايماً بأرقام حديثة.</td></tr>
+<tr><td><b>Mermaid + Chrome headless</b></td><td>مخططات التقرير (ERD، تسلسل، حالات) بتتولّد من النصوص ومن القاعدة نفسها، فما بتختلف عن الواقع.</td></tr>
+<tr><td><b>Playwright</b></td><td>تسجيل فيديو العرض آلياً من النظام الشغّال وتصوير شاشات التقرير بشكل قابل للتكرار.</td></tr>
+</table>
+</section>
+
+<!-- ============================ 6 ============================ -->
+<section id="s6" class="pb">
+<h2>6. قاعدة البيانات وقواعدها المفروضة</h2>
+<p>42 جدول مقسّمة منطقياً:</p>
+<table>
+<tr><th style="width:26%">المجموعة</th><th>الجداول الرئيسية</th></tr>
+<tr><td>التنظيم والحسابات</td><td><code>ministries, directorates, schools, roles, users, employees, employee_assignments, teacher_profiles, school_deputy_authorizations</code></td></tr>
+<tr><td>البنية الأكاديمية</td><td><code>academic_years, classes, sections, students, student_enrollments, subjects, teaching_assignments, timetables, timetable_periods, baccalaureate_results</code></td></tr>
+<tr><td>الحضور</td><td><code>attendance_events, face_embeddings, attendance_corrections, power_outages, offline_captures</code></td></tr>
+<tr><td>الإجازات والحصص والتقارير</td><td><code>employee_leaves, lesson_executions, report_approvals</code></td></tr>
+<tr><td>الطلبات والمراسلات</td><td><code>school_requests, request_status_history, request_attachments, request_comments, notifications, notification_reads, messages, message_recipients, message_attachments</code></td></tr>
+<tr><td>النتائج والأوراق والتدقيق</td><td><code>result_sheets, term_results, result_corrections, exam_papers, audit_logs</code></td></tr>
+<tr><td>الإعدادات</td><td><code>settings</code></td></tr>
+</table>
+<h3>لماذا فرضنا القواعد داخل قاعدة البيانات (triggers) وليس بالكود فقط؟</h3>
+<p>لأنو خطأ برمجي أو وصول مباشر للقاعدة ما لازم يقدر يكسر السجلات الحساسة. القواعد المفروضة بـ triggers:</p>
+<ul>
+  <li><b>أحداث الحضور الخام وسجل التدقيق وسجلات التصحيح واعتمادات التقارير:</b> ممنوع تعديلها أو حذفها.</li>
+  <li><b>الرسالة المرسلة:</b> ما بتتغيّر إلا أعمدة الفتح والتأكيد.</li>
+  <li><b>كشف المحصّلات المرفوع:</b> ما بيرجع مسودة، والنتيجة بتتعدّل فقط داخل تصحيح الموجّه.</li>
+  <li><b>نموذج الأسئلة المستلم:</b> نهائي.</li>
+  <li>الصف لازم يطابق حلقة المدرسة، والفرع إلزامي للحلقة التالتة فقط، والمعلم ما يكون بحصتين بنفس الوقت، وساعات المعلم الوكيل عبر المدارس ما تتجاوز تكليفه، وتكليف فعّال واحد لكل موظف بكل مدرسة.</li>
+</ul>
+<div class="box">الـ triggers بترجع رسائل عربية، والـ backend بيحوّلها تلقائياً لخطأ 400 بنفس النص (<code>handle()</code> بـ <code>utils/http.ts</code>).</div>
+<h3>ملاحظات تقنية مهمة</h3>
+<ul>
+  <li>الوقت مخزّن UTC ومعروض بتوقيت سوريا (UTC+3)، بما فيه حساب أيام الدوام.</li>
+  <li>أعمدة <code>bigint</code> بترجع كنص بالـ JSON، فبالواجهة قارن بـ <code>Number(x) === id</code>.</li>
+  <li>أعمدة DATE بترجع نص <code>YYYY-MM-DD</code> (لتفادي مشكلة اليوم السابق).</li>
+  <li>بعد أي migration جديد: طبّقه، أعد تصدير <code>schema.sql</code>، وإذا فيه بيانات مرجعية انسخها لـ <code>defaults.sql</code>.</li>
+</ul>
+</section>
+
+<!-- ============================ 7 ============================ -->
+<section id="s7">
+<h2>7. الأمان والخصوصية</h2>
+<ul>
+  <li><b>المصادقة:</b> كلمات السر مجزّأة بـ bcrypt؛ توكن JWT مع تثبيت الخوارزمية HS256؛ جلسة 30 دقيقة منزلقة تُفرض من الخادم؛ التحقق من أن الحساب فعّال مع كل طلب (الحساب المعطّل بيفقد الوصول فوراً).</li>
+  <li><b>قفل المحاولات:</b> 5 محاولات دخول فاشلة لنفس الاسم والعنوان = قفل 15 دقيقة.</li>
+  <li><b>الصلاحيات:</b> <code>requireRole</code> على كل مسار + عزل النطاق بالخادم؛ الطلب المرفوض بيتسجّل بسجل التدقيق.</li>
+  <li><b>الحقن:</b> كل استعلام SQL بمعاملات محدّدة؛ ما في أي إدراج HTML مباشر بالواجهة.</li>
+  <li><b>الملفات المرفوعة:</b> أسماء عشوائية، قائمة بيضاء للأنواع، فحص مسار عند التنزيل. نماذج الأسئلة مشفّرة وبوصول مقيّد.</li>
+  <li><b>الوجه:</b> لا تُحفظ الصور أبداً؛ المتجه فقط مشفّر AES-256-GCM بمفتاح <code>FACE_KEY</code>؛ ولا بينكتب بسجل التدقيق؛ ومدير المدرسة وحده بيسجّل الوجوه.</li>
+  <li><b>سجل التدقيق:</b> دخول، دخول فاشل، رفض صلاحية، اطلاع على تقارير شخصية، تغييرات حالة، اعتماد تقارير، تنزيل لقطات أو أوراق حساسة، قائمة الأوائل.</li>
+  <li><b>الإنتاج:</b> الخادم بيرفض يشتغل إذا <code>JWT_SECRET</code> قصير (أقل من 32 حرف).</li>
+</ul>
+<div class="box warn"><b>تنبيه:</b> مفتاح <code>FACE_KEY</code> إذا ضاع، كل تسجيلات الوجوه ونماذج الأسئلة المخزّنة بتصير غير مقروءة. لازم تنحفظ نسخة منه بمكان آمن.</div>
+</section>
+
+<!-- ============================ 8 ============================ -->
+<section id="s8" class="pb">
+<h2>8. الخوارزميات والذكاء الاصطناعي المحلي</h2>
+<p>كل خوارزمية مكتوبة كـ <b>دالة نقية</b> (ما إلها اتصال بالقاعدة) بمجلد <code>backend/src/algorithms/</code>، وإلها اختبارات وحدة. هاد بيخلّيها سهلة الاختبار وسهلة الشرح للجنة. وكلها بدون إنترنت وبدون نماذج لغوية: إحصاء بسيط مع تفسير.</p>
+
+<div class="grid2">
+<div class="card"><h3>مصنّف الحضور اليومي</h3><p>بياخد أحداث الموظف وجدوله وانقطاعات الكهرباء والإجازات والتصحيحات، وبيطلّع حالة اليوم مع الأسباب. ما بيعلن غياباً أبداً (غياب محتمل بدو مراجعة بشرية).</p></div>
+<div class="card"><h3>أولوية الطلبات</h3><p>مجموع موزون لـ 6 عوامل مطبّعة × 100. الأوزان من الإعدادات، وبتنحسب عند العرض لأنو الانتظار بيتغيّر يومياً، ومعها نص بيسمّي العوامل اللي رفعتها.</p></div>
+<div class="card"><h3>مؤشر أداء واحتياج المدارس</h3><p>الأداء: الحضور (80%→0، 100%→1)، النصاب، سرعة البت بالطلبات، متوسط المحصّلات. الاحتياج: نقص الكادر، الغياب المحتمل، الطلبات المتأخرة، تراجع النتائج. العامل بلا بيانات بيُستبعد وبتتطبّع الأوزان.</p></div>
+<div class="card"><h3>كشف الشذوذ بالحضور</h3><p>أربعة أنواع: غياب معلم 3 أيام دوام متتالية؛ ارتفاع غياب المدرسة (z-score &gt; 2 لأسبوعين متتاليين مقابل نفس خط الأساس لأربعة أسابيع قبلهما)؛ تأخر مركّز بيوم أسبوع معيّن؛ تسجيل ناقص متكرر. كل تنبيه معه الأرقام والتواريخ.</p></div>
+</div>
+<div class="box"><b>لماذا هيك؟</b> المدير بيتردد يتصرف بناءً على درجة ما بيفهمها، وقرار آلي غير مفسَّر بحق شخص غير مقبول. لهيك استخدمنا طرق بسيطة بتنشرح بجملة، وكلها بتلفت الانتباه فقط ولا بتقرّر.</div>
+</section>
+
+<!-- ============================ 9 ============================ -->
+<section id="s9">
+<h2>9. الحضور دون اتصال بالإنترنت</h2>
+<p>اقترحها الدكتور كخطر لازم نعالجه: إذا انقطع الإنترنت بالمدرسة ما لازم يوقف الحضور. الحل: <b>"التقاط الآن، تحقّق لاحقاً"</b>.</p>
+<ol>
+  <li><b>تجهيز الجهاز (مرة بنت):</b> بتفتح <code>/kiosk</code> وبتثبّته كتطبيق. الجهاز بينزّل حزمة 150 تحدّي حيوية موقّعة صالحة 72 ساعة.</li>
+  <li><b>بدون إنترنت:</b> اللقطة بتتم بتحدٍّ من الحزمة، وبتتشفّر على الجهاز (AES-GCM بمفتاح غير قابل للاستخراج) وبتنخزّن بـ IndexedDB. ما في مطابقة وجه على الجهاز (حفاظاً على الخصوصية).</li>
+  <li><b>لما يرجع النت:</b> المزامنة بتلقائياً بدفعات صغيرة؛ الخادم بيتحقق من التوقيع ونافذة التحدي ومن عدم الإعادة (معرّف فريد لكل لقطة)، وبيقيس فرق ساعة الجهاز، وبيجري الحيوية والمطابقة، وبيسجّل الحدث بوقته الأصلي.</li>
+  <li><b>اللقطات المشكوك فيها:</b> بتنحفظ مشفّرة لمراجعة المدير (يربطها بموظف أو يرفضها بسبب) وبتنحذف بعد القرار أو بعد 7 أيام.</li>
+</ol>
+<p><b>حدود:</b> لازم الجهاز يتصل بالنت مرة كل 3 أيام ليجدّد الحزمة، وكاميرا الجوال بتحتاج HTTPS، وبعض متصفحات iOS ممكن تمسح التخزين المحلي.</p>
+</section>
+
+<!-- ============================ 10 ============================ -->
+<section id="s10">
+<h2>10. الاختبارات والجودة</h2>
+<table>
+<tr><th style="width:28%">النوع</th><th>الوصف</th></tr>
+<tr><td>اختبارات وحدة (backend)</td><td>55 اختبار بـ <code>npm test</code>: المصنّف (18)، أولوية الطلبات (13)، الأداء (7)، الشذوذ (13)، تشفير الوجه (4)</td></tr>
+<tr><td>اختبارات وحدة (خدمة الوجه)</td><td>10 اختبارات لتقييم الحيوية (ترتيب اللفتين، مقطع باتجاه واحد…)</td></tr>
+<tr><td>اختبارات تكامل API + قاعدة</td><td>أكتر من 340 حالة نُفّذت بسكربتات لكل وحدة (صلاحيات كل دور، قواعد triggers، تدفّق الطلبات، المراسلات، نماذج الأسئلة، المنح…)، ومنها <code>tests/test_offline_sync.py</code> (38 حالة بخدمة وجه بديلة)</td></tr>
+<tr><td>اختبارات الأمان</td><td>19 فحصاً: توكن بخوارزمية none، دور معدّل، توكن منتهٍ، حساب معطّل، حقن SQL، قفل المحاولات…</td></tr>
+<tr><td>اختبار الواجهة</td><td>فحص بالمتصفح لكل دور، وتسجيل فيديو العرض آلياً</td></tr>
+</table>
+<p><b>ملاحظة:</b> بعد أي اختبار API بيسجّل أحداثاً، شغّل <code>database/rebuild.ps1</code> لأنو الأحداث الخام ما بتنحذف (مقصود).</p>
+</section>
+
+<!-- ============================ 11 ============================ -->
+<section id="s11" class="pb">
+<h2>11. تشغيل المشروع على جهازك</h2>
+<h3>المتطلبات</h3>
+<ul>
+  <li>Node.js (حديث) و npm</li>
+  <li>PostgreSQL 18 (مع أدوات <code>psql</code> و<code>pg_dump</code>)</li>
+  <li>Python 3.13 (لخدمة الوجه، اختياري)</li>
+  <li>Google Chrome (لتوليد المخططات والفيديو والتقرير، اختياري)</li>
+</ul>
+<h3>الخطوات</h3>
+<ol>
+  <li><b>جلب المشروع:</b> <code>git clone https://github.com/maroonnnn/school-management-system</code></li>
+  <li><b>إعداد الـ backend:</b> <code>cd backend</code> ثم <code>npm install</code>، وانسخ <code>.env.example</code> لـ <code>.env</code> وعبّي: <code>DB_PASSWORD</code>، <code>JWT_SECRET</code> (جملة طويلة)، و<code>FACE_KEY</code> (64 رمز hex، بيتولّد بـ <code>python -c "import secrets;print(secrets.token_hex(32))"</code>).</li>
+  <li><b>بناء قاعدة البيانات:</b> شغّل <code>powershell -File database\rebuild.ps1</code> (بينشئ القاعدة <code>school_pilot</code> ويحمّل الـ schema والإعدادات وبيانات العرض). تأكد إنو مسار PostgreSQL بالسكربت صحيح (<code>C:\Program Files\PostgreSQL\18\bin</code>) وكلمة سر المستخدم <code>postgres</code> نفسها بالـ <code>.env</code>.</li>
+  <li><b>تشغيل الـ backend:</b> <code>npm run dev</code> داخل <code>backend</code> (المنفذ 5000).</li>
+  <li><b>تشغيل الواجهة:</b> <code>cd frontend</code> ثم <code>npm install</code> ثم <code>npm run dev</code> (المنفذ 5173).</li>
+  <li><b>خدمة الوجه (اختياري):</b> بمجلد <code>face-service</code>: أنشئ venv وثبّت <code>requirements.txt</code>، ونزّل نموذجَي YuNet وSFace حسب <code>README</code> داخل المجلد، ثم شغّل الخدمة على 8001. بدونها كل شي بيشتغل بس الوجه بيرجع "الخدمة غير متاحة".</li>
+  <li>افتح <code>http://localhost:5173</code> وادخل بأي حساب تجريبي (كلمة السر <code>Test@1234</code>).</li>
+</ol>
+<div class="box warn"><b>مشاكل شائعة:</b> العربي بيخرب بالـ seed على Windows إذا ما انضبط الترميز (<code>PGCLIENTENCODING=UTF8</code>، والسكربت بيضبطه). وإذا شغّلت <code>rebuild.ps1</code> والـ backend شغّال، لازم تعيد تشغيل الـ backend بعدها.</div>
+<h3>أوامر مفيدة</h3>
+<table>
+<tr><td><code>npm test</code> (داخل backend)</td><td>اختبارات الوحدة</td></tr>
+<tr><td><code>npx tsc --noEmit</code> (backend أو frontend)</td><td>فحص أنواع TypeScript</td></tr>
+<tr><td><code>python database\generate_seed.py [تاريخ]</code></td><td>توليد بيانات العرض لتاريخ محدّد</td></tr>
+<tr><td><code>python docs\diagrams\build.py</code></td><td>إعادة توليد مخططات التقرير</td></tr>
+<tr><td><code>node docs\report\build_report.js</code></td><td>إعادة بناء التقرير (Word)</td></tr>
+</table>
+</section>
+
+<!-- ============================ 12 ============================ -->
+<section id="s12">
+<h2>12. هيكل المجلدات وأين أجد كل شي</h2>
+<table>
+<tr><th style="width:30%">المسار</th><th>المحتوى</th></tr>
+<tr><td><code>backend/src/routes</code></td><td>مسارات الـ API (واحد لكل وحدة: attendance, requests, messages, grades, examPapers, scholarships…)</td></tr>
+<tr><td><code>backend/src/services</code></td><td>المنطق وSQL (جدول الحصص، الحضور، التقارير، التحليلات، الوجه…)</td></tr>
+<tr><td><code>backend/src/algorithms</code></td><td>الخوارزميات النقية مع اختباراتها</td></tr>
+<tr><td><code>backend/src/middleware</code></td><td>المصادقة، الأدوار، قفل المحاولات</td></tr>
+<tr><td><code>frontend/src/pages</code></td><td>صفحة لكل شاشة (<code>AttendancePage</code>, <code>SchoolWorkspace</code>, <code>DirectoratesPage</code>…)</td></tr>
+<tr><td><code>frontend/src/config/navigation.ts</code></td><td><b>مصدر واحد</b> للقائمة والبطاقات وحماية المسارات حسب الدور</td></tr>
+<tr><td><code>frontend/src/components</code></td><td>مكوّنات مشتركة (<code>ui.tsx</code> فيها PageHeader وField وغيرها)</td></tr>
+<tr><td><code>database/</code></td><td><code>schema.sql</code>، <code>defaults.sql</code>، <code>migrations/</code>، <code>generate_seed.py</code>، <code>rebuild.ps1</code></td></tr>
+<tr><td><code>face-service/</code></td><td>خدمة Python للوجه + الحيوية</td></tr>
+<tr><td><code>tests/</code></td><td>اختبار تكامل للحضور دون اتصال</td></tr>
+<tr><td><code>docs/</code></td><td>التقرير (Word)، المخططات، فيديو العرض، سيناريو المناقشة (<code>DEMO.md</code>)</td></tr>
+<tr><td><code>CLAUDE.md</code></td><td>سجل الحالة والقرارات التفصيلي (مرجع داخلي)</td></tr>
+</table>
+<h3>لإضافة ميزة جديدة</h3>
+<ol>
+  <li>إذا بدها جدول: ملف migration جديد، طبّقه، أعد تصدير <code>schema.sql</code> (والبيانات المرجعية لـ <code>defaults.sql</code>).</li>
+  <li>مسار backend جديد: <code>authenticateToken</code> ثم <code>requireRole</code>، وغلّف الدالة بـ <code>handle()</code>، وسجّل الاطلاعات الحساسة بـ <code>audit()</code>، وسجّله بـ <code>app.ts</code>.</li>
+  <li>صفحة جديدة: أضفها بـ <code>navigation.ts</code> (القائمة والأدوار) ثم Route بـ <code>App.tsx</code> داخل <code>RequireAuth</code>.</li>
+  <li>للطلبات من الواجهة استخدم <code>apiFetch</code>، وللقراءة <code>useApi</code>.</li>
+</ol>
+</section>
+
+<!-- ============================ 13 ============================ -->
+<section id="s13" class="pb">
+<h2>13. أهم القرارات التصميمية ولماذا</h2>
+<table>
+<tr><th style="width:30%">القرار</th><th>السبب</th></tr>
+<tr><td>الحضور: أحداث خام ثابتة + تصنيف مشتق</td><td>بتمنع التلاعب وبتخلّي التصنيف قابل للإعادة والتصحيح بدون فقدان الأصل.</td></tr>
+<tr><td>ما في "غياب" آلي، بل "غياب محتمل"</td><td>ممكن يكون عطل جهاز أو نسيان؛ القرار بشري.</td></tr>
+<tr><td>الاقتراح ≠ الاعتماد بالتصحيحات</td><td>فصل مسؤوليات: ما حدا بيعتمد شي عمله بنفسه.</td></tr>
+<tr><td>الأولوية والمؤشرات بتنحسب عند العرض ولا بتنخزّن</td><td>الانتظار والبيانات بتتغيّر يومياً؛ التخزين بيعطي أرقاماً قديمة. ومعها تفسير نصي.</td></tr>
+<tr><td>التقارير واللوحات بتستدعي نفس الدوال</td><td>الأرقام لازم تتطابق (كان هاد أساس المشكلة الأصلية).</td></tr>
+<tr><td>القواعد الحرجة بـ triggers بالقاعدة</td><td>أمان ضد الأخطاء والوصول المباشر.</td></tr>
+<tr><td>خدمة وجه Python منفصلة</td><td>مكتبات ثقيلة، وعزل الأعطال، والصور بتنعالج وتنتلف فوراً.</td></tr>
+<tr><td>الحضور دون اتصال بدون مطابقة بالجهاز</td><td>الخصوصية: ما منخزّن متجهات الوجوه على أجهزة الحضور.</td></tr>
+<tr><td>الوزارة ← مديريات ← مدارس بالمراسلات</td><td>تعكس الهرمية الإدارية الحقيقية؛ المديرية بتراجع التعميم قبل ما تحيله.</td></tr>
+<tr><td>تبويبات المدرسة داخل صفحة مدرسة المديرية</td><td>المديرية بتشتغل ضمن مدرسة وحدة كل مرة، مش على نفس مستوى المدرسة بالقائمة.</td></tr>
+<tr><td>مؤشر ترتيب المدارس للمديرية والوزارة فقط</td><td>أداة إشراف؛ المدرسة ما لازم تشوف ترتيبها مقابل غيرها.</td></tr>
+<tr><td>عامل "أهمية الصف" بأولوية الطلبات</td><td>عدد المتأثرين مش كل شي: سنة الشهادة (البكالوريا) أهم من صف انتقالي حتى لو أقل عدداً.</td></tr>
+<tr><td>إنشاء حساب المعلم عبر طلب للمديرية</td><td>متطلب إداري: المديرية هي اللي بتعطي الرقم الوظيفي وكلمة السر.</td></tr>
+<tr><td>SQL مباشر بدل ORM</td><td>استعلامات معقّدة (CTE، window) أوضح وأسرع.</td></tr>
+<tr><td>التقرير بالإنكليزي، والواجهة بالعربي</td><td>التقرير حسب دليل الجامعة (GMIT)؛ المستخدمون النهائيون عرب.</td></tr>
+</table>
+</section>
+
+<!-- ============================ 14 ============================ -->
+<section id="s14">
+<h2>14. الحالة الحالية وحدود المشروع</h2>
+<h3>خلص وانختبر</h3>
+<ul>
+  <li>كل الوحدات بالأقسام السابقة: البيانات، الجداول والنصاب، الحضور، الوجه، الطلبات، المراسلات، المحصّلات، نماذج الأسئلة، التقارير واللوحات، التحليلات، منح الأوائل، الحضور دون اتصال، الـ landing page.</li>
+  <li>مراجعة أمان، 65 اختبار وحدة، أكتر من 340 حالة تكامل، تقرير Word (حوالي 67 صفحة) ونسخة عربية، فيديو عرض، وسيناريو مناقشة (<code>docs/DEMO.md</code>).</li>
+</ul>
+<h3>ما انختبر أو ما بقي</h3>
+<ul>
+  <li><b>الكاميرا الحقيقية:</b> التعرّف على الوجه والحيوية انختبروا بخدمة بديلة وبالواجهات، لكن مش بوجه وكاميرا حقيقية (ما في كاميرا بالجهاز). لازم تجربة بـ webcam أو موبايل، وقد يلزم ضبط اتجاه اللف (<code>FACE_YAW_SIGN=-1</code>).</li>
+  <li><b>معايرة عتبة المطابقة:</b> 0.42 من خصائص النموذج، ولسا ما انقاست FAR/FRR (ولا APCER/BPCER) مع 10–15 متطوع.</li>
+  <li><b>Docker:</b> الملفات مكتوبة بس ما انشغّلت.</li>
+  <li><b>تقرير التخرج:</b> بعده فيه <code>[TODO]</code>: مراجعة الأعمال المشابهة، المقارنة، التحقق من المراجع، نتائج الكاميرا.</li>
+  <li><b>أسئلة مفتوحة:</b> اسم المشروع (لسا ما انختار).</li>
+  <li><b>حدود معروفة:</b> حد معدل الطلبات العام غير مطبّق (فقط على الدخول)، قفل الدخول بالذاكرة (مش مشترك بين عدة نسخ خادم)، تغيير مدة الحصة من الواجهة غير مدعوم، إدارة المواد وتكليف الوكيل بمدرسة تانية من الواجهة لسا عبر الـ seed فقط.</li>
+</ul>
+<div class="box"><b>للنقاش مع اللجنة:</b> الفكرة المحورية إنو النظام مصمَّم على مبدأ "البيانات الخام غير القابلة للتعديل + قواعد مفروضة بالقاعدة + أرقام من مصدر واحد + ذكاء مفسَّر لا يقرّر". هاد اللي بيخلّيه موثوق للجهات الرقابية.</div>
+</section>
+
+</body>
+</html>
