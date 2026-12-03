@@ -103,6 +103,9 @@ def shots():
              steps=f"setValue(d.querySelector('input[aria-label=\"التاريخ\"]'), '{day}'); await sleep(4000);"),
         dict(name="13_exam_papers", user="principal1", path="/exam-papers", h=560, wait=6000, steps=""),
         dict(name="14_scholarships", user="directorate.admin", path="/scholarships", h=620, wait=6000, steps=""),
+        dict(name="15_ministry_requests", user="ministry.admin", path="/ministry-requests", h=900, wait=7000,
+             steps="byText(d, 'tbody tr', 'قيد المراجعة').click(); await sleep(3000);"),
+        dict(name="16_accounts", user="directorate.admin", path="/users", h=760, wait=7000, steps=""),
     ]
 
 

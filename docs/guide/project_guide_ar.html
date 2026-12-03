@@ -104,49 +104,53 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 <!-- ============================ 2 ============================ -->
 <section id="s2" class="pb">
 <h2>2. الأطراف والأدوار والصلاحيات</h2>
-<p>في 7 أدوار. كل دور إله نطاق بيانات، والنطاق بيتفرض بالـ backend (مش بس بإخفاء أزرار بالواجهة).</p>
+<p>في 6 أدوار. كل دور إله نطاق بيانات، والنطاق بيتفرض بالـ backend (مش بس بإخفاء أزرار بالواجهة).</p>
 <table>
 <tr><th style="width:15%">الدور</th><th style="width:16%">حساب تجريبي</th><th style="width:22%">نطاق البيانات</th><th>أهم ما يقدر يعمله</th></tr>
-<tr><td><b>الوزارة</b></td><td><code>ministry.admin</code></td><td>أرقام مجمّعة لكل المديريات (بدون أي فرد)</td><td>تصفّح المديريات وأرقامها، إضافة المدارس، مؤشر أداء المدارس وترتيبها، تعاميم للمديريات، استيراد نتائج البكالوريا، الإعدادات، إنشاء كل أنواع الحسابات</td></tr>
-<tr><td><b>المديرية</b></td><td><code>directorate.admin</code><br><code>directorate2.admin</code></td><td>مدارس مديريتها</td><td>فتح أي مدرسة (قراءة)، مراجعة طلبات المدارس والبت فيها، إنشاء حسابات المعلمين بعد الموافقة، إحالة التعاميم لمدارسها، اعتماد تصحيحات الحضور اللي يقترحها المدير، قائمة الأوائل للمنحة، الإعدادات والتقارير</td></tr>
-<tr><td><b>مدير المدرسة</b></td><td><code>principal1…8</code></td><td>مدرسته</td><td>إدارة الكادر والطلاب والجداول، الحضور (إدخال يدوي، اعتماد التصحيحات، الانقطاعات)، تسجيل الوجوه وجهاز الحضور، اعتماد التقارير الشهرية، رفع الطلبات للمديرية، استلام نماذج الأسئلة</td></tr>
-<tr><td><b>نائب المدير</b></td><td><code>deputy1…8</code></td><td>مدرسته</td><td>مساعدة بالكادر والطلاب والجداول، اقتراح تصحيحات الحضور (ما بيعتمد)، الطلبات والمراسلة إذا فوّضه المدير</td></tr>
+<tr><td><b>الوزارة</b></td><td><code>ministry.admin</code></td><td>مؤشرات المديريات المجمّعة فقط (بدون أي مدرسة أو فرد)</td><td>تصفّح المديريات ومؤشراتها، تعاميم للمديريات، مراجعة طلبات المديريات والبت فيها، التقرير المركزي، الإعدادات</td></tr>
+<tr><td><b>المديرية</b></td><td><code>directorate.admin</code><br><code>directorate2.admin</code></td><td>مدارس مديريتها</td><td><b>إنشاء كل حسابات المدارس</b> (مدراء، نواب، موجّهين، معلمين)، إدارة المدارس وفتحها (قراءة)، مراجعة طلبات المدارس، <b>إرسال طلبات للوزارة</b>، إحالة التعاميم، تسجيل الطالب الأول بالبكالوريا، مؤشر الأداء والتنبيهات، الإعدادات والتقارير</td></tr>
+<tr><td><b>مدير المدرسة</b></td><td><code>principal1…8</code></td><td>مدرسته</td><td>إدارة الكادر والطلاب والجداول، الحضور (إدخال يدوي، اعتماد التصحيحات، الانقطاعات)، تسجيل الوجوه وجهاز الحضور، اعتماد التقارير الشهرية، رفع الطلبات، استلام نماذج الأسئلة، <b>تفويض النائب</b></td></tr>
+<tr><td><b>نائب المدير</b></td><td><code>deputy1…8</code></td><td>مدرسته</td><td>مساعدة بالطلاب والجداول، اقتراح تصحيحات الحضور (ما بيعتمد)، جهاز الحضور؛ وإدخال حضور يدوي وانقطاعات ورفع الطلبات والمراسلة <u>إذا فوّضه المدير</u></td></tr>
 <tr><td><b>الموجّه</b></td><td><code>supervisor1…8</code></td><td>مدرسته</td><td>مراجعة المحصّلات المرفوعة وتصحيحها بسبب إلزامي</td></tr>
 <tr><td><b>المعلم</b></td><td><code>t1006</code> …</td><td>نفسه فقط</td><td>جدوله ونصابه وحضوره، إدخال المحصّلات ورفعها، إرسال نماذج الأسئلة للمدير</td></tr>
-<tr><td><b>الموظف الإداري</b></td><td><code>staff1…8</code></td><td>نفسه فقط</td><td>تسجيل حضوره على جهاز الحضور</td></tr>
 </table>
+<p>كلمة سر كل الحسابات التجريبية: <code>Test@1234</code>. <b>ملاحظة:</b> الموظفون الإداريون ما إلهم حساب (دور الموظف انلغى)؛ بيتسجّل حضورهم على جهاز الحضور اللي بيشغّله المدير أو النائب.</p>
 <p>كلمة سر كل الحسابات التجريبية: <code>Test@1234</code>.</p>
 
 <h3>مصفوفة الصلاحيات (مختصرة)</h3>
 <table>
-<tr><th>الوظيفة</th><th class="c">وزارة</th><th class="c">مديرية</th><th class="c">مدير</th><th class="c">نائب</th><th class="c">موجّه</th><th class="c">معلم</th><th class="c">موظف</th></tr>
-<tr><td>إضافة/تعديل المدارس</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>عرض الكادر</td><td class="c n">—</td><td class="c r">◐</td><td class="c y">●</td><td class="c r">◐</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>إضافة/تعديل الكادر</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>الصفوف والطلاب (عرض)</td><td class="c n">—</td><td class="c r">◐</td><td class="c y">●</td><td class="c y">●</td><td class="c r">◐</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>الصفوف والطلاب (إضافة/تعديل)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>جدول الحصص (تعديل)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>إجازات وتصحيح حالة الحصص</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>إدخال حضور يدوي / انقطاع كهرباء</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>اقتراح تصحيح حضور</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>اعتماد تصحيح حضور</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>تسجيل الوجوه</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>جهاز الحضور (kiosk)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td></tr>
-<tr><td>إدخال المحصّلات ورفعها</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
-<tr><td>تصحيح المحصّلات المرفوعة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>إرسال نماذج الأسئلة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
-<tr><td>استلام نماذج الأسئلة</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>رفع طلبات للمديرية</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c r">◐ مفوَّض</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>البت بالطلبات</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>تعاميم: إرسال</td><td class="c y">● للمديريات</td><td class="c y">● لمدارسها</td><td class="c r">◐ للمديرية</td><td class="c r">◐ مفوَّض</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>مؤشر أداء المدارس وترتيبها</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>تنبيهات أنماط الحضور</td><td class="c r">◐ مجمّع</td><td class="c y">●</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>استيراد نتائج البكالوريا / قائمة الأوائل</td><td class="c y">● استيراد</td><td class="c y">● قائمة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>اعتماد التقرير الشهري للمعلم</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
-<tr><td>إنشاء الحسابات</td><td class="c y">● الكل</td><td class="c r">◐ مدراء مدارسها</td><td class="c r">◐ نائب، موظف، موجّه</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><th>الوظيفة</th><th class="c">وزارة</th><th class="c">مديرية</th><th class="c">مدير</th><th class="c">نائب</th><th class="c">موجّه</th><th class="c">معلم</th></tr>
+<tr><td>إضافة وتعديل المدارس</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إنشاء الحسابات</td><td class="c n">—</td><td class="c y">● كل مدارسها</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>عرض الكادر</td><td class="c n">—</td><td class="c r">◐</td><td class="c y">●</td><td class="c r">◐</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إضافة/تعديل الكادر</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>الصفوف والطلاب (عرض)</td><td class="c n">—</td><td class="c r">◐</td><td class="c y">●</td><td class="c y">●</td><td class="c r">◐</td><td class="c n">—</td></tr>
+<tr><td>الصفوف والطلاب (إضافة/تعديل)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>جدول الحصص (تعديل)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إجازات وتصحيح حالة الحصص</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إدخال حضور يدوي وانقطاع كهرباء</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c r">◐ بتفويض</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>اقتراح تصحيح حضور</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>اعتماد تصحيح حضور</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تسجيل الوجوه</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>جهاز الحضور (kiosk)</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تفويض النائب</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>إدخال المحصّلات ورفعها</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td></tr>
+<tr><td>تصحيح المحصّلات المرفوعة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td></tr>
+<tr><td>إرسال نماذج الأسئلة</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td></tr>
+<tr><td>استلام نماذج الأسئلة</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>رفع طلبات للمديرية</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c r">◐ بتفويض</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>البت بطلبات المدارس</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>رفع طلبات للوزارة</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>البت بطلبات المديريات</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تعاميم: إرسال</td><td class="c y">● للمديريات</td><td class="c y">● لمدارسها</td><td class="c r">◐ للمديرية</td><td class="c r">◐ بتفويض</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>مؤشر أداء المدارس وترتيبها</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>تنبيهات أنماط الحضور</td><td class="c n">—</td><td class="c y">●</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>مؤشرات المديريات المجمّعة</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>الطالب الأول بالبكالوريا (منحة)</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
+<tr><td>اعتماد التقرير الشهري للمعلم</td><td class="c n">—</td><td class="c n">—</td><td class="c y">●</td><td class="c n">—</td><td class="c n">—</td><td class="c n">—</td></tr>
 </table>
-<p style="font-size:10pt"><b>●</b> عرض وتعديل &nbsp;&nbsp; <b>◐</b> عرض فقط أو جزئي &nbsp;&nbsp; <b>—</b> لا يملك الصلاحية. المعلم والموجّه والموظف يشوفوا بياناتهم الشخصية فقط (جدول، حضور، نصاب).</p>
-<div class="box warn"><b>ضوابط فصل المسؤوليات:</b> اللي بيقترح تصحيحاً ما بيقدر يعتمده. تصحيح المدير بتعتمده المديرية. المدير ما بينشئ حساب معلم مباشرة (لازم طلب للمديرية). الوزارة ما بتشوف أي فرد. نماذج الأسئلة بيشوفها المعلم اللي أرسلها ومدير المدرسة فقط.</div>
+<p style="font-size:10pt"><b>●</b> عرض وتعديل &nbsp;&nbsp; <b>◐</b> عرض فقط أو جزئي &nbsp;&nbsp; <b>—</b> لا يملك الصلاحية. المعلم والموجّه بيشوفوا بياناتهم الشخصية فقط (جدول، حضور، نصاب).</p>
+<div class="box warn"><b>ضوابط فصل المسؤوليات:</b> اللي بيقترح تصحيحاً ما بيقدر يعتمده. تصحيح المدير بتعتمده المديرية. <b>كل الحسابات بتنشأ من المديرية فقط</b> (لا المدير ولا الوزارة). الوزارة ما بتشوف أي مدرسة أو فرد، وما بتنشئ حسابات ولا بتضيف مدارس. النائب ما بيشوف تنبيهات الحضور ولا بيسجّل حضوراً يدوياً بدون تفويض. نماذج الأسئلة بيشوفها المعلم اللي أرسلها ومدير المدرسة فقط.</div>
 </section>
 
 <!-- ============================ 3 ============================ -->
@@ -166,6 +170,7 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
   <li><b>تصنيف يومي آلي</b> (دالة نقية): حاضر، متأخر، خروج مبكر، تسجيل ناقص، <u>غياب محتمل</u> (النظام ما بيعلن غياباً لحاله، المدير بيراجع)، معذور، معفى بسبب انقطاع كهرباء… ومع كل نتيجة السبب بنص عربي.</li>
   <li><b>التصحيحات:</b> النائب أو المدير بيقترح، والمدير بيعتمد (المقترح ما بيعتمد تصحيحه)، وتصحيح المدير بتعتمده المديرية.</li>
   <li><b>انقطاع الكهرباء:</b> بيتسجّل بوقت بداية ونهاية وبيستثني الحصص المتأثرة من الحساب. <b>Excel شهري</b> بيتولّد عند الطلب من الأحداث الخام.</li>
+  <li><b>تفويض النائب:</b> المدير بيقدر يفوّض النائب (من صفحة الحضور) ليقوم مقامه بغيابه: إدخال حضور يدوي وانقطاعات، ورفع الطلبات والمراسلة. بدون تفويض النائب بيقترح تصحيحات ويشغّل جهاز الحضور فقط.</li>
 </ul>
 
 <h3>3.4 التعرّف على الوجه</h3>
@@ -173,7 +178,9 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 
 <h3>3.5 طلبات المدارس</h3>
 <p>دورة حياة: مسودة ← مقدَّم ← قيد المراجعة ⇄ مُعاد للتوضيح ← مقبول / مرفوض (بسبب إلزامي) ← قيد التنفيذ ← مكتمل ← <b>مغلق بتأكيد المدرسة فقط</b>. مرفقات وتعليقات وإشعارات لكل تغيير. <b>درجة الأولوية</b> (0–100) بتنحسب عند العرض من 6 عوامل مطبّعة: الخطورة، نسبة الطلاب المتأثرين، مدة الانتظار، هشاشة المدرسة، تكرار نفس النوع، <u>وأهمية الصف المتأثر</u> (البكالوريا بأعلى وزن، فنقص أستاذ رياضيات لبكالوريا 100 طالب بيتقدّم على نقص لصف عاشر 300 طالب). الأوزان بالإعدادات، وكل درجة معها جملة بتشرح ليش.</p>
-<p>طلب خاص: <b>إنشاء حساب معلم</b> — المدير بيرفعه والمديرية بتوافق وبتدخل الرقم الوظيفي وكلمة السر؛ كلمة السر ما بتنحفظ ولا بتنعرض مرة تانية.</p>
+<p><b>الحسابات:</b> بتنشأ من المديرية فقط (مدير، نائب، موجّه، معلم) لمدارس مديريتها؛ حساب المعلم لازم يتربط بملف معلم. المدرسة بتقدر ترفع "طلب إنشاء حساب معلم" والمديرية بتنفّذه وبتدخل الرقم الوظيفي وكلمة السر؛ كلمة السر ما بتنحفظ ولا بتنعرض مرة تانية.</p>
+<h3>3.5.1 طلبات المديريات للوزارة</h3>
+<p>المديرية بترسل طلبات للوزارة (ميزانية، كادر، أبنية، كتب، تجهيزات، استفسار) بنفس دورة حياة طلب المدرسة. الوزارة بتراجع وبتقبل أو بترفض بسبب أو بتعيد للتوضيح، والمديرية وحدها بتغلق الطلب. تعليقات وإشعارات للطرفين، وما في درجة أولوية: الوزارة بترتّب حسب الأهمية والانتظار.</p>
 
 <h3>3.6 المراسلات والتعاميم</h3>
 <p>بالهرمية: <b>الوزارة ← المديريات فقط</b>، والمديرية بتحيل التعميم لمدارسها بزر "إحالة للمدارس" (بينشئ مسودة بنفس النص والملفات)، والمدرسة بتراسل مديريتها فقط. صناديق البريد للجهات مش للأشخاص (المدير والنائب بيتشاركوا وارد المدرسة). بعد الإرسال الرسالة ما بتتعدّل (trigger)، والمرسِل بيشوف لكل جهة: فُتحت؟ مين؟ إيمتى؟ وتأكيد الاستلام.</p>
@@ -188,10 +195,10 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 <p>تقرير المعلم الشهري (أيام بأسبابها، حصص، إجازات، نصاب) مع <b>اعتماد</b> من المدير بعد نهاية الشهر وبعد حل التصحيحات المعلّقة (الاعتماد بيخزّن نسخة مجمّدة من الأرقام). تقرير المدرسة، تقرير الطلبات، والتقرير المركزي (مجمّع بدون أفراد). كلها بتصدّر Excel، والـ PDF عبر طباعة المتصفح. لوحة المؤشرات بالرئيسية بتستدعي <b>نفس دالة التقرير المركزي</b> فالأرقام متطابقة.</p>
 
 <h3>3.10 التحليلات الذكية</h3>
-<p>مؤشر أداء واحتياج المدارس (للمديرية والوزارة) وكشف أنماط الحضور غير الطبيعية (تفاصيلها بالفصل 8).</p>
+<p>مؤشر أداء واحتياج المدارس (للمديرية فقط) وكشف أنماط الحضور غير الطبيعية (للمديرية ولمدير المدرسة، مش للنائب ولا للوزارة) — تفاصيلها بالفصل 8. أما الوزارة فبتشوف لوحة المديريات المجمّعة فقط.</p>
 
 <h3>3.11 منح الأوائل</h3>
-<p>الوزارة بتستورد نتائج الفحص العام للبكالوريا (رقم الطالب + المجموع)، والمديرية بتشوف أول N طلاب (افتراضياً 3) بكل مدرسة فيها بكالوريا، مرتّبين بالمجموع (المتعادلون بيشاركوا آخر مرتبة)، مع تصدير Excel. الوزارة بتشوف أعداداً مجمّعة فقط.</p>
+<p>الفحص العام للبكالوريا بتجريه الوزارة ونتائجه علنية، فالمديرية بتسجّل بصفحة "منح الأوائل" <b>الطالب الأول بكل مدرسة فيها بكالوريا</b> (بتختاره من طلاب الصف الثاني عشر بالمدرسة) مع مجموعه. في سجل واحد لكل مدرسة وسنة، والجديد بيبدّل القديم، والمجموع ما بيتجاوز العلامة العظمى، ومع تصدير Excel وطباعة. الوزارة ما إلها علاقة بهالصفحة.</p>
 </section>
 
 <!-- ============================ 4 ============================ -->
@@ -218,7 +225,7 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 
   <rect x="630" y="20" width="250" height="110" rx="10" fill="#f6efd9" stroke="#b9a26a" stroke-width="2"/>
   <text x="755" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#0b3b2e">PostgreSQL</text>
-  <text x="755" y="74" text-anchor="middle" font-size="13">42 جدول + triggers + views</text>
+  <text x="755" y="74" text-anchor="middle" font-size="13">45 جدول + triggers + views</text>
   <text x="755" y="96" text-anchor="middle" font-size="13">SQL مباشر عبر مكتبة pg</text>
 
   <rect x="630" y="160" width="250" height="90" rx="10" fill="#f6efd9" stroke="#b9a26a" stroke-width="2"/>
@@ -304,14 +311,14 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 <!-- ============================ 6 ============================ -->
 <section id="s6" class="pb">
 <h2>6. قاعدة البيانات وقواعدها المفروضة</h2>
-<p>42 جدول مقسّمة منطقياً:</p>
+<p>45 جدول مقسّمة منطقياً:</p>
 <table>
 <tr><th style="width:26%">المجموعة</th><th>الجداول الرئيسية</th></tr>
 <tr><td>التنظيم والحسابات</td><td><code>ministries, directorates, schools, roles, users, employees, employee_assignments, teacher_profiles, school_deputy_authorizations</code></td></tr>
 <tr><td>البنية الأكاديمية</td><td><code>academic_years, classes, sections, students, student_enrollments, subjects, teaching_assignments, timetables, timetable_periods, baccalaureate_results</code></td></tr>
 <tr><td>الحضور</td><td><code>attendance_events, face_embeddings, attendance_corrections, power_outages, offline_captures</code></td></tr>
 <tr><td>الإجازات والحصص والتقارير</td><td><code>employee_leaves, lesson_executions, report_approvals</code></td></tr>
-<tr><td>الطلبات والمراسلات</td><td><code>school_requests, request_status_history, request_attachments, request_comments, notifications, notification_reads, messages, message_recipients, message_attachments</code></td></tr>
+<tr><td>الطلبات والمراسلات</td><td><code>school_requests, request_status_history, request_attachments, request_comments, ministry_requests, ministry_request_history, ministry_request_comments, notifications, notification_reads, messages, message_recipients, message_attachments</code></td></tr>
 <tr><td>النتائج والأوراق والتدقيق</td><td><code>result_sheets, term_results, result_corrections, exam_papers, audit_logs</code></td></tr>
 <tr><td>الإعدادات</td><td><code>settings</code></td></tr>
 </table>
@@ -341,6 +348,7 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
   <li><b>المصادقة:</b> كلمات السر مجزّأة بـ bcrypt؛ توكن JWT مع تثبيت الخوارزمية HS256؛ جلسة 30 دقيقة منزلقة تُفرض من الخادم؛ التحقق من أن الحساب فعّال مع كل طلب (الحساب المعطّل بيفقد الوصول فوراً).</li>
   <li><b>قفل المحاولات:</b> 5 محاولات دخول فاشلة لنفس الاسم والعنوان = قفل 15 دقيقة.</li>
   <li><b>الصلاحيات:</b> <code>requireRole</code> على كل مسار + عزل النطاق بالخادم؛ الطلب المرفوض بيتسجّل بسجل التدقيق.</li>
+  <li><b>إنشاء الحسابات:</b> من المديرية فقط ولمدارس مديريتها، فلا أحد خارجها بيقدر يمنح صلاحيات.</li>
   <li><b>الحقن:</b> كل استعلام SQL بمعاملات محدّدة؛ ما في أي إدراج HTML مباشر بالواجهة.</li>
   <li><b>الملفات المرفوعة:</b> أسماء عشوائية، قائمة بيضاء للأنواع، فحص مسار عند التنزيل. نماذج الأسئلة مشفّرة وبوصول مقيّد.</li>
   <li><b>الوجه:</b> لا تُحفظ الصور أبداً؛ المتجه فقط مشفّر AES-256-GCM بمفتاح <code>FACE_KEY</code>؛ ولا بينكتب بسجل التدقيق؛ ومدير المدرسة وحده بيسجّل الوجوه.</li>
@@ -384,7 +392,8 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 <tr><th style="width:28%">النوع</th><th>الوصف</th></tr>
 <tr><td>اختبارات وحدة (backend)</td><td>55 اختبار بـ <code>npm test</code>: المصنّف (18)، أولوية الطلبات (13)، الأداء (7)، الشذوذ (13)، تشفير الوجه (4)</td></tr>
 <tr><td>اختبارات وحدة (خدمة الوجه)</td><td>10 اختبارات لتقييم الحيوية (ترتيب اللفتين، مقطع باتجاه واحد…)</td></tr>
-<tr><td>اختبارات تكامل API + قاعدة</td><td>أكتر من 340 حالة نُفّذت بسكربتات لكل وحدة (صلاحيات كل دور، قواعد triggers، تدفّق الطلبات، المراسلات، نماذج الأسئلة، المنح…)، ومنها <code>tests/test_offline_sync.py</code> (38 حالة بخدمة وجه بديلة)</td></tr>
+<tr><td>اختبارات تكامل API + قاعدة</td><td>أكتر من 400 حالة نُفّذت بسكربتات لكل وحدة (صلاحيات كل دور، قواعد triggers، تدفّق الطلبات، المراسلات، نماذج الأسئلة، المنح…)، ومنها <code>tests/test_offline_sync.py</code> (38 حالة بخدمة وجه بديلة)</td></tr>
+<tr><td>اختبارات الصلاحيات</td><td>60 فحصاً (<code>tests/test_permissions.py</code>): الوزارة مقيّدة بمؤشرات المديريات، الحسابات من المديرية فقط، دور الموظف المحذوف، تفويض النائب، طلبات المديرية للوزارة، منح الأوائل</td></tr>
 <tr><td>اختبارات الأمان</td><td>19 فحصاً: توكن بخوارزمية none، دور معدّل، توكن منتهٍ، حساب معطّل، حقن SQL، قفل المحاولات…</td></tr>
 <tr><td>اختبار الواجهة</td><td>فحص بالمتصفح لكل دور، وتسجيل فيديو العرض آلياً</td></tr>
 </table>
@@ -466,7 +475,12 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 <tr><td>تبويبات المدرسة داخل صفحة مدرسة المديرية</td><td>المديرية بتشتغل ضمن مدرسة وحدة كل مرة، مش على نفس مستوى المدرسة بالقائمة.</td></tr>
 <tr><td>مؤشر ترتيب المدارس للمديرية والوزارة فقط</td><td>أداة إشراف؛ المدرسة ما لازم تشوف ترتيبها مقابل غيرها.</td></tr>
 <tr><td>عامل "أهمية الصف" بأولوية الطلبات</td><td>عدد المتأثرين مش كل شي: سنة الشهادة (البكالوريا) أهم من صف انتقالي حتى لو أقل عدداً.</td></tr>
-<tr><td>إنشاء حساب المعلم عبر طلب للمديرية</td><td>متطلب إداري: المديرية هي اللي بتعطي الرقم الوظيفي وكلمة السر.</td></tr>
+<tr><td>كل الحسابات من المديرية فقط، والوزارة ما بتنشئ حسابات ولا مدارس</td><td>المديرية هي المرجع الإداري لمدارسها؛ الوزارة للإشراف على مستوى المديريات فقط.</td></tr>
+<tr><td>الوزارة بتشوف مؤشرات المديريات فقط</td><td>خصوصية: لا تفاصيل مدارس ولا أفراد ولا ترتيب مدارس عند الوزارة.</td></tr>
+<tr><td>إلغاء دور الموظف الإداري</td><td>الموظف الإداري بيتسجّل حضوره بس ما بيحتاج حساب؛ جهاز الحضور بيشغّله المدير أو النائب.</td></tr>
+<tr><td>تفويض النائب من المدير</td><td>استمرارية العمل لما المدير غايب، مع بقاء المسؤولية والسجل بالتدقيق.</td></tr>
+<tr><td>طلبات المديرية للوزارة بنفس دورة طلبات المدارس</td><td>نمط موحّد وبسيط، والقرار للوزارة والإغلاق للمديرية.</td></tr>
+<tr><td>المديرية بتسجّل الطالب الأول بكل مدرسة (بدل استيراد الوزارة)</td><td>نتائج الفحص العام علنية والمطلوب بس معرفة الأول بكل مدرسة، فما في داعي لاستيراد كامل.</td></tr>
 <tr><td>SQL مباشر بدل ORM</td><td>استعلامات معقّدة (CTE، window) أوضح وأسرع.</td></tr>
 <tr><td>التقرير بالإنكليزي، والواجهة بالعربي</td><td>التقرير حسب دليل الجامعة (GMIT)؛ المستخدمون النهائيون عرب.</td></tr>
 </table>
@@ -478,7 +492,7 @@ svg text { font-family: "CairoF", Arial, sans-serif; }
 <h3>خلص وانختبر</h3>
 <ul>
   <li>كل الوحدات بالأقسام السابقة: البيانات، الجداول والنصاب، الحضور، الوجه، الطلبات، المراسلات، المحصّلات، نماذج الأسئلة، التقارير واللوحات، التحليلات، منح الأوائل، الحضور دون اتصال، الـ landing page.</li>
-  <li>مراجعة أمان، 65 اختبار وحدة، أكتر من 340 حالة تكامل، تقرير Word (حوالي 67 صفحة) ونسخة عربية، فيديو عرض، وسيناريو مناقشة (<code>docs/DEMO.md</code>).</li>
+  <li>مراجعة أمان، 65 اختبار وحدة، أكتر من 400 حالة تكامل، تقرير Word (حوالي 67 صفحة) ونسخة عربية، فيديو عرض، وسيناريو مناقشة (<code>docs/DEMO.md</code>).</li>
 </ul>
 <h3>ما انختبر أو ما بقي</h3>
 <ul>
