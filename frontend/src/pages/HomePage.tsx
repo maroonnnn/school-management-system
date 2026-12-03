@@ -21,6 +21,7 @@ interface TeacherSummary {
 }
 
 const ATTENTION: Record<string, { label: string; icon: string; to: string }> = {
+  ministry_requests_pending: { label: "طلبات من المديريات بانتظار قرار الوزارة", icon: "bi-send-check", to: "/ministry-requests" },
   requests_pending: { label: "طلبات مدارس بانتظار المراجعة", icon: "bi-inbox", to: "/requests/review" },
   results_not_submitted: { label: "محصّلات الفصل الحالي لم تُرفع بعد", icon: "bi-journal-check", to: "/grades" },
   results_submitted_recent: { label: "محصّلات رُفعت خلال أسبوعين", icon: "bi-journal-check", to: "/grades" },

@@ -24,7 +24,6 @@
 | مدير مدرسة | `principal1` … `principal8` |
 | نائب مدير | `deputy1` … `deputy5` |
 | موجّه | `supervisor1` … `supervisor5` |
-| موظف إداري | `staff1` … `staff5` |
 | معلم (مدرسة 1) | `t1006` (لغة عربية)، `t1008` (رياضيات) |
 
 ## المحطات

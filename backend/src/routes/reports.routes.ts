@@ -167,7 +167,7 @@ router.get(
 // FR-RPT-05: requests report (directorate: its schools; ministry: all)
 router.get(
   "/requests",
-  AGGREGATE,
+  requireRole("DIRECTORATE_ADMIN"), // school requests report: the directorate of those schools (the ministry reviews the directorates' own requests)
   handle<AuthRequest>(async (req, res) => {
     const { from, to } = periodRange(req.query.from, req.query.to);
     let ids = await readableSchoolIds(req.user!);
@@ -196,7 +196,9 @@ router.get(
   AGGREGATE,
   handle<AuthRequest>(async (req, res) => {
     const { from, to } = periodRange(req.query.from, req.query.to);
-    const r = await centralReport(await readableSchoolIds(req.user!), from, to);
+    const full = await centralReport(await readableSchoolIds(req.user!), from, to);
+    // the ministry sees indicators per directorate only, never per school
+    const r = req.user!.role === "MINISTRY_ADMIN" ? { ...full, schools: [] } : full;
     if (req.query.format !== "xlsx") return res.json({ success: true, data: r });
     const cols = [
       { header: "المدارس", key: "schools", width: 8 }, { header: "الطلاب", key: "students", width: 8 }, { header: "المعلمون", key: "teachers", width: 9 },
@@ -207,10 +209,10 @@ router.get(
     return sendXlsx(res, `التقرير المركزي ${from} ${to}.xlsx`, [
       { name: "حسب المديرية", title: `التقرير المركزي — ${from} → ${to}`, columns: [{ header: "المديرية", key: "directorateName", width: 24 }, ...cols],
         rows: r.directorates.map(fmt), totals: { directorateName: "المجموع", ...fmt(r.totals) } },
-      { name: "حسب المدرسة", title: `التقرير المركزي حسب المدرسة — ${from} → ${to}`,
+      ...(r.schools.length ? [{ name: "حسب المدرسة", title: `التقرير المركزي حسب المدرسة — ${from} → ${to}`,
         columns: [{ header: "المديرية", key: "directorateName", width: 20 }, { header: "المدرسة", key: "schoolName", width: 24 }, { header: "الحلقة", key: "stage", width: 7 },
           ...cols.filter((c) => c.key !== "schools"), { header: "متوسط المحصّلات", key: "resultsAverage", width: 11 }],
-        rows: r.schools.map(fmt) },
+        rows: r.schools.map(fmt) }] : []),
     ]);
   })
 );

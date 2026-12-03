@@ -87,7 +87,6 @@ insert("roles", ["id", "name", "description"], [
     (2, "DIRECTORATE_ADMIN", "مسؤول المديرية"),
     (3, "SCHOOL_PRINCIPAL", "مدير المدرسة"),
     (4, "SCHOOL_DEPUTY", "نائب مدير المدرسة"),
-    (5, "SCHOOL_STAFF", "موظف المدرسة"),
     (6, "TEACHER", "معلم"),
     (7, "SUPERVISOR", "موجّه"),
 ])
@@ -195,11 +194,10 @@ for school_id, _, _, _ in SCHOOLS:
     for t_emp, spec, subs, _ in shared_waiting.get(school_id, []):
         teachers.append((add_assignment(t_emp, "TEACHER"), subs))
 
-    p_user, d_user, s_user = nid("user"), nid("user"), nid("user")
+    p_user, d_user = nid("user"), nid("user")
     users += [
         (p_user, 3, None, None, school_id, principal_name, f"principal{school_id}", f"principal{school_id}@example.test", PWD_HASH, principal_emp),
         (d_user, 4, None, None, school_id, deputy_name, f"deputy{school_id}", f"deputy{school_id}@example.test", PWD_HASH, deputy_emp),
-        (s_user, 5, None, None, school_id, admin_emps[0][1], f"staff{school_id}", f"staff{school_id}@example.test", PWD_HASH, admin_emps[0][2]),
         (nid("user"), 7, None, None, school_id, sup_name, f"supervisor{school_id}", f"supervisor{school_id}@example.test", PWD_HASH, sup_emp),
     ]
     school_users[school_id] = (p_user, d_user)
@@ -563,16 +561,45 @@ BEGIN
   END LOOP;
 END $$;
 """
-# ---------------- baccalaureate exam results (ministry-issued, demo) ----------------
-# Deterministic pseudo-random totals (out of 2400) for the students of the baccalaureate classes (grade 12).
+# ---------------- baccalaureate: the first student of every school with a baccalaureate class (recorded by the directorate) ----------------
+# Deterministic pseudo-random totals (out of 2400); only the top student of each school is stored.
 sql.append(f"""INSERT INTO baccalaureate_results (student_id, exam_year, total_score, max_score, imported_by)
-SELECT DISTINCT se.student_id, 2026,
-       round((1250 + (abs(hashtext(st.student_number)) % 1100))::numeric, 1), 2400, {ministry_user}
-  FROM student_enrollments se
-  JOIN sections sc ON sc.id = se.section_id
-  JOIN classes c ON c.id = sc.class_id AND c.grade_level = 12
-  JOIN students st ON st.id = se.student_id
- WHERE se.status = 'ACTIVE';""")
+SELECT t.student_id, 2026, t.total, 2400, (SELECT u.id FROM users u WHERE u.directorate_id = t.directorate_id ORDER BY u.id LIMIT 1)
+  FROM (SELECT DISTINCT ON (c.school_id) se.student_id, sch.directorate_id,
+               round((1250 + (abs(hashtext(st.student_number)) % 1100))::numeric, 1) AS total
+          FROM student_enrollments se
+          JOIN sections sc ON sc.id = se.section_id
+          JOIN classes c ON c.id = sc.class_id AND c.grade_level = 12
+          JOIN schools sch ON sch.id = c.school_id
+          JOIN students st ON st.id = se.student_id
+         WHERE se.status = 'ACTIVE'
+         ORDER BY c.school_id, round((1250 + (abs(hashtext(st.student_number)) % 1100))::numeric, 1) DESC) t;""")
+
+# ---------------- requests from the directorates to the ministry ----------------
+MIN_REQ = [  # (directorate id, type, title, description, severity, status)
+    (1, "TEACHERS", "نقص معلمي رياضيات وفيزياء لمدارس دمشق", "تحتاج المديرية 6 معلمين (رياضيات وفيزياء) للصف الثاني عشر بسبب إحالات على التقاعد.", 5, "UNDER_REVIEW"),
+    (1, "BUDGET", "اعتماد مالي لصيانة سقوف ثلاث مدارس", "تقدير كلفة الصيانة قبل بدء فصل الشتاء مرفوع مع الطلب.", 4, "APPROVED"),
+    (1, "TEXTBOOKS", "تأمين كتب الصف السابع", "نقص بنسبة 15% بالكتب المدرسية لمدارس الحلقة الثانية.", 3, "DRAFT"),
+    (2, "BUILDINGS", "ترميم مبنى مدرسة التل الثانوية", "تشققات بجدران الطابق الثاني تحتاج كشفاً هندسياً وترميماً.", 5, "SUBMITTED"),
+    (2, "EQUIPMENT", "تجهيز مخابر الحلقة الثانية بريف دمشق", "أجهزة مخبر العلوم قديمة وغير صالحة لـ 3 مدارس.", 3, "RETURNED"),
+]
+mr_rows, mr_hist = [], []
+for i, (dir_id, typ, title, desc, sev, status) in enumerate(MIN_REQ, start=1):
+    created = datetime(2026, 11, 8 + i, 10, 0)
+    mr_rows.append((i, f"MIN-{created:%Y%m%d}-{i:06d}", dir_id, DIR_USER[dir_id], typ, title, desc, sev, status,
+                    None if status == "DRAFT" else created.strftime("%Y-%m-%d %H:%M:%S") + "+03", created.strftime("%Y-%m-%d %H:%M:%S") + "+03"))
+    mr_hist.append((i, None, "DRAFT", DIR_USER[dir_id], None, created))
+    path = {"DRAFT": [], "SUBMITTED": ["SUBMITTED"], "UNDER_REVIEW": ["SUBMITTED", "UNDER_REVIEW"], "APPROVED": ["SUBMITTED", "UNDER_REVIEW", "APPROVED"],
+            "RETURNED": ["SUBMITTED", "UNDER_REVIEW", "RETURNED"]}[status]
+    prev, t = "DRAFT", created
+    for st_ in path:
+        t += timedelta(days=1)
+        mr_hist.append((i, prev, st_, DIR_USER[dir_id] if st_ == "SUBMITTED" else ministry_user,
+                        "يرجى إرفاق الكشف الفني وتقدير الكلفة" if st_ == "RETURNED" else None, t))
+        prev = st_
+insert("ministry_requests", ["id", "request_number", "directorate_id", "created_by", "request_type", "title", "description", "severity", "status", "submitted_at", "created_at"], mr_rows)
+insert("ministry_request_history", ["request_id", "old_status", "new_status", "changed_by", "notes", "changed_at"],
+       [(r, o, n, b_, note, t_.strftime("%Y-%m-%d %H:%M:%S") + "+03") for r, o, n, b_, note, t_ in mr_hist])
 
 header = f"""-- AUTO-GENERATED by database/generate_seed.py — do not edit by hand.
 -- Pilot data: 1 ministry, 2 directorates, 8 schools, {len(employees)} employees, {len(students)} students,

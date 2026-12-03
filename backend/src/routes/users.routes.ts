@@ -8,25 +8,18 @@ import { HttpError, handle, optionalString, requireId, requireString } from "../
 
 // FR-AUTH-05: create / disable accounts and assign roles. FR-AUTH-03: one role + one scope per user.
 const router = Router();
-router.use(authenticateToken, requireRole("MINISTRY_ADMIN", "DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL"));
+router.use(authenticateToken, requireRole("DIRECTORATE_ADMIN"));
 
-/** Which roles may each manager create? */
+/** Only the directorate creates accounts, and only for the schools of its own directorate. */
 const CREATABLE: Record<string, Role[]> = {
-  MINISTRY_ADMIN: ["MINISTRY_ADMIN", "DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SCHOOL_STAFF", "TEACHER", "SUPERVISOR"],
-  DIRECTORATE_ADMIN: ["SCHOOL_PRINCIPAL"],
-  // teacher accounts: only via a TEACHER_ACCOUNT request to the directorate (user requirement 2)
-  SCHOOL_PRINCIPAL: ["SCHOOL_DEPUTY", "SCHOOL_STAFF", "SUPERVISOR"],
+  DIRECTORATE_ADMIN: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SUPERVISOR", "TEACHER"],
 };
-const SCHOOL_ROLES: Role[] = ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SCHOOL_STAFF", "TEACHER", "SUPERVISOR"];
+const SCHOOL_ROLES: Role[] = ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "TEACHER", "SUPERVISOR"];
 
 /** SQL filter limiting visible/manageable users to the manager's scope. */
 async function scopeFilter(u: AuthenticatedUser): Promise<{ sql: string; params: unknown[] }> {
-  if (u.role === "MINISTRY_ADMIN") return { sql: "TRUE", params: [] };
   const schools = await readableSchoolIds(u);
-  if (u.role === "DIRECTORATE_ADMIN") {
-    return { sql: "(u.school_id = ANY($1::bigint[]) OR u.directorate_id = $2)", params: [schools, u.directorateId] };
-  }
-  return { sql: "u.school_id = $1", params: [u.schoolId] };
+  return { sql: "u.school_id = ANY($1::bigint[])", params: [schools] };
 }
 
 router.get(
@@ -48,18 +41,20 @@ router.get(
   })
 );
 
-// Employees of the principal's school who have no account yet (for linking)
+// Employees of one school (of this directorate) who have no account yet, for linking
 router.get(
   "/linkable-employees",
-  requireRole("SCHOOL_PRINCIPAL"),
   handle<AuthRequest>(async (req, res) => {
+    const schoolId = requireId(req.query.schoolId, "المدرسة");
+    const allowed = await readableSchoolIds(req.user!);
+    if (allowed !== null && !allowed.includes(schoolId)) throw new HttpError(403, "المدرسة خارج نطاقك");
     const r = await pool.query(
       `SELECT e.id, e.employee_number, e.full_name, ea.position_type
          FROM employees e
          JOIN employee_assignments ea ON ea.employee_id = e.id AND ea.is_active AND ea.school_id = $1
         WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.employee_id = e.id)
         ORDER BY e.full_name`,
-      [req.user!.schoolId]
+      [schoolId]
     );
     res.json({ success: true, data: r.rows });
   })

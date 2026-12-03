@@ -56,7 +56,7 @@ function MainLayout() {
             </div>
           </div>
           <div className="d-flex align-items-center gap-3">
-            {user && user.role !== "MINISTRY_ADMIN" && <NotificationBell />}
+            {user && <NotificationBell />}
             <div className="text-end d-none d-sm-block topbar-user">
               <div className="fw-semibold">{user?.fullName}</div>
               <small>{user && roleLabels[user.role]}</small>

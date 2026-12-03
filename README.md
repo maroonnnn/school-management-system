@@ -160,10 +160,9 @@ python -m venv .venv
 |---|---|
 | الوزارة | `ministry.admin` |
 | المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) |
-| مدراء المدارس | `principal1` … `principal8` |
+| مدراء المدارس | `principal1` … `principal8` (والنواب `deputy1..8`، والموجّهون `supervisor1..8`) |
 | النوّاب | `deputy1` … `deputy5` |
 | الموجّهون | `supervisor1` … `supervisor5` |
-| موظفو المدارس | `staff1` … `staff5` |
 | معلمو المدرسة 1 | `t1006` … `t1018` |
 
 > بيانات الحضور التجريبية تغطي الأسابيع الأربعة السابقة لـ 2026-11-12.

@@ -13,7 +13,7 @@ type Tab = "teacher" | "school" | "requests" | "central";
 const TABS: { id: Tab; label: string; icon: string; roles: Role[] }[] = [
   { id: "teacher", label: "تقرير المعلم", icon: "bi-person-badge", roles: ["TEACHER", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
   { id: "school", label: "تقرير المدرسة", icon: "bi-building", roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
-  { id: "requests", label: "تقرير الطلبات", icon: "bi-inbox", roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"] },
+  { id: "requests", label: "تقرير الطلبات", icon: "bi-inbox", roles: ["DIRECTORATE_ADMIN"] },
   { id: "central", label: "التقرير المركزي", icon: "bi-globe2", roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"] },
 ];
 
@@ -376,7 +376,8 @@ function RequestsTab({ onError }: { onError: (m: string) => void }) {
           </div>
           <div className="row g-3">
             <div className="col-lg-8">
-              <Card title="حسب المدرسة">
+              {r.schools.length > 0 && (
+          <Card title="حسب المدرسة">
                 <div className="table-responsive">
                   <table className="table table-sm mb-0">
                     <thead className="table-light"><tr><th>المدرسة</th><th>الإجمالي</th><th>مفتوحة</th><th>مقبولة</th><th>مرفوضة</th><th>منجزة</th><th>متأخرة</th><th>أيام القرار</th></tr></thead>
@@ -387,6 +388,7 @@ function RequestsTab({ onError }: { onError: (m: string) => void }) {
                   </table>
                 </div>
               </Card>
+          )}
             </div>
             <div className="col-lg-4">
               <Card title="حسب النوع">
