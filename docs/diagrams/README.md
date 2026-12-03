@@ -10,7 +10,7 @@ All figures are in English for the project report. Each one is available as PNG 
 | `fig_use_case_ministry` | Use cases of the ministry administrator | Requirements |
 | `fig_use_case_directorate` | Use cases of the directorate administrator | Requirements |
 | `fig_use_case_school_management` | Use cases of the school principal and deputy principal | Requirements |
-| `fig_use_case_school_users` | Use cases of teachers, supervisors and administrative staff | Requirements |
+| `fig_use_case_school_users` | Use cases of teachers and supervisors | Requirements |
 | `fig_architecture` | System architecture | Design |
 | `erd_1_organisation` | Entity-relationship diagram, part 1: ministry, directorates, schools and accounts | Design (database) |
 | `erd_2_staff` | Entity-relationship diagram, part 2: employees and assignments | Design (database) |
@@ -18,7 +18,7 @@ All figures are in English for the project report. Each one is available as PNG 
 | `erd_4_teaching_timetables` | Entity-relationship diagram, part 4: subjects, teaching assignments and timetables | Design (database) |
 | `erd_5_attendance` | Entity-relationship diagram, part 5: attendance, face vectors, corrections, outages and offline captures | Design (database) |
 | `erd_6_leave_lessons_reports` | Entity-relationship diagram, part 6: leave, lesson corrections and report approvals | Design (database) |
-| `erd_7_requests` | Entity-relationship diagram, part 7: school requests | Design (database) |
+| `erd_7_requests` | Entity-relationship diagram, part 7: school requests and requests of the directorates to the ministry | Design (database) |
 | `erd_8_messages_notifications` | Entity-relationship diagram, part 8: messages and notifications | Design (database) |
 | `erd_9_results_audit` | Entity-relationship diagram, part 9: term results, exam papers and audit log | Design (database) |
 | `fig_face_sequence` | Sequence diagram of face check-in | Design |

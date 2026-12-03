@@ -62,7 +62,7 @@ const SUNDAYS = ["2026-10-04", "2026-10-11", "2026-10-18", "2026-10-25", "2026-1
 
 test("ALG-11: weekly absence z-score above 2 for two consecutive weeks → school alert with the numbers", () => {
   const days = school(SUNDAYS, [1, 1, 2, 1, 6, 7]); // 5%,5%,10%,5% then 30%, 35%
-  const a = detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE");
+  const a = detectAnomalies(days, { asOf: "2026-11-13" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE");
   assert.equal(a.length, 1);
   assert.equal(a[0]!.evidence.rate2, 35);
   assert.ok(Number(a[0]!.evidence.z1) > 2 && Number(a[0]!.evidence.z2) > 2);
@@ -71,7 +71,7 @@ test("ALG-11: weekly absence z-score above 2 for two consecutive weeks → schoo
 
 test("ALG-11: both spike weeks use the same baseline, so a two-week spike is not hidden by its own first week", () => {
   const days = school(SUNDAYS, [1, 1, 1, 1, 8, 6]); // 5% baseline, then 40% and 30%
-  const a = detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE");
+  const a = detectAnomalies(days, { asOf: "2026-11-13" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE");
   assert.equal(a.length, 1);
   assert.equal(a[0]!.evidence.baselineMean, 5); // the four weeks before the first spike week
   assert.ok(Number(a[0]!.evidence.z2) > 2);
@@ -79,38 +79,38 @@ test("ALG-11: both spike weeks use the same baseline, so a two-week spike is not
 
 test("ALG-11: a single bad week is not an alert", () => {
   const days = school(SUNDAYS, [1, 1, 2, 1, 1, 7]);
-  assert.equal(detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE").length, 0);
+  assert.equal(detectAnomalies(days, { asOf: "2026-11-13" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE").length, 0);
 });
 
 test("ALG-11: needs a full baseline of 4 weeks", () => {
   const days = school(SUNDAYS.slice(2), [1, 1, 6, 7]);
-  assert.equal(detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE").length, 0);
+  assert.equal(detectAnomalies(days, { asOf: "2026-11-13" }).filter((x) => x.type === "SCHOOL_ABSENCE_SPIKE").length, 0);
 });
 
 test("ALG-11: flat history uses the sd floor instead of dividing by zero", () => {
   const days = school(SUNDAYS, [1, 1, 1, 1, 1, 1]);
-  assert.equal(detectAnomalies(days, { asOf: "2026-11-12" }).length, 0);
+  assert.equal(detectAnomalies(days, { asOf: "2026-11-13" }).length, 0);
 });
 
 test("lateness concentrated on Tuesdays → pattern alert; spread-out lateness → none", () => {
   const ds = workDays("2026-10-18", "2026-11-12");
   const tuesdays = ds.map((d) => day(d, new Date(`${d}T12:00:00Z`).getUTCDay() === 2 ? "late" : "present", { lateMinutes: new Date(`${d}T12:00:00Z`).getUTCDay() === 2 ? 25 : 0 }));
-  const a = detectAnomalies(tuesdays, { asOf: "2026-11-12" }).filter((x) => x.type === "WEEKDAY_LATENESS");
+  const a = detectAnomalies(tuesdays, { asOf: "2026-11-13" }).filter((x) => x.type === "WEEKDAY_LATENESS");
   assert.equal(a.length, 1);
   assert.equal(a[0]!.evidence.weekday, "الثلاثاء");
   const spread = ds.map((d, i) => day(d, i % 3 === 0 ? "late" : "present"));
-  assert.equal(detectAnomalies(spread, { asOf: "2026-11-12" }).filter((x) => x.type === "WEEKDAY_LATENESS").length, 0);
+  assert.equal(detectAnomalies(spread, { asOf: "2026-11-13" }).filter((x) => x.type === "WEEKDAY_LATENESS").length, 0);
 });
 
 test("three incomplete registrations in four weeks → alert", () => {
   const ds = workDays("2026-10-18", "2026-11-12");
   const days = ds.map((d, i) => day(d, i % 6 === 0 ? "incomplete" : "present"));
-  const a = detectAnomalies(days, { asOf: "2026-11-12" }).filter((x) => x.type === "REPEATED_INCOMPLETE");
+  const a = detectAnomalies(days, { asOf: "2026-11-13" }).filter((x) => x.type === "REPEATED_INCOMPLETE");
   assert.equal(a.length, 1);
   assert.ok(Number(a[0]!.evidence.incompleteDays) >= 3);
 });
 
 test("days after asOf are ignored", () => {
   const days = workDays("2026-11-15", "2026-11-19").map((d) => day(d, "absent"));
-  assert.equal(detectAnomalies(days, { asOf: "2026-11-12" }).length, 0);
+  assert.equal(detectAnomalies(days, { asOf: "2026-11-13" }).length, 0);
 });

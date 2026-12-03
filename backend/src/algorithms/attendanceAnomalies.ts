@@ -99,7 +99,7 @@ function consecutiveAbsence(days: AnomalyDay[], o: AnomalyOptions): AnomalyAlert
 /** FR-ALG-11: school weekly absence rate above mean + z·sd of the previous N weeks, for two consecutive weeks. */
 function schoolSpike(days: AnomalyDay[], o: AnomalyOptions): AnomalyAlert[] {
   const out: AnomalyAlert[] = [];
-  const lastWeek = shift(weekStart(o.asOf), dow(o.asOf) >= 4 ? 0 : -7); // current week counts once it has ≥ 5 days of data (Sun–Thu)
+  const lastWeek = shift(weekStart(o.asOf), dow(o.asOf) >= 5 ? 0 : -7); // the current week counts only once Thursday is over (Friday or later), when all 5 days have data
   for (const [, list] of groupBy(days, (d) => d.schoolId)) {
     const weekly = new Map<string, { duty: number; absent: number }>();
     for (const d of list) {

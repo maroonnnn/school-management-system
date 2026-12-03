@@ -23,27 +23,28 @@ FONT = "font-family:Arial,Helvetica,sans-serif"
 FIGURES = {
     "fig_use_case_ministry": [
         ("Ministry administrator", [
-            "Browse the directorates and|their aggregated figures", "View indicators and|school ranking", "Review attendance|anomaly alerts",
-            "Send circulars to the|directorates, track delivery", "Import baccalaureate|examination results", "Export reports|(Excel and PDF)"]),
+            "Browse the directorates and|their aggregated indicators", "Review and decide on|directorate requests", "Send circulars to the|directorates, track delivery",
+            "Export the central|report (Excel and PDF)", "Configure system settings"]),
     ],
     "fig_use_case_directorate": [
         ("Directorate administrator", [
-            "Open a school: staff, students,|attendance, timetable, results", "Review and decide on|school requests", "Forward circulars and|write to the schools",
-            "Create teacher accounts", "Configure quotas, weights|and thresholds", "List top baccalaureate students|(scholarship candidates)",
-            "View indicators, ranking|and anomaly alerts", "Export reports|(Excel and PDF)"]),
+            "Create accounts: principals, deputies,|supervisors and teachers", "Manage the schools and open them|(staff, attendance, results: read only)", "Review and decide on|school requests",
+            "Send requests to|the ministry", "Forward circulars and|write to the schools", "Record the first baccalaureate|student of each school",
+            "View indicators, school ranking|and anomaly alerts", "Configure settings and|export reports"]),
     ],
     "fig_use_case_school_management": [
         ("School principal", [
-            "Manage staff, students|and timetables", "Review attendance and|approve corrections", "Enrol faces and run|the attendance kiosk",
-            "Approve monthly|teacher reports", "Submit school requests", "Send messages to|the directorate",
-            "Receive or return teachers'|question papers", "View indicators and alerts"]),
+            "Manage staff, students|and timetables", "Review attendance, approve corrections,|enter manual attendance and outages", "Enrol faces and run|the attendance kiosk",
+            "Approve monthly|teacher reports", "Submit school requests and|write to the directorate", "Receive or return teachers'|question papers",
+            "Delegate the deputy|to act in his place", "View school indicators|and anomaly alerts"]),
         ("Deputy principal", [
-            "Manage staff, students|and timetables", "Propose attendance|corrections", "Submit school requests", "View indicators and alerts"]),
+            "Manage students and|timetables", "Propose attendance|corrections", "Run the attendance kiosk",
+            "Enter manual attendance and outages,|submit requests (when delegated)"]),
     ],
     "fig_use_case_school_users": [
         ("Teacher", [
-            "View own schedule,|quota and attendance", "Enter and submit|term results", "Send quiz and exam question|papers to the principal", "Check in by face"]),
-        [("Supervisor", ["Review and correct|term results"]), ("Administrative staff", ["Check in by face"])],  # side by side
+            "View own schedule,|quota and attendance", "Enter and submit|term results", "Send quiz and exam question|papers to the principal"]),
+        ("Supervisor", ["Review and correct|term results"]),
     ],
 }
 

@@ -29,7 +29,7 @@ ERD_PARTS = [
     ("erd_4_teaching_timetables", ["subjects", "teaching_assignments", "timetables", "timetable_periods"]),
     ("erd_5_attendance", ["attendance_events", "face_embeddings", "attendance_corrections", "power_outages", "offline_captures"]),
     ("erd_6_leave_lessons_reports", ["employee_leaves", "lesson_executions", "report_approvals"]),
-    ("erd_7_requests", ["school_requests", "request_status_history", "request_attachments", "request_comments"]),
+    ("erd_7_requests", ["school_requests", "request_status_history", "request_attachments", "request_comments", "ministry_requests", "ministry_request_history", "ministry_request_comments"]),
     ("erd_8_messages_notifications", ["messages", "message_recipients", "message_attachments", "notifications",
                                       "notification_reads"]),
     ("erd_9_results_audit", ["result_sheets", "term_results", "result_corrections", "exam_papers", "audit_logs"]),

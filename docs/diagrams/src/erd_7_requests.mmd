@@ -1,4 +1,7 @@
 erDiagram
+  ministry_requests ||--o{ ministry_request_comments : request_id
+  ministry_requests ||--o{ ministry_request_history : request_id
+  directorates ||--o{ ministry_requests : directorate_id
   school_requests ||--o{ request_attachments : request_id
   school_requests ||--o{ request_comments : request_id
   school_requests ||--o{ request_status_history : request_id
@@ -40,6 +43,34 @@ erDiagram
     bigint request_id FK
     bigint author_id FK
     text body
+  }
+  ministry_requests {
+    bigint id PK
+    varchar request_number
+    bigint directorate_id FK
+    bigint created_by FK
+    varchar request_type
+    varchar title
+    text description
+    smallint severity
+  }
+  ministry_request_history {
+    bigint id PK
+    bigint request_id FK
+    varchar old_status
+    varchar new_status
+    bigint changed_by FK
+    text notes
+    timestamptz changed_at
+  }
+  ministry_request_comments {
+    bigint id PK
+    bigint request_id FK
+    bigint author_id FK
+    text body
+  }
+  directorates {
+    bigint id PK
   }
   employees {
     bigint id PK

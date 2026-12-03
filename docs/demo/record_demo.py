@@ -119,11 +119,8 @@ def ministry(page):
     step("ministry dashboard filters", lambda: (click(page, "آخر 7 أيام"), click(page, "الشهر الماضي"), click(page, "هذا الشهر"), scroll(page, 600)))
     goto(page, "/directorates", 6)
     step("ministry open directorate", lambda: (page.get_by_role("heading", name="مديرية تربية ريف دمشق").click(), pause(2), scroll(page, 500)))
-    goto(page, "/insights")
-    step("ministry performance tab", lambda: (click(page, "مؤشر أداء المدارس"), pause(6), page.locator("tbody tr").nth(1).click(), pause(1.5)))
     goto(page, "/reports")
-    step("ministry central report", lambda: (click(page, "التقرير المركزي"), pause(2.5), scroll(page, 500)))
-    step("ministry requests report", lambda: (click(page, "تقرير الطلبات"), pause(2.5)))
+    step("ministry central report", lambda: (pause(2.5), scroll(page, 500)))
     goto(page, "/ministry-requests")
     step("ministry reviews a directorate request", lambda: (
         page.locator("tbody tr", has_text="تم التقديم").first.click(), pause(1.5), click(page, "بدء المراجعة"), pause(1.2), click(page, "قبول", exact=True), pause(1.5)))
@@ -181,6 +178,10 @@ def directorate(page):
         click(page, "رسالة جديدة"), fill(page, "الموضوع", "إشعار بموعد زيارة المدارس"),
         fill(page, "النص", "ستقوم لجنة من المديرية بزيارة المدارس الأسبوع القادم."), click(page, "إرسال", exact=True), pause(1.5)))
     goto(page, "/users")
+    step("directorate creates a deputy account", lambda: (
+        click(page, "حساب جديد"), pause(0.6), pick(page, "الدور", "نائب"), pick(page, "المدرسة", "الشهيد باسل"), pause(0.8),
+        fill(page, "الاسم الكامل", "ليلى حسن الأحمد"), fill(page, "اسم المستخدم", "deputy.layla"), fill(page, "كلمة المرور الأولية", "Demo@12345"),
+        click(page, "إنشاء الحساب"), pause(1.8)))
 
 
 def principal(page):
@@ -198,11 +199,12 @@ def principal(page):
         fill(page, "اسم الطالب", "نور خالد الشامي"), fill(page, "ولي الأمر", "خالد الشامي"),
         click(page, "إضافة", exact=True), pause(1.6)))
     goto(page, "/attendance")
+    step("principal delegates the deputy", lambda: (pause(1.0), click(page, "تفويض النائب"), pause(1.6)))
     step("attendance date", lambda: page.locator("input[type=date]").fill("2026-11-26"))
     pause(1.5)
     step("attendance details", lambda: (page.locator("tbody tr").nth(3).click(), pause(1.6)))
     step("attendance manual entry", lambda: (
-        fill(page, "السبب", "تعذّر التعرّف على الوجه"), click(page, "تسجيل الحركة"), pause(1.4)))
+        fill(page, "الوقت", "07:50"), fill(page, "السبب", "تعذّر التعرّف على الوجه"), click(page, "تسجيل الحركة"), pause(1.4)))
     step("attendance corrections tab", lambda: (click(page, "التصحيحات"), pause(1.5)))
     step("attendance outages tab", lambda: (click(page, "الانقطاعات"), pause(1.2)))
     step("attendance excel tab", lambda: (click(page, "ملف Excel"), pause(1.2)))
