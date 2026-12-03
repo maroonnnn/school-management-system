@@ -23,13 +23,10 @@ const empty = { role: "", username: "", password: "", fullName: "", email: "", s
 // FR-AUTH-05: create/disable accounts and assign roles
 function UsersPage() {
   const { user } = useAuth();
-  const isPrincipal = user?.role === "SCHOOL_PRINCIPAL";
   const [reloadKey, setReloadKey] = useState(0);
   const list = useApi<Account[]>(`/users?v=${reloadKey}`);
   const [creatable, setCreatable] = useState<Role[]>([]);
-  const schools = useApi<{ id: number; name: string }[]>(!isPrincipal ? "/schools" : null);
-  const directorates = useApi<{ id: number; name: string }[]>(user?.role === "MINISTRY_ADMIN" ? "/schools/directorates" : null);
-  const linkable = useApi<Linkable[]>(isPrincipal ? `/users/linkable-employees?v=${reloadKey}` : null);
+  const schools = useApi<{ id: number; name: string }[]>("/schools");
   const [form, setForm] = useState(empty);
   const [showForm, setShowForm] = useState(false);
   const [msg, setMsg] = useState({ ok: "", err: "" });
@@ -40,8 +37,11 @@ function UsersPage() {
     apiFetch<{ creatableRoles: Role[] }>("/users").then((r) => setCreatable(r.creatableRoles)).catch(() => {});
   }, []);
 
+  // employees of the chosen school who have no account yet (a teacher account must be linked to a teacher file)
+  const linkable = useApi<Linkable[]>(form.schoolId ? `/users/linkable-employees?schoolId=${form.schoolId}&v=${reloadKey}` : null);
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) => {
     const next = { ...form, [k]: e.target.value };
+    if (k === "schoolId") next.employeeId = "";
     if (k === "employeeId" && e.target.value && !form.fullName) {
       next.fullName = linkable.data?.find((l) => String(l.id) === e.target.value)?.full_name ?? "";
     }
@@ -76,14 +76,13 @@ function UsersPage() {
     }
   }
 
-  const needsSchool = !isPrincipal && ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SCHOOL_STAFF", "TEACHER"].includes(form.role);
   const rows = (list.data ?? []).filter((a) => !search || a.full_name.includes(search) || a.username.includes(search));
 
   return (
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
         title="حسابات المستخدمين"
-        subtitle="إنشاء الحسابات وتعطيلها وتعيين الأدوار"
+        subtitle="حسابات مدراء المدارس ونوّابهم والموجّهين والمعلمين — تُنشأ من المديرية فقط"
         actions={<button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}><i className="bi bi-person-plus ms-1"></i>حساب جديد</button>}
       />
       <Alert kind="success">{msg.ok}</Alert>
@@ -98,32 +97,20 @@ function UsersPage() {
                 {creatable.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
               </select>
             </Field>
-            {isPrincipal && (
-              <Field label={form.role === "TEACHER" ? "ملف المعلم *" : "ربط بملف موظف"} col="col-md-5">
-                <select className="form-select" value={form.employeeId} onChange={set("employeeId")} required={form.role === "TEACHER"}>
-                  <option value="">—</option>
-                  {linkable.data
-                    ?.filter((l) => form.role !== "TEACHER" || l.position_type === "TEACHER")
-                    .map((l) => <option key={l.id} value={l.id}>{l.full_name} ({l.employee_number})</option>)}
-                </select>
-              </Field>
-            )}
-            {needsSchool && (
-              <Field label="المدرسة *" col="col-md-4">
-                <select className="form-select" value={form.schoolId} onChange={set("schoolId")} required>
-                  <option value="">اختر...</option>
-                  {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </select>
-              </Field>
-            )}
-            {form.role === "DIRECTORATE_ADMIN" && (
-              <Field label="المديرية *" col="col-md-4">
-                <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
-                  <option value="">اختر...</option>
-                  {directorates.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </select>
-              </Field>
-            )}
+            <Field label="المدرسة *" col="col-md-4">
+              <select className="form-select" value={form.schoolId} onChange={set("schoolId")} required>
+                <option value="">اختر...</option>
+                {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </Field>
+            <Field label={form.role === "TEACHER" ? "ملف المعلم *" : "ربط بملف موظف"} col="col-md-5">
+              <select className="form-select" value={form.employeeId} onChange={set("employeeId")} required={form.role === "TEACHER"} disabled={!form.schoolId}>
+                <option value="">—</option>
+                {linkable.data
+                  ?.filter((l) => form.role !== "TEACHER" || l.position_type === "TEACHER")
+                  .map((l) => <option key={l.id} value={l.id}>{l.full_name} ({l.employee_number})</option>)}
+              </select>
+            </Field>
             <Field label="الاسم الكامل *" col="col-md-4"><input className="form-control" value={form.fullName} onChange={set("fullName")} required /></Field>
             <Field label="اسم المستخدم *" col="col-md-3"><input className="form-control" dir="ltr" value={form.username} onChange={set("username")} required pattern="[a-zA-Z0-9._\-]{3,100}" /></Field>
             <Field label="كلمة المرور الأولية *" col="col-md-3"><input type="password" className="form-control" dir="ltr" value={form.password} onChange={set("password")} required minLength={8} autoComplete="new-password" /></Field>

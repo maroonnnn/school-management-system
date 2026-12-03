@@ -90,7 +90,9 @@ export default function Indicators() {
   const [p, setP] = useState<string>("month");
   const [range, setRange] = useState(preset("month"));
   const [schoolId, setSchoolId] = useState<string>("");
-  const schools = useApi<SchoolOption[]>(multi ? "/schools" : null);
+  const isMinistry = user?.role === "MINISTRY_ADMIN";
+  // the ministry sees indicators per directorate only: no school filter and no school comparison
+  const schools = useApi<SchoolOption[]>(multi && !isMinistry ? "/schools" : null);
   const qs = new URLSearchParams({ from: range.from, to: range.to });
   if (schoolId) qs.set("schoolId", schoolId);
   const ind = useApi<Indicators>(range.from && range.to ? `/dashboard/indicators?${qs}` : null);
@@ -114,7 +116,7 @@ export default function Indicators() {
             <input type="date" className="form-control form-control-sm" style={{ maxWidth: 150 }} value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} aria-label="إلى" />
           </>
         )}
-        {multi && (
+        {multi && !isMinistry && (
           <select className="form-select form-select-sm" style={{ maxWidth: 260 }} value={schoolId} onChange={(e) => setSchoolId(e.target.value)} aria-label="المدرسة">
             <option value="">كل المدارس</option>
             {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -190,7 +192,26 @@ export default function Indicators() {
             </div>
           )}
 
-          {!single && (
+          {isMinistry && (
+            <div className="mb-3">
+              <Panel title="مقارنة المديريات" note="أرقام مجمّعة لكل مديرية — الوزارة لا ترى مستوى المدرسة">
+                <div className="table-responsive">
+                  <table className="table table-sm table-hover align-middle mb-0">
+                    <thead className="table-light"><tr><th>المديرية</th><th>مدارس</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>طلبات مفتوحة</th><th>متأخرة</th><th>نقص كادر</th></tr></thead>
+                    <tbody>{d.directorates.map((x) => (
+                      <tr key={x.directorateId}>
+                        <td className="fw-semibold"><Link to={`/directorates/${x.directorateId}`}>{x.directorateName}</Link></td><td>{x.schools}</td><td>{x.students}</td><td>{x.teachers}</td>
+                        <td>{x.attendanceRate == null ? "—" : `${x.attendanceRate}%`}</td><td>{x.quotaCompletion == null ? "—" : `${x.quotaCompletion}%`}</td>
+                        <td>{x.requestsOpen}</td><td>{x.requestsOverdue}</td><td>{x.staffShortage}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </Panel>
+            </div>
+          )}
+
+          {!single && !isMinistry && (
             <div className="mb-3">
               <Panel title="مقارنة المدارس" note="الانقطاعات = حوادث انقطاع الكهرباء في الفترة">
                 <div className="table-responsive">

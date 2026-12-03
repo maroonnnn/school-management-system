@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 3vMIDw1dNC4FE7nzCf5DIYWzXCEBRmQcJrWNdb9jRz4Ye8Kf8eUHyJFtHpwrWSx
+\restrict Td9jo6LNkiZGynAtTq0S9W4JxpcObEo6XDfofuHzUwpV5fjhRnpvQ3okdO7Onbf
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -723,8 +723,8 @@ CREATE TABLE public.exam_papers (
     decided_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT exam_papers_kind_check CHECK (((kind)::text = ANY ((ARRAY['QUIZ'::character varying, 'EXAM'::character varying])::text[]))),
-    CONSTRAINT exam_papers_status_check CHECK (((status)::text = ANY ((ARRAY['SUBMITTED'::character varying, 'RECEIVED'::character varying, 'RETURNED'::character varying])::text[]))),
+    CONSTRAINT exam_papers_kind_check CHECK (((kind)::text = ANY (ARRAY[('QUIZ'::character varying)::text, ('EXAM'::character varying)::text]))),
+    CONSTRAINT exam_papers_status_check CHECK (((status)::text = ANY (ARRAY[('SUBMITTED'::character varying)::text, ('RECEIVED'::character varying)::text, ('RETURNED'::character varying)::text]))),
     CONSTRAINT exam_papers_term_check CHECK ((term = ANY (ARRAY[1, 2])))
 );
 
@@ -904,6 +904,115 @@ ALTER TABLE public.ministries ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: ministry_request_comments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ministry_request_comments (
+    id bigint NOT NULL,
+    request_id bigint NOT NULL,
+    author_id bigint NOT NULL,
+    body text NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: ministry_request_comments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ministry_request_comments_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ministry_request_comments_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ministry_request_comments_id_seq OWNED BY public.ministry_request_comments.id;
+
+
+--
+-- Name: ministry_request_history; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ministry_request_history (
+    id bigint NOT NULL,
+    request_id bigint NOT NULL,
+    old_status character varying(20),
+    new_status character varying(20) NOT NULL,
+    changed_by bigint NOT NULL,
+    notes text,
+    changed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+--
+-- Name: ministry_request_history_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ministry_request_history_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ministry_request_history_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ministry_request_history_id_seq OWNED BY public.ministry_request_history.id;
+
+
+--
+-- Name: ministry_requests; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.ministry_requests (
+    id bigint NOT NULL,
+    request_number character varying(40) NOT NULL,
+    directorate_id bigint NOT NULL,
+    created_by bigint NOT NULL,
+    request_type character varying(20) NOT NULL,
+    title character varying(200) NOT NULL,
+    description text NOT NULL,
+    severity smallint DEFAULT 3 NOT NULL,
+    status character varying(20) DEFAULT 'DRAFT'::character varying NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    submitted_at timestamp with time zone,
+    closed_at timestamp with time zone,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT ministry_requests_request_type_check CHECK (((request_type)::text = ANY ((ARRAY['BUDGET'::character varying, 'TEACHERS'::character varying, 'BUILDINGS'::character varying, 'TEXTBOOKS'::character varying, 'EQUIPMENT'::character varying, 'POLICY'::character varying, 'OTHER'::character varying])::text[]))),
+    CONSTRAINT ministry_requests_severity_check CHECK (((severity >= 1) AND (severity <= 5))),
+    CONSTRAINT ministry_requests_status_check CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'SUBMITTED'::character varying, 'UNDER_REVIEW'::character varying, 'RETURNED'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'CLOSED'::character varying])::text[])))
+);
+
+
+--
+-- Name: ministry_requests_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.ministry_requests_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: ministry_requests_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.ministry_requests_id_seq OWNED BY public.ministry_requests.id;
 
 
 --
@@ -1700,6 +1809,27 @@ ALTER TABLE ONLY public.exam_papers ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: ministry_request_comments id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_comments ALTER COLUMN id SET DEFAULT nextval('public.ministry_request_comments_id_seq'::regclass);
+
+
+--
+-- Name: ministry_request_history id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_history ALTER COLUMN id SET DEFAULT nextval('public.ministry_request_history_id_seq'::regclass);
+
+
+--
+-- Name: ministry_requests id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_requests ALTER COLUMN id SET DEFAULT nextval('public.ministry_requests_id_seq'::regclass);
+
+
+--
 -- Name: academic_years academic_years_name_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1849,6 +1979,38 @@ ALTER TABLE ONLY public.messages
 
 ALTER TABLE ONLY public.ministries
     ADD CONSTRAINT ministries_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ministry_request_comments ministry_request_comments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_comments
+    ADD CONSTRAINT ministry_request_comments_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ministry_request_history ministry_request_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_history
+    ADD CONSTRAINT ministry_request_history_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ministry_requests ministry_requests_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_requests
+    ADD CONSTRAINT ministry_requests_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: ministry_requests ministry_requests_request_number_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_requests
+    ADD CONSTRAINT ministry_requests_request_number_key UNIQUE (request_number);
 
 
 --
@@ -2372,6 +2534,13 @@ CREATE INDEX idx_message_recipients_box ON public.message_recipients USING btree
 --
 
 CREATE INDEX idx_messages_sender ON public.messages USING btree (sender_type, sender_ref_id, created_at DESC);
+
+
+--
+-- Name: idx_ministry_requests_dir; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_ministry_requests_dir ON public.ministry_requests USING btree (directorate_id, status);
 
 
 --
@@ -2965,6 +3134,54 @@ ALTER TABLE ONLY public.messages
 
 
 --
+-- Name: ministry_request_comments ministry_request_comments_author_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_comments
+    ADD CONSTRAINT ministry_request_comments_author_id_fkey FOREIGN KEY (author_id) REFERENCES public.users(id);
+
+
+--
+-- Name: ministry_request_comments ministry_request_comments_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_comments
+    ADD CONSTRAINT ministry_request_comments_request_id_fkey FOREIGN KEY (request_id) REFERENCES public.ministry_requests(id) ON DELETE CASCADE;
+
+
+--
+-- Name: ministry_request_history ministry_request_history_changed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_history
+    ADD CONSTRAINT ministry_request_history_changed_by_fkey FOREIGN KEY (changed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: ministry_request_history ministry_request_history_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_request_history
+    ADD CONSTRAINT ministry_request_history_request_id_fkey FOREIGN KEY (request_id) REFERENCES public.ministry_requests(id) ON DELETE CASCADE;
+
+
+--
+-- Name: ministry_requests ministry_requests_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_requests
+    ADD CONSTRAINT ministry_requests_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: ministry_requests ministry_requests_directorate_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.ministry_requests
+    ADD CONSTRAINT ministry_requests_directorate_id_fkey FOREIGN KEY (directorate_id) REFERENCES public.directorates(id);
+
+
+--
 -- Name: notification_reads notification_reads_notification_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3288,5 +3505,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 3vMIDw1dNC4FE7nzCf5DIYWzXCEBRmQcJrWNdb9jRz4Ye8Kf8eUHyJFtHpwrWSx
+\unrestrict Td9jo6LNkiZGynAtTq0S9W4JxpcObEo6XDfofuHzUwpV5fjhRnpvQ3okdO7Onbf
 

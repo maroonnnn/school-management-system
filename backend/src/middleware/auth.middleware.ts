@@ -9,7 +9,6 @@ export type Role =
   | "DIRECTORATE_ADMIN"
   | "SCHOOL_PRINCIPAL"
   | "SCHOOL_DEPUTY"
-  | "SCHOOL_STAFF"
   | "TEACHER"
   | "SUPERVISOR";
 

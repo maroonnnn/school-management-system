@@ -61,6 +61,19 @@ function AttendancePage() {
   const isPrincipal = user?.role === "SCHOOL_PRINCIPAL";
   const isSchool = isPrincipal || user?.role === "SCHOOL_DEPUTY";
   const isDirectorate = user?.role === "DIRECTORATE_ADMIN";
+  const isDeputy = user?.role === "SCHOOL_DEPUTY";
+  // the principal can delegate manual attendance, outages, requests and messages to the deputy for the days he is away
+  const delegation = useApi<{ deputies: { id: number; full_name: string; authorized: boolean }[]; authorized: boolean | null }>(isSchool ? "/delegation" : null);
+  const canAct = isPrincipal || (isDeputy && delegation.data?.authorized === true);
+  const delegated = (delegation.data?.deputies ?? []).some((d) => d.authorized);
+  const [delegMsg, setDelegMsg] = useState("");
+  async function toggleDelegation() {
+    setDelegMsg("");
+    try {
+      const r = await apiFetch<{ message: string }>("/delegation", { method: "PUT", body: JSON.stringify({ authorized: !delegated }) });
+      setDelegMsg(r.message); delegation.reload();
+    } catch (e) { setDelegMsg((e as Error).message); }
+  }
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(params.get("tab") === "offline" && isPrincipal ? "offline" : "daily");
   const scopedSchool = useScopedSchool();
@@ -120,6 +133,19 @@ function AttendancePage() {
   return (
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader title="الحضور والدوام" subtitle="تصنيف يومي للكادر مقارنة بجدول الحصص وساعات الدوام — النظام لا يحكم بالغياب آلياً" />
+      {isSchool && delegation.data && (
+        <div className={`alert ${isDeputy && !canAct ? "alert-warning" : "alert-light border"} d-flex flex-wrap justify-content-between align-items-center gap-2 py-2`}>
+          {isPrincipal ? (
+            <>
+              <span><i className="bi bi-person-check ms-1"></i>تفويض النائب: {delegated ? "مفعّل — النائب يقدر يسجّل حضوراً يدوياً وانقطاعات ويرفع الطلبات والمراسلات" : "غير مفعّل"}</span>
+              <span className="d-flex align-items-center gap-2">{delegMsg && <span className="small text-secondary">{delegMsg}</span>}
+                <button className={`btn btn-sm ${delegated ? "btn-outline-danger" : "btn-primary"}`} onClick={toggleDelegation} disabled={delegation.data.deputies.length === 0}>{delegated ? "إلغاء التفويض" : "تفويض النائب"}</button></span>
+            </>
+          ) : (
+            <span><i className="bi bi-person-check ms-1"></i>{canAct ? "أنت مخوَّل من المدير: يمكنك تسجيل حضور يدوي وانقطاعات." : "لا يمكنك تسجيل حضور يدوي إلا بعد أن يفوّضك المدير عند غيابه."}</span>
+          )}
+        </div>
+      )}
       <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">
         <SchoolPicker value={schoolId} onChange={(id) => { setSchoolId(id); setOpenId(null); }} />
         <ul className="nav nav-pills">
@@ -208,7 +234,7 @@ function AttendancePage() {
                 </div>
               </div>
 
-              {isPrincipal && (
+              {canAct && (
                 <form className="card border-0 shadow-sm rounded-4 mb-3" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post("/attendance/events/manual", { employeeAssignmentId: openId, date, ...manual }), () => setManual({ ...manual, time: "", reason: "" })); }}>
                   <div className="card-body row g-2">
                     <h3 className="h6 fw-bold col-12 mb-0">إدخال يدوي بإشراف المدير <span className="text-secondary small fw-normal">(بديل غير حيوي)</span></h3>
@@ -309,7 +335,7 @@ function AttendancePage() {
             </div>
           )}
           <div className={isDirectorate ? "col-lg-8" : "col-12"}>
-            {isPrincipal && (
+            {canAct && (
               <form className="card border-0 shadow-sm rounded-4 mb-3" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post("/attendance/outages", outageForm), () => setOutageForm({ ...outageForm, from: "", to: "", notes: "" })); }}>
                 <div className="card-body row g-2 align-items-end">
                   <h2 className="h6 fw-bold col-12 mb-0">تسجيل حادثة انقطاع <span className="text-secondary small fw-normal">— الحالات ضمن الفترة تُستثنى من التأخر والغياب</span></h2>

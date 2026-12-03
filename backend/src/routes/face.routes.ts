@@ -13,7 +13,7 @@ import { HttpError, handle, requireId } from "../utils/http.js";
 const router = Router();
 router.use(authenticateToken);
 
-const KIOSK = requireRole("SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SCHOOL_STAFF");
+const KIOSK = requireRole("SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY");
 
 // ---------------------------------------------------------------- liveness challenge (FR-ATT-22)
 // The server picks an ordered two-step head-turn sequence (e.g. RIGHT then LEFT) and signs it, so a client cannot

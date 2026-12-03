@@ -67,7 +67,7 @@ function schoolBody(req: AuthRequest) {
 
 router.post(
   "/",
-  requireRole("MINISTRY_ADMIN", "DIRECTORATE_ADMIN"),
+  requireRole("DIRECTORATE_ADMIN"),
   handle<AuthRequest>(async (req, res) => {
     const directorateId = targetDirectorate(req);
     const result = await pool.query(
@@ -83,7 +83,7 @@ router.post(
 
 router.put(
   "/:id",
-  requireRole("MINISTRY_ADMIN", "DIRECTORATE_ADMIN"),
+  requireRole("DIRECTORATE_ADMIN"),
   handle<AuthRequest>(async (req, res) => {
     const id = requireId(req.params.id);
     const allowed = await readableSchoolIds(req.user!);

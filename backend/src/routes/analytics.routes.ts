@@ -10,12 +10,13 @@ import { HttpError, handle } from "../utils/http.js";
 // Decision support only — nothing here changes any record (FR-ALG-10).
 const router = Router();
 router.use(authenticateToken);
-const READERS = requireRole("MINISTRY_ADMIN", "DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY");
+// attendance alerts: the directorate and the principal of the school (not the ministry, not the deputy)
+const READERS = requireRole("DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL");
 
 // The performance index and ranking are a supervision tool: directorate and ministry only (schools do not see it).
 router.get(
   "/performance",
-  requireRole("MINISTRY_ADMIN", "DIRECTORATE_ADMIN"),
+  requireRole("DIRECTORATE_ADMIN"),
   handle<AuthRequest>(async (req, res) => {
     const u = req.user!;
     const range = monthRange(parseMonth(req.query.month));

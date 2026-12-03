@@ -104,6 +104,9 @@ router.get(
         `SELECT COUNT(*) n FROM school_requests sr JOIN schools s ON s.id = sr.school_id
           WHERE ${scope} AND sr.status IN ('SUBMITTED', 'UNDER_REVIEW')`, params);
     }
+    if (u.role === "MINISTRY_ADMIN") {
+      await q("ministry_requests_pending", `SELECT COUNT(*) n FROM ministry_requests WHERE status IN ('SUBMITTED', 'UNDER_REVIEW')`, []);
+    }
     if (u.role === "SCHOOL_PRINCIPAL" || u.role === "SCHOOL_DEPUTY") {
       await q("results_not_submitted",
         `SELECT COUNT(*) n FROM teaching_assignments ta JOIN sections sc ON sc.id = ta.section_id
@@ -122,7 +125,7 @@ router.get(
           JOIN sections sc ON sc.id = ta.section_id JOIN classes c ON c.id = sc.class_id
           WHERE c.school_id = $1 AND rs.status = 'SUBMITTED' AND rs.submitted_at > now() - interval '14 days'`, [u.schoolId]);
     }
-    if (u.role === "DIRECTORATE_ADMIN" || u.role === "SCHOOL_PRINCIPAL" || u.role === "SCHOOL_DEPUTY") {
+    if (u.role === "DIRECTORATE_ADMIN" || u.role === "SCHOOL_PRINCIPAL") {
       const alerts = await attendanceAlerts(ids ?? []);
       attention.push({ key: "attendance_alerts", count: alerts.alerts.length });
     }
@@ -157,6 +160,8 @@ router.get(
     const { from, to } = periodRange(req.query.from, req.query.to);
     const ids = req.query.schoolId ? [await resolveReadableSchool(u, req.query.schoolId)] : await readableSchoolIds(u);
     const report = await centralReport(ids, from, to);
+    // the ministry sees indicators per directorate only, never per school
+    if (u.role === "MINISTRY_ADMIN") (report as { schools: unknown[] }).schools = [];
 
     // FR-DASH-05: delivery of decisions sent by this ministry / directorate in the period
     let decisions = null;

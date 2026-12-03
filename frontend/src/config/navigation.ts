@@ -75,7 +75,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "جهاز الحضور",
     icon: "bi-camera-video",
     description: "تسجيل دخول وخروج الكادر بالتعرّف على الوجه على جهاز المدرسة.",
-    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SCHOOL_STAFF"],
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
     group: "schedule",
   },
   {
@@ -91,7 +91,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "حضوري",
     icon: "bi-person-check",
     description: "سجل حضورك اليومي وحالته.",
-    roles: ["TEACHER", "SUPERVISOR", "SCHOOL_STAFF"],
+    roles: ["TEACHER", "SUPERVISOR"],
     group: "schedule",
   },
   {
@@ -138,8 +138,8 @@ export const NAV_ITEMS: NavItem[] = [
     path: "/scholarships",
     label: "منح الأوائل",
     icon: "bi-award",
-    description: "الوزارة تستورد نتائج الفحص العام، والمديرية ترى الطلاب الأوائل بصف البكالوريا في كل مدرسة كمرشّحين للمنحة.",
-    roles: ["MINISTRY_ADMIN", "DIRECTORATE_ADMIN"],
+    description: "الطالب الأول بكل مدرسة فيها بكالوريا، تسجّله المديرية كمرشّح للمنحة.",
+    roles: ["DIRECTORATE_ADMIN"],
     group: "followup",
   },
   {
@@ -151,11 +151,19 @@ export const NAV_ITEMS: NavItem[] = [
     group: "followup",
   },
   {
+    path: "/ministry-requests",
+    label: "طلبات المديريات للوزارة",
+    icon: "bi-send-check",
+    description: "المديرية ترفع طلباً للوزارة (ميزانية، كادر، أبنية…)، والوزارة تراجعه وتقرّر.",
+    roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"],
+    group: "followup",
+  },
+  {
     path: "/users",
     label: "الحسابات",
     icon: "bi-person-gear",
     description: "إنشاء حسابات المستخدمين وتعطيلها وتعيين الأدوار.",
-    roles: ["MINISTRY_ADMIN", "DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL"],
+    roles: ["DIRECTORATE_ADMIN"],
     group: "admin",
   },
   {
@@ -163,7 +171,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "التحليلات الذكية",
     icon: "bi-stars",
     description: "مؤشر أداء المدارس وترتيبها، وتنبيهات الأنماط غير الطبيعية في الحضور — لدعم القرار فقط.",
-    roles: ["MINISTRY_ADMIN", "DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY"],
+    roles: ["DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL"],
     group: "followup",
   },
   {

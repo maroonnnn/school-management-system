@@ -3,7 +3,6 @@ export type Role =
   | "DIRECTORATE_ADMIN"
   | "SCHOOL_PRINCIPAL"
   | "SCHOOL_DEPUTY"
-  | "SCHOOL_STAFF"
   | "TEACHER"
   | "SUPERVISOR";
 
@@ -22,7 +21,6 @@ export const roleLabels: Record<Role, string> = {
   DIRECTORATE_ADMIN: "مسؤول مديرية التربية",
   SCHOOL_PRINCIPAL: "مدير المدرسة",
   SCHOOL_DEPUTY: "نائب مدير المدرسة",
-  SCHOOL_STAFF: "موظف المدرسة",
   TEACHER: "معلم",
   SUPERVISOR: "موجّه",
 };

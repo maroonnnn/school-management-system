@@ -2,6 +2,7 @@ import { Router } from "express";
 import pool from "../config/database.js";
 import { AuthRequest, AuthenticatedUser, authenticateToken, requireRole } from "../middleware/auth.middleware.js";
 import { resolveReadableSchool } from "../services/scope.service.js";
+import { assertCanActForSchool } from "../services/requests.service.js";
 import { audit } from "../services/audit.service.js";
 import { classifyRange, localMs } from "../services/attendance.service.js";
 import { buildMonthlyAttendanceWorkbook } from "../services/attendanceExport.service.js";
@@ -48,12 +49,12 @@ router.get(
 // One person's days (teacher/staff: own record; managers: in scope)
 router.get(
   "/assignments/:id/days",
-  requireRole("DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "TEACHER", "SUPERVISOR", "SCHOOL_STAFF"),
+  requireRole("DIRECTORATE_ADMIN", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "TEACHER", "SUPERVISOR"),
   handle<AuthRequest>(async (req, res) => {
     const eaId = requireId(req.params.id);
     const a = await assignmentSchool(eaId);
     const u = req.user!;
-    if (["TEACHER", "SUPERVISOR", "SCHOOL_STAFF"].includes(u.role)) {
+    if (["TEACHER", "SUPERVISOR"].includes(u.role)) {
       if (a.employee_id !== u.employeeId) throw new HttpError(403, "يمكنك الاطلاع على حضورك فقط");
     } else {
       await resolveReadableSchool(u, a.school_id);
@@ -105,8 +106,9 @@ router.get(
 // ---------------------------------------------------------------- FR-ATT-14: manual (non-biometric) entry under the principal
 router.post(
   "/events/manual",
-  PRINCIPAL,
+  SCHOOL_MANAGERS,
   handle<AuthRequest>(async (req, res) => {
+    await assertCanActForSchool(req.user!); // the principal, or a deputy with the principal's delegation
     const eaId = requireId(req.body?.employeeAssignmentId, "الموظف");
     assertOwnSchool(req.user!, (await assignmentSchool(eaId)).school_id);
     const type = req.body?.eventType;
@@ -242,8 +244,9 @@ router.get(
 
 router.post(
   "/outages",
-  PRINCIPAL,
+  SCHOOL_MANAGERS,
   handle<AuthRequest>(async (req, res) => {
+    await assertCanActForSchool(req.user!); // the principal, or a deputy with the principal's delegation
     const date = requireDate(req.body?.date);
     const from = String(req.body?.from ?? "");
     const to = String(req.body?.to ?? "");

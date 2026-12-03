@@ -124,9 +124,9 @@ def ministry(page):
     goto(page, "/reports")
     step("ministry central report", lambda: (click(page, "التقرير المركزي"), pause(2.5), scroll(page, 500)))
     step("ministry requests report", lambda: (click(page, "تقرير الطلبات"), pause(2.5)))
-    goto(page, "/scholarships")
-    step("ministry import results", lambda: (
-        page.locator("textarea").fill("STU-50706, 2290\nSTU-50702, 2188.5\nSTU-50746, 2301"), pause(0.6), click(page, "استيراد", exact=True), pause(1.5)))
+    goto(page, "/ministry-requests")
+    step("ministry reviews a directorate request", lambda: (
+        page.locator("tbody tr", has_text="تم التقديم").first.click(), pause(1.5), click(page, "بدء المراجعة"), pause(1.2), click(page, "قبول", exact=True), pause(1.5)))
     goto(page, "/messages")
     step("ministry new circular", lambda: (
         click(page, "تعميم جديد"), pause(0.8), fill(page, "الموضوع", "تعميم بشأن تقديم طلبات المنح"),
@@ -135,10 +135,6 @@ def ministry(page):
     step("ministry outbox", lambda: (click(page, "الصادر"), pause(1.2), page.locator("button.list-group-item, .list-group-item").first.click(), pause(1.8)))
     goto(page, "/settings")
     step("ministry settings view", lambda: scroll(page, 700))
-    goto(page, "/users")
-    step("ministry create user", lambda: (
-        click(page, "حساب جديد"), pick(page, "الدور", "مدير مدرسة") if False else None,
-        fill(page, "اسم المستخدم", "demo.user"), fill(page, "الاسم الكامل", "مستخدم تجريبي"), fill(page, "كلمة المرور الأولية", "Demo@12345")))
 
 
 def directorate(page):
@@ -164,7 +160,13 @@ def directorate(page):
     goto(page, "/insights")
     step("insights alerts", lambda: (scroll(page, 500), click(page, "مؤشر أداء المدارس"), pause(6), page.locator("tbody tr").nth(2).click(), pause(1.6)))
     goto(page, "/scholarships")
-    step("scholarships count", lambda: (page.locator("input[type=number]").nth(1).fill("5"), pause(1.8)))
+    step("scholarship: record the first student", lambda: (
+        page.get_by_role("button", name="تغيير").first.click(), pause(1.0), page.locator("select[aria-label='الطالب']").select_option(index=2), pause(0.6),
+        page.get_by_label("المجموع").fill("2388"), click(page, "حفظ", exact=True), pause(1.5)))
+    goto(page, "/ministry-requests")
+    step("directorate sends a request to the ministry", lambda: (
+        click(page, "طلب جديد"), fill(page, "العنوان", "اعتماد مالي لتجهيز المخابر"), fill(page, "الوصف", "المخابر قديمة وتحتاج تجهيزاً قبل الفصل الثاني."),
+        click(page, "حفظ كمسودة"), pause(1.5), click(page, "تقديم للوزارة"), pause(1.5)))
     goto(page, "/reports")
     step("dir reports", lambda: (click(page, "تقرير الطلبات"), pause(2), click(page, "التقرير المركزي"), pause(2), scroll(page, 500)))
     goto(page, "/settings")

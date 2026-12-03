@@ -3,8 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { Alert, Loading, PageHeader } from "../components/ui";
-import { STAGE_LABELS } from "../config/labels";
-import SchoolsPage from "./SchoolsPage";
 
 // The ministry works through directorates: it picks a directorate and sees that directorate's aggregated figures and schools.
 // Only aggregated numbers are shown — the ministry never sees information about individuals.
@@ -73,7 +71,7 @@ function List() {
   const { central, info } = useDirectorates();
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="المديريات" subtitle="اختر مديرية لعرض معلوماتها ومدارسها — أرقام مجمّعة لهذا الشهر" />
+      <PageHeader title="المديريات" subtitle="اختر مديرية لعرض مؤشراتها — أرقام مجمّعة لهذا الشهر" />
       <Alert kind="danger">{central.error || info.error}</Alert>
       {central.loading && !central.data ? <Loading /> : (
         <div className="row g-3">
@@ -118,12 +116,11 @@ function Detail({ id }: { id: number }) {
   const { central, info } = useDirectorates();
   const d = central.data?.directorates.find((x) => Number(x.directorateId) === id);
   const meta = info.data?.find((x) => Number(x.id) === id);
-  const schools = (central.data?.schools ?? []).filter((s) => Number(s.directorateId) === id);
 
   return (
     <div className="container-fluid p-3 p-lg-4">
       <div className="mb-2"><Link to="/directorates" className="btn btn-sm btn-outline-secondary"><i className="bi bi-arrow-right ms-1"></i>كل المديريات</Link></div>
-      <PageHeader title={meta?.name ?? d?.directorateName ?? "مديرية"} subtitle={meta?.phone ? `هاتف المديرية: ${meta.phone}` : "معلومات المديرية ومدارسها — أرقام مجمّعة لهذا الشهر"} />
+      <PageHeader title={meta?.name ?? d?.directorateName ?? "مديرية"} subtitle={meta?.phone ? `هاتف المديرية: ${meta.phone}` : "مؤشرات المديرية — أرقام مجمّعة لهذا الشهر"} />
       <Alert kind="danger">{central.error || info.error}</Alert>
       {central.loading && !central.data ? <Loading /> : !d ? <p className="text-secondary">المديرية غير موجودة.</p> : (
         <>
@@ -138,29 +135,7 @@ function Detail({ id }: { id: number }) {
             <Kpi icon="bi-journal-check" value={`${d.resultsSubmitted}/${d.resultsDue}`} label="محصّلات مرفوعة" />
           </div>
 
-          <div className="card border-0 shadow-sm rounded-4 mb-4">
-            <div className="card-body">
-              <h2 className="h6 fw-bold">مقارنة مدارس المديرية</h2>
-              <div className="table-responsive">
-                <table className="table table-sm align-middle mb-0">
-                  <thead className="table-light">
-                    <tr><th>المدرسة</th><th>الحلقة</th><th>الطلاب</th><th>المعلمون</th><th>الحضور</th><th>النصاب</th><th>طلبات مفتوحة</th><th>نقص كادر</th></tr>
-                  </thead>
-                  <tbody>
-                    {schools.map((s) => (
-                      <tr key={s.schoolId}>
-                        <td className="fw-semibold">{s.schoolName}</td><td>{STAGE_LABELS[s.stage]}</td><td>{s.students}</td><td>{s.teachers}</td>
-                        <td>{pct(s.attendanceRate)}</td><td>{pct(s.quotaCompletion)}</td>
-                        <td>{s.requestsOpen}{s.requestsOverdue > 0 && <span className="badge text-bg-danger me-1">{s.requestsOverdue} متأخر</span>}</td>
-                        <td>{s.staffShortage}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-          <SchoolsPage fixedDirectorateId={id} />
+          <p className="small text-secondary">الوزارة ترى مؤشرات المديرية مجمّعة فقط؛ إدارة المدارس وتفاصيلها من صلاحيات المديرية.</p>
         </>
       )}
     </div>
