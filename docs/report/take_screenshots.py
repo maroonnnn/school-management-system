@@ -106,6 +106,14 @@ def shots():
         dict(name="15_ministry_requests", user="ministry.admin", path="/ministry-requests", h=900, wait=7000,
              steps="byText(d, 'tbody tr', 'قيد المراجعة').click(); await sleep(3000);"),
         dict(name="16_accounts", user="directorate.admin", path="/users", h=760, wait=7000, steps=""),
+        dict(name="17_ministry_accounts", user="ministry.admin", path="/users", h=900, wait=7000,
+             steps="byText(d, 'button', 'حساب جديد').click(); await sleep(1500); const sel = [...d.querySelectorAll('form select')]; setValue(sel[0], 'DIRECTORATE_ADMIN'); setValue(sel[1], '1'); setValue(sel[2], 'BUILDINGS'); await sleep(800);"),
+        dict(name="18_department_head", user="buildings1", path="/requests/review", h=860, wait=8000,
+             steps="d.querySelector('tbody tr').click(); await sleep(3500);"),
+        dict(name="19_central_filters", user="ministry.admin", path="/reports", h=1000, wait=7000,
+             steps="byText(d, 'button', 'مديرية تربية ريف دمشق').click(); await sleep(1500); byText(d, 'button', 'حلقة ثالثة').click(); await sleep(5000);"),
+        dict(name="20_faq", user="principal1", path="/faq", h=900, wait=6000,
+             steps="byText(d, 'button', 'كيف أسمح للنائب').click(); await sleep(1200); byText(d, 'button', 'كيف أصحّح يوم حضور').click(); await sleep(1200);"),
     ]
 
 

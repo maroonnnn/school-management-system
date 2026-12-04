@@ -23,14 +23,16 @@ FONT = "font-family:Arial,Helvetica,sans-serif"
 FIGURES = {
     "fig_use_case_ministry": [
         ("Ministry administrator", [
-            "Browse the directorates and|their aggregated indicators", "Review and decide on|directorate requests", "Send circulars to the|directorates, track delivery",
-            "Export the central|report (Excel and PDF)", "Configure system settings"]),
+            "Browse the directorates and|their aggregated indicators", "Create directorate accounts|with a job title", "Review and decide on|directorate requests",
+            "Send circulars to the|directorates, track delivery", "Export the central report|with filters (Excel, PDF)", "Configure system settings"]),
     ],
     "fig_use_case_directorate": [
-        ("Directorate administrator", [
-            "Create accounts: principals, deputies,|supervisors and teachers", "Manage the schools and open them|(staff, attendance, results: read only)", "Review and decide on|school requests",
+        ("Director / deputy director", [
+            "Create school accounts|(principal, deputy,|supervisor, teacher)", "Manage the schools and|open them (staff, attendance,|results: read only)", "Review school requests and|refer them to a department",
             "Send requests to|the ministry", "Forward circulars and|write to the schools", "Record the first baccalaureate|student of each school",
             "View indicators, school ranking|and anomaly alerts", "Configure settings and|export reports"]),
+        ("Head of a department", [
+            "Handle the requests referred|to the department", "Planning: indicators, central|report and analytics", "Administrative affairs: teacher|and school reports"]),
     ],
     "fig_use_case_school_management": [
         ("School principal", [

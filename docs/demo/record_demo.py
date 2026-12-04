@@ -121,6 +121,12 @@ def ministry(page):
     step("ministry open directorate", lambda: (page.get_by_role("heading", name="مديرية تربية ريف دمشق").click(), pause(2), scroll(page, 500)))
     goto(page, "/reports")
     step("ministry central report", lambda: (pause(2.5), scroll(page, 500)))
+    step("ministry report filters", lambda: (scroll(page, -900), click(page, "الشهر الماضي"), click(page, "مديرية تربية ريف دمشق"), click(page, "حلقة ثالثة"), pause(2), scroll(page, 500)))
+    goto(page, "/users")
+    step("ministry creates a directorate account", lambda: (
+        click(page, "حساب جديد"), pause(0.8), pick(page, "الدور", "مسؤول"), pick(page, "المديرية", "ريف دمشق"), pick(page, "المسمّى الوظيفي", "الأبنية"),
+        fill(page, "الاسم الكامل", "رئيس دائرة الأبنية - الريف (تجريبي)"), fill(page, "اسم المستخدم", "buildings.demo"), fill(page, "كلمة المرور الأولية", "Demo@12345"),
+        click(page, "إنشاء الحساب"), pause(1.8)))
     goto(page, "/ministry-requests")
     step("ministry reviews a directorate request", lambda: (
         page.locator("tbody tr", has_text="تم التقديم").first.click(), pause(1.5), click(page, "بدء المراجعة"), pause(1.2), click(page, "قبول", exact=True), pause(1.5)))
@@ -150,6 +156,7 @@ def directorate(page):
     step("open submitted request", lambda: open_request(page, "تم التقديم"))
     step("request review", lambda: (click(page, "بدء المراجعة"), pause(1.3)))
     step("request approve", lambda: (click(page, "قبول", exact=True), pause(1.3)))
+    step("request referral to a department", lambda: (pick(page, "تحويل إلى قسم", "الأبنية"), click(page, "تحويل", exact=True), pause(1.5)))
     step("request start", lambda: (click(page, "بدء التنفيذ"), pause(1.3)))
     step("request complete", lambda: (click(page, "تم التنفيذ"), pause(1.3)))
     step("open request to reject", lambda: open_request(page, "قيد المراجعة", "تم التقديم"))
@@ -182,6 +189,18 @@ def directorate(page):
         click(page, "حساب جديد"), pause(0.6), pick(page, "الدور", "نائب"), pick(page, "المدرسة", "الشهيد باسل"), pause(0.8),
         fill(page, "الاسم الكامل", "ليلى حسن الأحمد"), fill(page, "اسم المستخدم", "deputy.layla"), fill(page, "كلمة المرور الأولية", "Demo@12345"),
         click(page, "إنشاء الحساب"), pause(1.8)))
+
+
+def department_head(page):
+    login(page, "buildings1")
+    goto(page, "/requests/review")
+    step("head sees only the referred requests", lambda: (pause(1.5), scroll(page, 300)))
+    step("head opens a referred request", lambda: (open_request(page, "مقبول", "قيد التنفيذ", "قيد المراجعة"), scroll(page, 500)))
+    step("head comments and starts execution", lambda: (
+        page.get_by_placeholder("أضف تعليقاً...").fill("تم الكشف على الموقع وبدأ التنفيذ"), click(page, "إرسال", exact=True), pause(1.2),
+        click(page, "بدء التنفيذ") if page.get_by_role("button", name="بدء التنفيذ").count() else None, pause(1.2)))
+    goto(page, "/faq")
+    step("head help page", lambda: (click(page, "لماذا لا أرى كل طلبات المدارس"), pause(1.5)))
 
 
 def principal(page):
@@ -233,6 +252,8 @@ def principal(page):
         fill(page, "النص", "نرجو تحديد موعد لزيارة إشرافية للمدرسة."), click(page, "إرسال", exact=True), pause(1.5)))
     step("principal inbox", lambda: (click(page, "الوارد"), pause(1.2), page.locator(".list-group-item").first.click(), pause(1.5), click(page, "تأكيد الاستلام") if page.get_by_text("تأكيد الاستلام").count() else None))
     goto(page, "/settings")
+    goto(page, "/faq")
+    step("principal help page", lambda: (click(page, "كيف أسمح للنائب"), pause(1.5), click(page, "الحضور", exact=True), pause(1.5)))
 
 
 def teacher(page):
@@ -271,6 +292,7 @@ def supervisor(page):
 def run(page):
     ministry(page)
     directorate(page)
+    department_head(page)
     teacher(page)      # before the principal, so the principal receives the paper the teacher just sent
     principal(page)
     supervisor(page)
@@ -298,8 +320,8 @@ def main():
         return
     webm = max(RAW.glob("*.webm"), key=lambda f: f.stat().st_mtime)
     out = HERE / "demo.mp4"
-    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(webm), "-vf", f"setpts=PTS/{SPEED}", "-an", "-c:v", "libx264",
-                    "-pix_fmt", "yuv420p", "-crf", "24", str(out)], check=True, capture_output=True)
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-i", str(webm), "-vf", f"setpts=PTS/{SPEED},scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709", "-an", "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-crf", "20", str(out)], check=True, capture_output=True)
     print("saved", out, round(out.stat().st_size / 1e6, 1), "MB")
 
 
