@@ -196,7 +196,21 @@ router.get(
   AGGREGATE,
   handle<AuthRequest>(async (req, res) => {
     const { from, to } = periodRange(req.query.from, req.query.to);
-    const full = await centralReport(await readableSchoolIds(req.user!), from, to);
+    // optional filters: directorates (comma list) and school stages (1/2/3); they narrow the schools the report is built from
+    const list = (v: unknown) => String(v ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    const dirs = list(req.query.directorateIds), stages = list(req.query.stages).filter((n) => n <= 3);
+    let ids = await readableSchoolIds(req.user!);
+    if (dirs.length || stages.length) {
+      const q = await pool.query(
+        `SELECT id FROM schools
+          WHERE ($1::bigint[] IS NULL OR id = ANY($1))
+            AND (cardinality($2::bigint[]) = 0 OR directorate_id = ANY($2))
+            AND (cardinality($3::int[]) = 0 OR stage = ANY($3))`,
+        [ids, dirs, stages]
+      );
+      ids = q.rows.map((r) => Number(r.id));
+    }
+    const full = await centralReport(ids, from, to);
     // the ministry sees indicators per directorate only, never per school
     const r = req.user!.role === "MINISTRY_ADMIN" ? { ...full, schools: [] } : full;
     if (req.query.format !== "xlsx") return res.json({ success: true, data: r });
