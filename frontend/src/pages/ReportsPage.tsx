@@ -465,7 +465,7 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
               </table>
             </div>
           </Card>
-          <Card title="حسب المدرسة">
+          {r.schools.length > 0 && <Card title="حسب المدرسة">
             <div className="table-responsive">
               <table className="table table-sm mb-0">
                 <thead className="table-light"><tr><th>المدرسة</th><th>الحلقة</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>مفتوحة</th><th>متأخرة</th><th>انقطاعات</th><th>متوسط المحصّلات</th></tr></thead>
@@ -476,7 +476,7 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
                 ))}</tbody>
               </table>
             </div>
-          </Card>
+          </Card>}
         </div>
       )}
     </>
