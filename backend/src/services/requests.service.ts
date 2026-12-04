@@ -4,6 +4,7 @@ import type { AuthenticatedUser } from "../middleware/auth.middleware.js";
 import { readableSchoolIds } from "./scope.service.js";
 import { computePriority, DEFAULT_WEIGHTS, type PriorityWeights } from "../algorithms/requestPriority.js";
 import { HttpError } from "../utils/http.js";
+import { isDepartmentHead } from "./directorateTitles.js";
 
 // FR-REQ-01..18 — school requests to the directorate
 
@@ -63,6 +64,8 @@ export async function loadRequest(u: AuthenticatedUser, id: number) {
     if (Number(req.school_id) !== u.schoolId) throw new HttpError(404, "الطلب غير موجود");
   } else if (u.role === "DIRECTORATE_ADMIN") {
     if (Number(req.directorate_id) !== u.directorateId || req.status === "DRAFT") throw new HttpError(404, "الطلب غير موجود");
+    // a department head sees only what the director referred to his department
+    if (isDepartmentHead(u.directorateTitle) && req.assigned_department !== u.directorateTitle) throw new HttpError(404, "الطلب غير موجود");
   } else {
     throw new HttpError(403, "ليس لديك صلاحية الاطلاع على الطلبات");
   }
@@ -180,7 +183,11 @@ export async function listRequests(u: AuthenticatedUser, f: ListFilters) {
     [schoolIds, f.status ?? null, isSchoolManager(u), f.type ?? null, f.q ?? null]
   )).rows;
   if (u.role === "DIRECTORATE_ADMIN") {
-    for (let i = rows.length - 1; i >= 0; i--) if (rows[i].status === "DRAFT") rows.splice(i, 1); // drafts stay private to the school
+    const head = isDepartmentHead(u.directorateTitle) ? u.directorateTitle : null;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i].status === "DRAFT") rows.splice(i, 1); // drafts stay private to the school
+      else if (head && rows[i].assigned_department !== head) rows.splice(i, 1); // a department head: only requests referred to his department
+    }
   }
 
   const ctx = await priorityContext(schoolIds);

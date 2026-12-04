@@ -4,7 +4,12 @@ import { API_BASE, apiFetch, getToken } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { Alert, Field, Loading } from "./ui";
 import { REQUEST_STATUS, REQUEST_TYPE } from "../config/labels";
-import { roleLabels, type Role } from "../types/auth";
+import { DEPARTMENT_TITLES, directorateTitleLabels, roleLabels, type DirectorateTitle, type Role } from "../types/auth";
+
+// suggested department per request type (the director can pick another one)
+const DEFAULT_DEPARTMENT: Record<string, DirectorateTitle> = {
+  MAINTENANCE: "BUILDINGS", FURNITURE: "BUILDINGS", TEACHERS: "ADMIN_AFFAIRS", TEACHER_ACCOUNT: "ADMIN_AFFAIRS", TEXTBOOKS: "PLANNING", COMPUTERS: "PLANNING",
+};
 
 interface Detail {
   id: number; request_number: string; school_name: string; request_type: string; title: string; description: string;
@@ -33,8 +38,10 @@ const MIME: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg"
 export default function RequestDetail({ id, onChanged, onClose }: { id: number; onChanged: () => void; onClose: () => void }) {
   const { user } = useAuth();
   const side = user?.role === "DIRECTORATE_ADMIN" ? "DIRECTORATE" : "SCHOOL";
+  // a department head only executes what was referred to him; deciding and referring stay with the director
+  const isHead = side === "DIRECTORATE" && !!user?.directorateTitle && !["DIRECTOR", "DEPUTY_DIRECTOR"].includes(user.directorateTitle);
   const d = useApi<Detail>(`/requests/${id}`);
-  const staff = useApi<{ id: number; full_name: string }[]>(side === "DIRECTORATE" ? "/requests/meta/directorate-staff" : null);
+  const staff = useApi<{ id: number; full_name: string }[]>(side === "DIRECTORATE" && !isHead ? "/requests/meta/directorate-staff" : null);
   const [msg, setMsg] = useState({ ok: "", err: "" });
   const [comment, setComment] = useState("");
   const [assign, setAssign] = useState({ department: "", assignedTo: "" });
@@ -93,6 +100,7 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
     ...r.comments.map((c) => ({ at: c.at, kind: "comment" as const, by: c.by_name, role: c.by_role, status: null, text: c.body })),
   ].sort((a, b) => a.at.localeCompare(b.at));
   const actions = ACTIONS.filter((a) => a.side === side && a.from.includes(r.status))
+    .filter((a) => !isHead || a.action === "start" || a.action === "complete")
     .filter((a) => !(a.action === "complete" && r.request_type === "TEACHER_ACCOUNT"));
   const closed = ["CLOSED", "REJECTED"].includes(r.status);
 
@@ -130,7 +138,7 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
           {!!r.affected_grades?.length && <span>الصفوف المتأثرة: {[...r.affected_grades].sort((a, b) => a - b).join("، ")}</span>}
           <span>مقدّم الطلب: {r.created_by_name}</span>
           {r.target_employee_name && <span>الحساب لـ: {r.target_employee_name}</span>}
-          {(r.assigned_department || r.assigned_to_name) && <span>مُحوّل إلى: {[r.assigned_department, r.assigned_to_name].filter(Boolean).join(" — ")}</span>}
+          {(r.assigned_department || r.assigned_to_name) && <span>مُحوّل إلى: {[r.assigned_department ? (directorateTitleLabels[r.assigned_department as DirectorateTitle] ?? r.assigned_department) : null, r.assigned_to_name].filter(Boolean).join(" — ")}</span>}
         </div>
 
         {actions.length > 0 && (
@@ -149,9 +157,14 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
           </form>
         )}
 
-        {side === "DIRECTORATE" && !closed && (
-          <form className="row g-2 mb-3" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post(`/requests/${id}/assign`, { department: assign.department || null, assignedTo: assign.assignedTo || null }, "PUT")); }}>
-            <Field label="تحويل إلى قسم" col="col-md-5"><input className="form-control form-control-sm" value={assign.department} onChange={(e) => setAssign({ ...assign, department: e.target.value })} placeholder="مثال: قسم الأبنية المدرسية" /></Field>
+        {side === "DIRECTORATE" && !isHead && !closed && (
+          <form className="row g-2 mb-3" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post(`/requests/${id}/assign`, { department: assign.department || r.assigned_department || DEFAULT_DEPARTMENT[r.request_type] || null, assignedTo: assign.assignedTo || null }, "PUT")); }}>
+            <Field label="تحويل إلى قسم" col="col-md-5">
+              <select className="form-select form-select-sm" value={assign.department || r.assigned_department || DEFAULT_DEPARTMENT[r.request_type] || ""} onChange={(e) => setAssign({ ...assign, department: e.target.value })}>
+                <option value="">—</option>
+                {DEPARTMENT_TITLES.map((t) => <option key={t} value={t}>{directorateTitleLabels[t]}{DEFAULT_DEPARTMENT[r.request_type] === t ? " (مقترح)" : ""}</option>)}
+              </select>
+            </Field>
             <Field label="أو موظف" col="col-md-5">
               <select className="form-select form-select-sm" value={assign.assignedTo} onChange={(e) => setAssign({ ...assign, assignedTo: e.target.value })}>
                 <option value="">—</option>

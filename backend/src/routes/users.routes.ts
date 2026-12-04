@@ -4,6 +4,7 @@ import pool from "../config/database.js";
 import { AuthRequest, AuthenticatedUser, Role, authenticateToken, requireRole } from "../middleware/auth.middleware.js";
 import { readableSchoolIds } from "../services/scope.service.js";
 import { audit } from "../services/audit.service.js";
+import { isDirectorateTitle } from "../services/directorateTitles.js";
 import { HttpError, handle, optionalString, requireId, requireString } from "../utils/http.js";
 
 // FR-AUTH-05: create / disable accounts and assign roles. FR-AUTH-03: one role + one scope per user.
@@ -31,7 +32,7 @@ router.get(
     const r = await pool.query(
       `SELECT u.id, u.full_name, u.username, u.email, u.is_active, u.last_login_at,
               r.name AS role, u.school_id, s.name AS school_name, u.directorate_id,
-              u.employee_id, e.employee_number, d.name AS directorate_name
+              u.employee_id, e.employee_number, d.name AS directorate_name, u.directorate_title
          FROM users u JOIN roles r ON r.id = u.role_id
          LEFT JOIN schools s ON s.id = u.school_id
          LEFT JOIN directorates d ON d.id = u.directorate_id
@@ -81,9 +82,12 @@ router.post(
 
     // Scope (exactly one of ministry / directorate / school)
     let ministryId: number | null = null, directorateId: number | null = null, schoolId: number | null = null;
+    let directorateTitle: string | null = null;
     if (role === "MINISTRY_ADMIN") ministryId = 1;
     else if (role === "DIRECTORATE_ADMIN") {
       directorateId = requireId(b.directorateId, "المديرية");
+      if (!isDirectorateTitle(b.directorateTitle)) throw new HttpError(400, "اختر المسمّى الوظيفي");
+      directorateTitle = b.directorateTitle;
       if (!(await pool.query("SELECT 1 FROM directorates WHERE id = $1", [directorateId])).rowCount) throw new HttpError(400, "المديرية غير موجودة");
     }
     else {
@@ -115,14 +119,14 @@ router.post(
     const roleRow = await pool.query("SELECT id FROM roles WHERE name = $1", [role]);
     const hash = await bcrypt.hash(password, 10);
     const r = await pool.query(
-      `INSERT INTO users (role_id, ministry_id, directorate_id, school_id, full_name, username, email, password_hash, employee_id)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      `INSERT INTO users (role_id, ministry_id, directorate_id, school_id, full_name, username, email, password_hash, employee_id, directorate_title)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
       [roleRow.rows[0].id, ministryId, directorateId, schoolId, fullName, username,
-       optionalString(b.email), hash, employeeId]
+       optionalString(b.email), hash, employeeId, directorateTitle]
     );
     void audit({
       userId: me.id, action: "USER_CREATE", entityType: "user", entityId: r.rows[0].id,
-      details: { role, schoolId, directorateId }, req,
+      details: { role, schoolId, directorateId, directorateTitle }, req,
     });
     res.status(201).json({ success: true, message: "تم إنشاء الحساب", data: r.rows[0] });
   })

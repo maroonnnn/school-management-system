@@ -5,6 +5,7 @@ import { Alert, Loading, PageHeader } from "../components/ui";
 import RequestDetail from "../components/RequestDetail";
 import { REQUEST_STATUS, REQUEST_TYPE } from "../config/labels";
 import type { RequestRow } from "./SchoolRequestsPage";
+import { directorateTitleLabels, type DirectorateTitle } from "../types/auth";
 
 type Sort = "priority" | "waiting" | "updated";
 
@@ -81,7 +82,7 @@ function DirectorateRequests() {
                         </td>
                         <td>
                           <div className="fw-semibold">{r.title}</div>
-                          <div className="text-secondary">{r.request_number} · {REQUEST_TYPE[r.request_type]}{r.assigned_department && ` · ${r.assigned_department}`}</div>
+                          <div className="text-secondary">{r.request_number} · {REQUEST_TYPE[r.request_type]}{r.assigned_department && ` · ${directorateTitleLabels[r.assigned_department as DirectorateTitle] ?? r.assigned_department}`}</div>
                         </td>
                         <td>{r.school_name}</td>
                         <td>

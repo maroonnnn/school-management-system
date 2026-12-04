@@ -10,6 +10,7 @@ import {
   REQUEST_TYPES, STATUS_LABEL, addComment, assertCanActForSchool, listRequests, loadRequest, transition,
 } from "../services/requests.service.js";
 import { HttpError, handle, optionalString, requireId, requireString } from "../utils/http.js";
+import { DEPARTMENTS } from "../services/directorateTitles.js";
 
 // FR-REQ-01..18 + teacher account requests (user requirement 2)
 const router = Router();
@@ -225,6 +226,7 @@ router.put(
     const r = await loadRequest(req.user!, id);
     if (["REJECTED", "CLOSED"].includes(r.status)) throw new HttpError(409, "الطلب مغلق");
     const department = optionalString(req.body?.department, 150);
+    if (department && !(DEPARTMENTS as readonly string[]).includes(department)) throw new HttpError(400, "القسم غير معروف");
     const assignedTo = req.body?.assignedTo ? requireId(req.body.assignedTo, "الموظف") : null;
     if (assignedTo) {
       const ok = await pool.query("SELECT 1 FROM users WHERE id = $1 AND directorate_id = $2 AND is_active", [assignedTo, req.user!.directorateId]);
