@@ -206,13 +206,21 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["DIRECTORATE_ADMIN"],
     group: "followup",
   },
+  {
+    path: "/faq",
+    label: "الأسئلة الشائعة",
+    icon: "bi-question-circle",
+    description: "أسئلة ومشاكل متوقعة لحسابك مع الحلول.",
+    roles: "ALL",
+    group: "general",
+  },
 ];
 
 /** Department heads of the directorate (planning, administrative affairs, buildings) see only these pages. */
 export const HEAD_PAGES: Partial<Record<DirectorateTitle, string[]>> = {
-  PLANNING: ["/", "/requests/review", "/reports", "/insights"],
-  ADMIN_AFFAIRS: ["/", "/requests/review", "/reports"],
-  BUILDINGS: ["/", "/requests/review"],
+  PLANNING: ["/", "/requests/review", "/reports", "/insights", "/faq"],
+  ADMIN_AFFAIRS: ["/", "/requests/review", "/reports", "/faq"],
+  BUILDINGS: ["/", "/requests/review", "/faq"],
 };
 
 export function headCanOpen(title: DirectorateTitle | null | undefined, path: string): boolean {
