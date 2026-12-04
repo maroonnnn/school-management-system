@@ -13,6 +13,7 @@ import SchoolsPage from "./pages/SchoolsPage";
 import StaffPage from "./pages/StaffPage";
 import StudentsPage from "./pages/StudentsPage";
 import UsersPage from "./pages/UsersPage";
+import FaqPage from "./pages/FaqPage";
 import GradesPage from "./pages/GradesPage";
 import TimetablePage from "./pages/TimetablePage";
 import QuotaPage from "./pages/QuotaPage";
@@ -66,6 +67,7 @@ function App() {
             <Route path="scholarships" element={<RequireAuth roles={roles("/scholarships")}><ScholarshipsPage /></RequireAuth>} />
             <Route path="exam-papers" element={<RequireAuth roles={roles("/exam-papers")}><ExamPapersPage /></RequireAuth>} />
             <Route path="ministry-requests" element={<RequireAuth roles={roles("/ministry-requests")}><MinistryRequestsPage /></RequireAuth>} />
+            <Route path="faq" element={<RequireAuth roles={roles("/faq")}><FaqPage /></RequireAuth>} />
             <Route path="users" element={<RequireAuth roles={roles("/users")}><UsersPage /></RequireAuth>} />
             <Route path="insights" element={<RequireAuth roles={roles("/insights")}><InsightsPage /></RequireAuth>} />
             <Route path="reports" element={<RequireAuth roles={roles("/reports")}><ReportsPage /></RequireAuth>} />
