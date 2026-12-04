@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Td9jo6LNkiZGynAtTq0S9W4JxpcObEo6XDfofuHzUwpV5fjhRnpvQ3okdO7Onbf
+\restrict 0sGj6jFot4OEbSDVpPXESTYESyW2Aizbn5kD1ucyXIXJcgLaqiH6sotInb4dp26
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -256,6 +256,26 @@ BEGIN
     RETURN NEW;
 END;
 $$;
+
+
+--
+-- Name: validate_directorate_title(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.validate_directorate_title() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+DECLARE is_dir boolean;
+BEGIN
+  SELECT (name = 'DIRECTORATE_ADMIN') INTO is_dir FROM roles WHERE id = NEW.role_id;
+  IF is_dir AND NEW.directorate_title IS NULL THEN
+    RAISE EXCEPTION 'حساب المديرية يجب أن يكون له مسمّى وظيفي';
+  END IF;
+  IF NOT is_dir AND NEW.directorate_title IS NOT NULL THEN
+    RAISE EXCEPTION 'المسمّى الوظيفي لحسابات المديرية فقط';
+  END IF;
+  RETURN NEW;
+END $$;
 
 
 --
@@ -990,9 +1010,9 @@ CREATE TABLE public.ministry_requests (
     submitted_at timestamp with time zone,
     closed_at timestamp with time zone,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT ministry_requests_request_type_check CHECK (((request_type)::text = ANY ((ARRAY['BUDGET'::character varying, 'TEACHERS'::character varying, 'BUILDINGS'::character varying, 'TEXTBOOKS'::character varying, 'EQUIPMENT'::character varying, 'POLICY'::character varying, 'OTHER'::character varying])::text[]))),
+    CONSTRAINT ministry_requests_request_type_check CHECK (((request_type)::text = ANY (ARRAY[('BUDGET'::character varying)::text, ('TEACHERS'::character varying)::text, ('BUILDINGS'::character varying)::text, ('TEXTBOOKS'::character varying)::text, ('EQUIPMENT'::character varying)::text, ('POLICY'::character varying)::text, ('OTHER'::character varying)::text]))),
     CONSTRAINT ministry_requests_severity_check CHECK (((severity >= 1) AND (severity <= 5))),
-    CONSTRAINT ministry_requests_status_check CHECK (((status)::text = ANY ((ARRAY['DRAFT'::character varying, 'SUBMITTED'::character varying, 'UNDER_REVIEW'::character varying, 'RETURNED'::character varying, 'APPROVED'::character varying, 'REJECTED'::character varying, 'IN_PROGRESS'::character varying, 'COMPLETED'::character varying, 'CLOSED'::character varying])::text[])))
+    CONSTRAINT ministry_requests_status_check CHECK (((status)::text = ANY (ARRAY[('DRAFT'::character varying)::text, ('SUBMITTED'::character varying)::text, ('UNDER_REVIEW'::character varying)::text, ('RETURNED'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('IN_PROGRESS'::character varying)::text, ('COMPLETED'::character varying)::text, ('CLOSED'::character varying)::text])))
 );
 
 
@@ -1756,7 +1776,9 @@ CREATE TABLE public.users (
     last_login_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     employee_id bigint,
-    CONSTRAINT chk_user_scope CHECK ((((((ministry_id IS NOT NULL))::integer + ((directorate_id IS NOT NULL))::integer) + ((school_id IS NOT NULL))::integer) <= 1))
+    directorate_title character varying(20),
+    CONSTRAINT chk_user_scope CHECK ((((((ministry_id IS NOT NULL))::integer + ((directorate_id IS NOT NULL))::integer) + ((school_id IS NOT NULL))::integer) <= 1)),
+    CONSTRAINT users_directorate_title_chk CHECK (((directorate_title IS NULL) OR ((directorate_title)::text = ANY ((ARRAY['DIRECTOR'::character varying, 'DEPUTY_DIRECTOR'::character varying, 'PLANNING'::character varying, 'ADMIN_AFFAIRS'::character varying, 'BUILDINGS'::character varying])::text[]))))
 );
 
 
@@ -2782,6 +2804,13 @@ CREATE TRIGGER trg_validate_attendance_sequence BEFORE INSERT ON public.attendan
 
 
 --
+-- Name: users trg_validate_directorate_title; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_validate_directorate_title BEFORE INSERT OR UPDATE OF role_id, directorate_title ON public.users FOR EACH ROW EXECUTE FUNCTION public.validate_directorate_title();
+
+
+--
 -- Name: attendance_corrections attendance_corrections_decided_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3505,5 +3534,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Td9jo6LNkiZGynAtTq0S9W4JxpcObEo6XDfofuHzUwpV5fjhRnpvQ3okdO7Onbf
+\unrestrict 0sGj6jFot4OEbSDVpPXESTYESyW2Aizbn5kD1ucyXIXJcgLaqiH6sotInb4dp26
 

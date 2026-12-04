@@ -159,7 +159,7 @@ python -m venv .venv
 | الدور | اسم المستخدم |
 |---|---|
 | الوزارة | `ministry.admin` |
-| المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) |
+| المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) = مدير التربية. وبكل مديرية: `deputydir1/2` (معاون)، `planning1/2` (التخطيط والإحصاء)، `adminaffairs1/2` (الشؤون الإدارية والكوادر)، `buildings1/2` (الأبنية والصيانة) |
 | مدراء المدارس | `principal1` … `principal8` (والنواب `deputy1..8`، والموجّهون `supervisor1..8`) |
 | النوّاب | `deputy1` … `deputy5` |
 | الموجّهون | `supervisor1` … `supervisor5` |

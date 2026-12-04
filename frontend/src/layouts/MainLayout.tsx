@@ -2,13 +2,13 @@ import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { NAV_GROUPS, NAV_ITEMS, canAccess } from "../config/navigation";
-import { roleLabels } from "../types/auth";
+import { userRoleLabel } from "../types/auth";
 import NotificationBell from "../components/NotificationBell";
 
 function MainLayout() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const items = NAV_ITEMS.filter((item) => canAccess(item, user?.role));
+  const items = NAV_ITEMS.filter((item) => canAccess(item, user?.role, user?.directorateTitle));
 
   const links = (
     <nav className="nav flex-column p-2" aria-label="القائمة الرئيسية">
@@ -56,10 +56,10 @@ function MainLayout() {
             </div>
           </div>
           <div className="d-flex align-items-center gap-3">
-            {user && <NotificationBell />}
+            {user && !(user.role === "DIRECTORATE_ADMIN" && user.directorateTitle && !["DIRECTOR", "DEPUTY_DIRECTOR"].includes(user.directorateTitle)) && <NotificationBell />}
             <div className="text-end d-none d-sm-block topbar-user">
               <div className="fw-semibold">{user?.fullName}</div>
-              <small>{user && roleLabels[user.role]}</small>
+              <small>{user && userRoleLabel(user)}</small>
             </div>
             <button type="button" className="btn btn-sm btn-outline-light" onClick={() => logout()}>
               <i className="bi bi-box-arrow-left ms-1"></i>

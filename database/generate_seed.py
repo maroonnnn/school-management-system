@@ -148,6 +148,18 @@ users.append((dir_user, 2, None, 1, None, "مسؤول مديرية دمشق", "d
 dir2_user = nid("user")
 users.append((dir2_user, 2, None, 2, None, "مسؤول مديرية ريف دمشق", "directorate2.admin", "directorate2@example.test", PWD_HASH, None))
 DIR_USER = {1: dir_user, 2: dir2_user}
+# directorate job titles: the first account of each directorate is the director; the others are the deputy director and the department heads
+DIR_TITLE = {dir_user: "DIRECTOR", dir2_user: "DIRECTOR"}
+for _d, _n in ((1, ""), (2, "2")):
+    for _title, _uname, _full in (
+        ("DEPUTY_DIRECTOR", f"deputydir{_d}", "معاون مدير التربية"),
+        ("PLANNING", f"planning{_d}", "رئيس دائرة التخطيط والإحصاء"),
+        ("ADMIN_AFFAIRS", f"adminaffairs{_d}", "رئيس دائرة الشؤون الإدارية والكوادر"),
+        ("BUILDINGS", f"buildings{_d}", "رئيس دائرة الأبنية والصيانة"),
+    ):
+        _uid = nid("user")
+        users.append((_uid, 2, None, _d, None, f"{_full} — {'دمشق' if _d == 1 else 'ريف دمشق'}", _uname, f"{_uname}@example.test", PWD_HASH, None))
+        DIR_TITLE[_uid] = _title
 
 emp_no = 1000
 stu_no = 50000
@@ -271,7 +283,8 @@ for prof in teacher_profiles:
 insert("employees", ["id", "employee_number", "full_name", "phone", "hire_date"], employees)
 insert("teacher_profiles", ["employee_id", "specialization", "qualification", "years_of_experience", "employment_type", "contract_weekly_hours"], teacher_profiles)
 insert("employee_assignments", ["id", "employee_id", "school_id", "position_type", "work_schedule_type", "weekly_quota_units", "start_date"], assignments)
-insert("users", ["id", "role_id", "ministry_id", "directorate_id", "school_id", "full_name", "username", "email", "password_hash", "employee_id"], users)
+insert("users", ["id", "role_id", "ministry_id", "directorate_id", "school_id", "full_name", "username", "email", "password_hash", "employee_id", "directorate_title"],
+       [tuple(u) + (DIR_TITLE.get(u[0]),) for u in users])
 insert("classes", ["id", "school_id", "academic_year_id", "name", "grade_level"], classes)
 insert("sections", ["id", "class_id", "name", "capacity", "track"], sections)
 insert("students", ["id", "student_number", "full_name", "date_of_birth", "guardian_name", "guardian_phone"], students)
@@ -381,6 +394,8 @@ REQ_SAMPLES = [
 FLOW = ["SUBMITTED", "UNDER_REVIEW", "APPROVED", "IN_PROGRESS", "COMPLETED", "CLOSED"]
 FINALS = ["SUBMITTED", "UNDER_REVIEW", "UNDER_REVIEW", "APPROVED", "IN_PROGRESS", "COMPLETED", "CLOSED", "REJECTED", "RETURNED", "DRAFT"]
 req_rows, hist_rows, comment_rows = [], [], []
+# the director refers an accepted request to the department that handles that kind of request
+DEPT_OF = {"MAINTENANCE": "BUILDINGS", "FURNITURE": "BUILDINGS", "TEACHERS": "ADMIN_AFFAIRS", "TEACHER_ACCOUNT": "ADMIN_AFFAIRS", "TEXTBOOKS": "PLANNING", "COMPUTERS": "PLANNING"}
 for school_id, _, _, _ in SCHOOLS:
     p_user = school_users[school_id][0]
     for k in range(4):
@@ -397,7 +412,8 @@ for school_id, _, _, _ in SCHOOLS:
         req_rows.append((rid, f"REQ-{created:%Y%m%d}-{rid:06d}", school_id, p_user, typ, title, desc, final, severity, affected,
                          "{" + ",".join(map(str, grades)) + "}",
                          None if final == "DRAFT" else created.strftime("%Y-%m-%d %H:%M:%S") + "+03",
-                         created.strftime("%Y-%m-%d %H:%M:%S") + "+03"))
+                         created.strftime("%Y-%m-%d %H:%M:%S") + "+03",
+                         DEPT_OF.get(typ) if final in ("UNDER_REVIEW", "APPROVED", "IN_PROGRESS", "COMPLETED", "CLOSED") else None))
         hist_rows.append((rid, None, "DRAFT", p_user, None, created))
         if final == "DRAFT":
             continue
@@ -419,7 +435,7 @@ for school_id, _, _, _ in SCHOOLS:
             comment_rows.append((rid, DIR_USER[SCHOOL_DIR[school_id]], "تم التواصل مع قسم الأبنية المدرسية لتقدير الكلفة", t + timedelta(hours=2)))
             comment_rows.append((rid, p_user, "شكراً، الوضع يتفاقم مع بداية الشتاء", t + timedelta(hours=26)))
 insert("school_requests", ["id", "request_number", "school_id", "created_by", "request_type", "title", "description", "status",
-                           "severity", "affected_students", "affected_grades", "submitted_at", "created_at"], req_rows)
+                           "severity", "affected_students", "affected_grades", "submitted_at", "created_at", "assigned_department"], req_rows)
 insert("request_status_history", ["request_id", "old_status", "new_status", "changed_by", "notes", "changed_at"],
        [(r, o, n, b, note, t.strftime("%Y-%m-%d %H:%M:%S") + "+03") for r, o, n, b, note, t in hist_rows])
 insert("request_comments", ["request_id", "author_id", "body", "created_at"],

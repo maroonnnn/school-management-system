@@ -3,7 +3,7 @@ import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { Alert, Field, Loading, PageHeader } from "../components/ui";
-import { roleLabels, type Role } from "../types/auth";
+import { directorateTitleLabels, roleLabels, type DirectorateTitle, type Role } from "../types/auth";
 
 interface Account {
   id: number;
@@ -15,11 +15,12 @@ interface Account {
   role: Role;
   school_name: string | null;
   directorate_name: string | null;
+  directorate_title: DirectorateTitle | null;
   employee_number: string | null;
 }
 interface Linkable { id: number; employee_number: string; full_name: string; position_type: string }
 
-const empty = { role: "", username: "", password: "", fullName: "", email: "", schoolId: "", directorateId: "", employeeId: "" };
+const empty = { role: "", username: "", password: "", fullName: "", email: "", schoolId: "", directorateId: "", directorateTitle: "", employeeId: "" };
 
 // FR-AUTH-05: create/disable accounts and assign roles
 function UsersPage() {
@@ -103,12 +104,26 @@ function UsersPage() {
               </select>
             </Field>
             {isMinistry ? (
-              <Field label="المديرية *" col="col-md-4">
-                <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
-                  <option value="">اختر...</option>
-                  {directorates.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-                </select>
-              </Field>
+              <>
+                <Field label="المديرية *" col="col-md-4">
+                  <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
+                    <option value="">اختر...</option>
+                    {directorates.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                  </select>
+                </Field>
+                <Field label="المسمّى الوظيفي *" col="col-md-5">
+                  <select className="form-select" value={form.directorateTitle} onChange={set("directorateTitle")} required>
+                    <option value="">اختر...</option>
+                    {(Object.keys(directorateTitleLabels) as DirectorateTitle[]).map((t) => <option key={t} value={t}>{directorateTitleLabels[t]}</option>)}
+                  </select>
+                  <div className="form-text">
+                    {form.directorateTitle === "DIRECTOR" || form.directorateTitle === "DEPUTY_DIRECTOR" ? "صلاحيات كاملة على المديرية: قرارات الطلبات وتحويلها للأقسام والمدارس والتقارير والمراسلات."
+                      : form.directorateTitle === "PLANNING" ? "المؤشرات والتقرير المركزي والتحليلات الذكية، والطلبات المحوّلة لدائرته فقط."
+                      : form.directorateTitle === "ADMIN_AFFAIRS" ? "تقارير المعلمين (الساعات) وتقارير المدارس، والطلبات المحوّلة لدائرته فقط."
+                      : form.directorateTitle === "BUILDINGS" ? "الطلبات المحوّلة لدائرته فقط (الصيانة والأثاث وغيرها)." : ""}
+                  </div>
+                </Field>
+              </>
             ) : (<>
               <Field label="المدرسة *" col="col-md-4">
                 <select className="form-select" value={form.schoolId} onChange={set("schoolId")} required>
@@ -148,7 +163,7 @@ function UsersPage() {
                   <tr key={a.id} className={a.is_active ? "" : "text-secondary"}>
                     <td className="fw-semibold">{a.full_name}{a.employee_number && <div className="small text-secondary">{a.employee_number}</div>}</td>
                     <td dir="ltr" className="text-end">{a.username}</td>
-                    <td>{roleLabels[a.role] ?? a.role}</td>
+                    <td>{a.role === "DIRECTORATE_ADMIN" && a.directorate_title ? directorateTitleLabels[a.directorate_title] : (roleLabels[a.role] ?? a.role)}</td>
                     <td>{(isMinistry ? a.directorate_name : a.school_name) ?? "—"}</td>
                     <td className="small">{a.last_login_at ? new Date(a.last_login_at).toLocaleString("ar-SY") : "—"}</td>
                     <td>{a.is_active ? <span className="badge text-bg-success">فعّال</span> : <span className="badge text-bg-secondary">معطّل</span>}</td>

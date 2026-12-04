@@ -20,7 +20,7 @@
 | الدور | اسم المستخدم |
 |---|---|
 | الوزارة | `ministry.admin` |
-| المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) |
+| المديرية | `directorate.admin` (دمشق)، `directorate2.admin` (ريف دمشق) = مدير التربية. وبكل مديرية: `deputydir1/2` (معاون)، `planning1/2` (التخطيط والإحصاء)، `adminaffairs1/2` (الشؤون الإدارية والكوادر)، `buildings1/2` (الأبنية والصيانة) |
 | مدير مدرسة | `principal1` … `principal8` |
 | نائب مدير | `deputy1` … `deputy5` |
 | موجّه | `supervisor1` … `supervisor5` |

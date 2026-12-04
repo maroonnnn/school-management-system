@@ -3,6 +3,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import pool from "../config/database.js";
 import { audit } from "../services/audit.service.js";
+import { headAllows, isDepartmentHead, type DirectorateTitle } from "../services/directorateTitles.js";
 
 export type Role =
   | "MINISTRY_ADMIN"
@@ -18,6 +19,8 @@ export interface AuthenticatedUser {
   employeeId: number | null;
   schoolId: number | null;
   directorateId: number | null;
+  /** Directorate accounts only (loaded from the database on every request, never from the token). */
+  directorateTitle?: string | null;
 }
 
 export interface AuthRequest extends Request {
@@ -52,10 +55,21 @@ export async function authenticateToken(req: AuthRequest, res: Response, next: N
     if (decoded.purpose || !decoded.role || !Number.isInteger(decoded.id)) throw new Error("not a session token");
 
     // A deactivated account loses access immediately, not when its token expires
-    const active = await pool.query("SELECT is_active FROM users WHERE id = $1", [decoded.id]);
+    const active = await pool.query("SELECT is_active, directorate_title FROM users WHERE id = $1", [decoded.id]);
     if (!active.rowCount || !active.rows[0].is_active) throw new Error("inactive");
 
-    req.user = { id: decoded.id, role: decoded.role, employeeId: decoded.employeeId, schoolId: decoded.schoolId, directorateId: decoded.directorateId };
+    req.user = {
+      id: decoded.id, role: decoded.role, employeeId: decoded.employeeId, schoolId: decoded.schoolId, directorateId: decoded.directorateId,
+      directorateTitle: active.rows[0].directorate_title,
+    };
+    // A department head of the directorate reaches only his own area, whatever the route would otherwise allow
+    if (req.user.role === "DIRECTORATE_ADMIN" && isDepartmentHead(req.user.directorateTitle)) {
+      const path = (req.originalUrl.split("?")[0] ?? "").replace(/^\/api/, "").replace(/\/+$/, "") || "/";
+      if (!headAllows(req.user.directorateTitle as DirectorateTitle, req.method, path)) {
+        void audit({ userId: req.user.id, action: "ACCESS_DENIED", entityType: "route", entityId: `${req.method} ${req.originalUrl}`.slice(0, 100), details: { title: req.user.directorateTitle }, req });
+        return res.status(403).json({ success: false, message: "ليس لديك صلاحية لتنفيذ هذا الإجراء" });
+      }
+    }
     if (Math.floor(Date.now() / 1000) - (decoded.iat ?? 0) > REFRESH_AFTER_SECONDS) {
       res.setHeader("X-Refreshed-Token", signSession(req.user, secret));
     }

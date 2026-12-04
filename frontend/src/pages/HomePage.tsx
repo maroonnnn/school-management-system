@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useApi } from "../hooks/useApi";
 import { NAV_ITEMS, canAccess } from "../config/navigation";
-import { roleLabels } from "../types/auth";
+import { userRoleLabel } from "../types/auth";
 import { Alert, Loading } from "../components/ui";
 import Indicators from "../components/Indicators";
 import type { QuotaRow } from "./QuotaPage";
@@ -52,7 +52,7 @@ function Kpi({ icon, label, value, hint, gold }: { icon: string; label: string; 
 function HomePage() {
   const { user } = useAuth();
   const summary = useApi<ManagerSummary | TeacherSummary>("/dashboard/summary");
-  const services = NAV_ITEMS.filter((item) => item.path !== "/" && canAccess(item, user?.role));
+  const services = NAV_ITEMS.filter((item) => item.path !== "/" && canAccess(item, user?.role, user?.directorateTitle));
   const today = new Intl.DateTimeFormat("ar-SY", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const s = summary.data;
 
@@ -62,7 +62,7 @@ function HomePage() {
         <div className="position-relative" style={{ zIndex: 1 }}>
           <div className="hero-kicker mb-2">الجمهورية العربية السورية · وزارة التربية والتعليم · {today}</div>
           <h1 className="h2 mb-2">أهلاً، {user?.fullName || user?.username}</h1>
-          <p className="mb-0 opacity-75">{user && roleLabels[user.role]} — هذه نظرة سريعة على ما يخصّك اليوم.</p>
+          <p className="mb-0 opacity-75">{user && userRoleLabel(user)} — هذه نظرة سريعة على ما يخصّك اليوم.</p>
         </div>
       </section>
 

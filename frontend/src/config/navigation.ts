@@ -1,4 +1,4 @@
-import type { Role } from "../types/auth";
+import type { DirectorateTitle, Role } from "../types/auth";
 
 export interface NavItem {
   path: string;
@@ -208,6 +208,21 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-export function canAccess(item: Pick<NavItem, "roles">, role: Role | undefined): boolean {
-  return !!role && (item.roles === "ALL" || item.roles.includes(role));
+/** Department heads of the directorate (planning, administrative affairs, buildings) see only these pages. */
+export const HEAD_PAGES: Partial<Record<DirectorateTitle, string[]>> = {
+  PLANNING: ["/", "/requests/review", "/reports", "/insights"],
+  ADMIN_AFFAIRS: ["/", "/requests/review", "/reports"],
+  BUILDINGS: ["/", "/requests/review"],
+};
+
+export function headCanOpen(title: DirectorateTitle | null | undefined, path: string): boolean {
+  const pages = title ? HEAD_PAGES[title] : undefined;
+  if (!pages) return true; // not a department head
+  return pages.some((p) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/")));
+}
+
+export function canAccess(item: Pick<NavItem, "roles"> & { path?: string }, role: Role | undefined, title?: DirectorateTitle | null): boolean {
+  if (!role) return false;
+  if (item.roles !== "ALL" && !item.roles.includes(role)) return false;
+  return role !== "DIRECTORATE_ADMIN" || !item.path || headCanOpen(title, item.path);
 }

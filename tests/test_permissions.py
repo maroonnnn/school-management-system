@@ -57,7 +57,7 @@ check("ministry lists directorate accounts only", s == 200 and j["data"] and all
 check("ministry cannot create a school account", call(m, "/users", "POST", {"role": "SCHOOL_PRINCIPAL", "username": "minp1", "password": "Test@12345", "fullName": "x", "schoolId": 1})[0] == 403)
 check("ministry directorate account needs a directorate", call(m, "/users", "POST", {"role": "DIRECTORATE_ADMIN", "username": "mind0", "password": "Test@12345", "fullName": "x"})[0] == 400)
 check("ministry cannot link employees", call(m, "/users/linkable-employees?schoolId=1")[0] == 403)
-s, j = call(m, "/users", "POST", {"role": "DIRECTORATE_ADMIN", "username": "mindir1", "password": "Test@12345", "fullName": "مسؤول مديرية جديد", "directorateId": 1})
+s, j = call(m, "/users", "POST", {"role": "DIRECTORATE_ADMIN", "username": "mindir1", "password": "Test@12345", "fullName": "مسؤول مديرية جديد", "directorateId": 1, "directorateTitle": "DEPUTY_DIRECTOR"})
 check("ministry creates a directorate account", s == 201)
 if s == 201:
     check("ministry disables a directorate account", call(m, "/users/%s/active" % j["data"]["id"], "PATCH", {"isActive": False})[0] == 200)
@@ -144,6 +144,40 @@ check("other directorate cannot record for this school", call(d2, "/scholarships
 check("student of another school is refused", call(d1, "/scholarships/top", "PUT", {"examYear": 2026, "schoolId": sch["schoolId"], "studentId": 1, "totalScore": 1000})[0] == 400)
 check("principal has no scholarship access", call(p1, "/scholarships/top?examYear=2026")[0] == 403)
 check("xlsx export", call(d1, "/scholarships/top?examYear=2026&format=xlsx")[0] == 200)
+
+# -- job titles inside the directorate (2026-12-04): the director refers requests, the department heads handle only theirs
+check("directorate account needs a title", call(m, "/users", "POST", {"role": "DIRECTORATE_ADMIN", "username": "mint1", "password": "Test@12345", "fullName": "x", "directorateId": 1})[0] == 400)
+check("unknown title is refused", call(m, "/users", "POST", {"role": "DIRECTORATE_ADMIN", "username": "mint2", "password": "Test@12345", "fullName": "x", "directorateId": 1, "directorateTitle": "KING"})[0] == 400)
+check("ministry creates a department head", call(m, "/users", "POST", {"role": "DIRECTORATE_ADMIN", "username": "mint3", "password": "Test@12345", "fullName": "رئيس دائرة", "directorateId": 1, "directorateTitle": "BUILDINGS"})[0] == 201)
+s_, j = call(m, "/users")
+check("the list shows the titles", s_ == 200 and all(r["directorate_title"] for r in j["data"]))
+dd, pl, ad, bu = tok("deputydir1"), tok("planning1"), tok("adminaffairs1"), tok("buildings1")
+check("deputy director works like the director", call(dd, "/users")[0] == 200 and call(dd, "/reports/central?from=2026-11-01&to=2026-11-30")[0] == 200)
+for who, name in ((pl, "planning"), (ad, "admin affairs"), (bu, "buildings")):
+    check(name + " head cannot list accounts", call(who, "/users")[0] == 403)
+    check(name + " head cannot open ministry requests", call(who, "/ministry-requests")[0] == 403)
+    check(name + " head has no notifications", call(who, "/notifications")[0] == 403)
+    check(name + " head cannot write messages", call(who, "/messages", "POST", {"kind": "NOTICE", "subject": "x", "body": "x"})[0] == 403)
+check("planning reads the central report and insights", call(pl, "/reports/central?from=2026-11-01&to=2026-11-30")[0] == 200 and call(pl, "/analytics/performance?month=2026-11")[0] == 200)
+check("planning has no teacher reports", call(pl, "/reports/teachers?schoolId=1")[0] == 403)
+check("admin affairs reads teacher reports", call(ad, "/reports/teachers?schoolId=1")[0] == 200)
+check("admin affairs has no central report or insights", call(ad, "/reports/central?from=2026-11-01&to=2026-11-30")[0] == 403 and call(ad, "/analytics/performance?month=2026-11")[0] == 403)
+check("buildings has no reports", call(bu, "/reports/central?from=2026-11-01&to=2026-11-30")[0] == 403 and call(bu, "/reports/teachers?schoolId=1")[0] == 403)
+all_req = call(d1, "/requests")[1]["data"]
+for who, code, name in ((pl, "PLANNING", "planning"), (ad, "ADMIN_AFFAIRS", "admin affairs"), (bu, "BUILDINGS", "buildings")):
+    mine = call(who, "/requests")[1]["data"]
+    check(name + " head sees only requests referred to his department", all(r["assigned_department"] == code for r in mine) and len(mine) < len(all_req))
+    other = next(r for r in all_req if r["assigned_department"] != code)
+    check(name + " head cannot open another department's request", call(who, "/requests/%s" % other["id"])[0] == 404)
+bmine = call(bu, "/requests")[1]["data"]
+check("buildings has referred requests", len(bmine) > 0)
+one = next((r for r in bmine if r["status"] not in ("CLOSED", "REJECTED")), bmine[0])
+check("a head cannot approve, return or reject", all(call(bu, "/requests/%s/actions/%s" % (one["id"], a), "POST", {"note": "x"})[0] == 403 for a in ("approve", "return", "reject", "review")))
+check("a head cannot refer a request", call(bu, "/requests/%s/assign" % one["id"], "PUT", {"department": "PLANNING"})[0] == 403)
+check("a head can comment on his request", call(bu, "/requests/%s/comments" % one["id"], "POST", {"body": "تم الكشف على الموقع"})[0] == 201)
+check("referral to an unknown department is refused", call(d1, "/requests/%s/assign" % one["id"], "PUT", {"department": "KITCHEN"})[0] == 400)
+check("the director refers to a department", call(d1, "/requests/%s/assign" % one["id"], "PUT", {"department": "PLANNING"})[0] == 200)
+check("the request moved away from buildings", call(bu, "/requests/%s" % one["id"])[0] == 404 and call(pl, "/requests/%s" % one["id"])[0] == 200)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

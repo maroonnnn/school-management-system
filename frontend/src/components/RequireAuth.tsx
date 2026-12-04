@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import type { Role } from "../types/auth";
+import { headCanOpen } from "../config/navigation";
 
 interface Props {
   children: ReactNode;
@@ -21,7 +22,8 @@ function RequireAuth({ children, roles = "ALL" }: Props) {
       : <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
-  if (roles !== "ALL" && !roles.includes(user.role)) {
+  const headBlocked = user.role === "DIRECTORATE_ADMIN" && !headCanOpen(user.directorateTitle, location.pathname);
+  if ((roles !== "ALL" && !roles.includes(user.role)) || headBlocked) {
     return (
       <div className="container py-5 text-center">
         <i className="bi bi-shield-lock display-4 text-secondary"></i>

@@ -10,6 +10,8 @@ import type { Role } from "../types/auth";
 // FR-RPT-01..09: teacher, school, requests and central reports. Excel from the server; PDF = browser print (Arabic RTL, Cairo font).
 
 type Tab = "teacher" | "school" | "requests" | "central";
+// directorate accounts: the department heads see only their own tabs (planning: central; administrative affairs: teacher + school)
+const HEAD_TABS: Record<string, Tab[]> = { PLANNING: ["central"], ADMIN_AFFAIRS: ["teacher", "school"] };
 const TABS: { id: Tab; label: string; icon: string; roles: Role[] }[] = [
   { id: "teacher", label: "تقرير المعلم", icon: "bi-person-badge", roles: ["TEACHER", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
   { id: "school", label: "تقرير المدرسة", icon: "bi-building", roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
@@ -531,7 +533,8 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
 
 function ReportsPage() {
   const { user } = useAuth();
-  const tabs = TABS.filter((t) => user && t.roles.includes(user.role));
+  const headTabs = user?.role === "DIRECTORATE_ADMIN" && user.directorateTitle ? HEAD_TABS[user.directorateTitle] : undefined;
+  const tabs = TABS.filter((t) => user && t.roles.includes(user.role) && (!headTabs || headTabs.includes(t.id)));
   const [tab, setTab] = useState<Tab>(tabs[0]?.id ?? "teacher");
   const [teacherEa, setTeacherEa] = useState<number | null>(null);
   const [err, setErr] = useState("");

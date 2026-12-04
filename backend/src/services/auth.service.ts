@@ -13,6 +13,7 @@ interface LoginResult {
   directorate_id: number | null;
   employee_id: number | null;
   employee_number: string | null;
+  directorate_title: string | null;
   is_active: boolean;
 }
 
@@ -28,6 +29,7 @@ export async function loginUser(username: string, password: string) {
         u.is_active,
         u.employee_id,
         e.employee_number,
+        u.directorate_title,
         r.name AS role_name
      FROM users u
      JOIN roles r ON r.id = u.role_id
@@ -77,6 +79,7 @@ export async function loginUser(username: string, password: string) {
       username: user.username,
       role: user.role_name,
       employeeNumber: user.employee_number,
+      directorateTitle: user.directorate_title,
       schoolId: user.school_id ? Number(user.school_id) : null,
       directorateId: user.directorate_id
         ? Number(user.directorate_id)
