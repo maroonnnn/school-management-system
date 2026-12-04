@@ -8,16 +8,18 @@ import { HttpError, handle, optionalString, requireId, requireString } from "../
 
 // FR-AUTH-05: create / disable accounts and assign roles. FR-AUTH-03: one role + one scope per user.
 const router = Router();
-router.use(authenticateToken, requireRole("DIRECTORATE_ADMIN"));
+router.use(authenticateToken, requireRole("DIRECTORATE_ADMIN", "MINISTRY_ADMIN"));
 
 /** Only the directorate creates accounts, and only for the schools of its own directorate. */
 const CREATABLE: Record<string, Role[]> = {
+  MINISTRY_ADMIN: ["DIRECTORATE_ADMIN"],
   DIRECTORATE_ADMIN: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "SUPERVISOR", "TEACHER"],
 };
 const SCHOOL_ROLES: Role[] = ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "TEACHER", "SUPERVISOR"];
 
 /** SQL filter limiting visible/manageable users to the manager's scope. */
 async function scopeFilter(u: AuthenticatedUser): Promise<{ sql: string; params: unknown[] }> {
+  if (u.role === "MINISTRY_ADMIN") return { sql: "r.name = 'DIRECTORATE_ADMIN'", params: [] };
   const schools = await readableSchoolIds(u);
   return { sql: "u.school_id = ANY($1::bigint[])", params: [schools] };
 }
@@ -29,9 +31,10 @@ router.get(
     const r = await pool.query(
       `SELECT u.id, u.full_name, u.username, u.email, u.is_active, u.last_login_at,
               r.name AS role, u.school_id, s.name AS school_name, u.directorate_id,
-              u.employee_id, e.employee_number
+              u.employee_id, e.employee_number, d.name AS directorate_name
          FROM users u JOIN roles r ON r.id = u.role_id
          LEFT JOIN schools s ON s.id = u.school_id
+         LEFT JOIN directorates d ON d.id = u.directorate_id
          LEFT JOIN employees e ON e.id = u.employee_id
         WHERE ${f.sql}
         ORDER BY u.school_id NULLS FIRST, r.id, u.full_name`,
@@ -45,6 +48,7 @@ router.get(
 router.get(
   "/linkable-employees",
   handle<AuthRequest>(async (req, res) => {
+    if (req.user!.role !== "DIRECTORATE_ADMIN") throw new HttpError(403, "غير متاح لهذا الدور");
     const schoolId = requireId(req.query.schoolId, "المدرسة");
     const allowed = await readableSchoolIds(req.user!);
     if (allowed !== null && !allowed.includes(schoolId)) throw new HttpError(403, "المدرسة خارج نطاقك");
@@ -78,8 +82,10 @@ router.post(
     // Scope (exactly one of ministry / directorate / school)
     let ministryId: number | null = null, directorateId: number | null = null, schoolId: number | null = null;
     if (role === "MINISTRY_ADMIN") ministryId = 1;
-    else if (role === "DIRECTORATE_ADMIN") directorateId = requireId(b.directorateId, "المديرية");
-    else if (me.role === "SCHOOL_PRINCIPAL") schoolId = me.schoolId;
+    else if (role === "DIRECTORATE_ADMIN") {
+      directorateId = requireId(b.directorateId, "المديرية");
+      if (!(await pool.query("SELECT 1 FROM directorates WHERE id = $1", [directorateId])).rowCount) throw new HttpError(400, "المديرية غير موجودة");
+    }
     else {
       schoolId = requireId(b.schoolId, "المدرسة");
       const allowed = await readableSchoolIds(me);

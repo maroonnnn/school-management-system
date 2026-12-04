@@ -163,7 +163,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: "الحسابات",
     icon: "bi-person-gear",
     description: "إنشاء حسابات المستخدمين وتعطيلها وتعيين الأدوار.",
-    roles: ["DIRECTORATE_ADMIN"],
+    roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"],
     group: "admin",
   },
   {

@@ -14,6 +14,7 @@ interface Account {
   last_login_at: string | null;
   role: Role;
   school_name: string | null;
+  directorate_name: string | null;
   employee_number: string | null;
 }
 interface Linkable { id: number; employee_number: string; full_name: string; position_type: string }
@@ -26,7 +27,9 @@ function UsersPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const list = useApi<Account[]>(`/users?v=${reloadKey}`);
   const [creatable, setCreatable] = useState<Role[]>([]);
-  const schools = useApi<{ id: number; name: string }[]>("/schools");
+  const isMinistry = user?.role === "MINISTRY_ADMIN";
+  const schools = useApi<{ id: number; name: string }[]>(isMinistry ? null : "/schools");
+  const directorates = useApi<{ id: number; name: string }[]>(isMinistry ? "/schools/directorates" : null);
   const [form, setForm] = useState(empty);
   const [showForm, setShowForm] = useState(false);
   const [msg, setMsg] = useState({ ok: "", err: "" });
@@ -82,7 +85,9 @@ function UsersPage() {
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
         title="حسابات المستخدمين"
-        subtitle="حسابات مدراء المدارس ونوّابهم والموجّهين والمعلمين — تُنشأ من المديرية فقط"
+        subtitle={isMinistry
+          ? "حسابات مسؤولي المديريات — تُنشأ من الوزارة فقط"
+          : "حسابات مدراء المدارس ونوّابهم والموجّهين والمعلمين — تُنشأ من المديرية فقط"}
         actions={<button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}><i className="bi bi-person-plus ms-1"></i>حساب جديد</button>}
       />
       <Alert kind="success">{msg.ok}</Alert>
@@ -97,20 +102,29 @@ function UsersPage() {
                 {creatable.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
               </select>
             </Field>
-            <Field label="المدرسة *" col="col-md-4">
-              <select className="form-select" value={form.schoolId} onChange={set("schoolId")} required>
-                <option value="">اختر...</option>
-                {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </Field>
-            <Field label={form.role === "TEACHER" ? "ملف المعلم *" : "ربط بملف موظف"} col="col-md-5">
-              <select className="form-select" value={form.employeeId} onChange={set("employeeId")} required={form.role === "TEACHER"} disabled={!form.schoolId}>
-                <option value="">—</option>
-                {linkable.data
-                  ?.filter((l) => form.role !== "TEACHER" || l.position_type === "TEACHER")
-                  .map((l) => <option key={l.id} value={l.id}>{l.full_name} ({l.employee_number})</option>)}
-              </select>
-            </Field>
+            {isMinistry ? (
+              <Field label="المديرية *" col="col-md-4">
+                <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
+                  <option value="">اختر...</option>
+                  {directorates.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+              </Field>
+            ) : (<>
+              <Field label="المدرسة *" col="col-md-4">
+                <select className="form-select" value={form.schoolId} onChange={set("schoolId")} required>
+                  <option value="">اختر...</option>
+                  {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </Field>
+              <Field label={form.role === "TEACHER" ? "ملف المعلم *" : "ربط بملف موظف"} col="col-md-5">
+                <select className="form-select" value={form.employeeId} onChange={set("employeeId")} required={form.role === "TEACHER"} disabled={!form.schoolId}>
+                  <option value="">—</option>
+                  {linkable.data
+                    ?.filter((l) => form.role !== "TEACHER" || l.position_type === "TEACHER")
+                    .map((l) => <option key={l.id} value={l.id}>{l.full_name} ({l.employee_number})</option>)}
+                </select>
+              </Field>
+            </>)}
             <Field label="الاسم الكامل *" col="col-md-4"><input className="form-control" value={form.fullName} onChange={set("fullName")} required /></Field>
             <Field label="اسم المستخدم *" col="col-md-3"><input className="form-control" dir="ltr" value={form.username} onChange={set("username")} required pattern="[a-zA-Z0-9._\-]{3,100}" /></Field>
             <Field label="كلمة المرور الأولية *" col="col-md-3"><input type="password" className="form-control" dir="ltr" value={form.password} onChange={set("password")} required minLength={8} autoComplete="new-password" /></Field>
@@ -128,14 +142,14 @@ function UsersPage() {
         {list.loading && !list.data ? <Loading /> : (
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
-              <thead className="table-light"><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>المدرسة</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead>
+              <thead className="table-light"><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>{isMinistry ? "المديرية" : "المدرسة"}</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead>
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id} className={a.is_active ? "" : "text-secondary"}>
                     <td className="fw-semibold">{a.full_name}{a.employee_number && <div className="small text-secondary">{a.employee_number}</div>}</td>
                     <td dir="ltr" className="text-end">{a.username}</td>
                     <td>{roleLabels[a.role] ?? a.role}</td>
-                    <td>{a.school_name ?? "—"}</td>
+                    <td>{(isMinistry ? a.directorate_name : a.school_name) ?? "—"}</td>
                     <td className="small">{a.last_login_at ? new Date(a.last_login_at).toLocaleString("ar-SY") : "—"}</td>
                     <td>{a.is_active ? <span className="badge text-bg-success">فعّال</span> : <span className="badge text-bg-secondary">معطّل</span>}</td>
                     <td>
