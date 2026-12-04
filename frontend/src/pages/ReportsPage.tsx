@@ -432,18 +432,62 @@ interface CentralReport {
 function CentralTab({ onError }: { onError: (m: string) => void }) {
   const [from, setFrom] = useState(monthStart());
   const [to, setTo] = useState(today());
-  const qs = `from=${from}&to=${to}`;
+  const { user } = useAuth();
+  const [dirIds, setDirIds] = useState<number[]>([]);
+  const [stages, setStages] = useState<number[]>([]);
+  const [maxAtt, setMaxAtt] = useState("");        // show only rows whose attendance is below this %
+  const [onlyOverdue, setOnlyOverdue] = useState(false);
+  const dirs = useApi<{ id: number; name: string }[]>(user?.role === "MINISTRY_ADMIN" ? "/schools/directorates" : null);
+  const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  const preset = (p: "month" | "last-month" | "7d" | "term") => {
+    const now = new Date(), iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    if (p === "month") { setFrom(iso(new Date(now.getFullYear(), now.getMonth(), 1))); setTo(iso(now)); }
+    else if (p === "last-month") { setFrom(iso(new Date(now.getFullYear(), now.getMonth() - 1, 1))); setTo(iso(new Date(now.getFullYear(), now.getMonth(), 0))); }
+    else if (p === "7d") { setFrom(iso(new Date(now.getTime() - 6 * 86400000))); setTo(iso(now)); }
+    else { setFrom(`${now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1}-09-01`); setTo(iso(now)); }
+  };
+  const qs = `from=${from}&to=${to}` + (dirIds.length ? `&directorateIds=${dirIds.join(",")}` : "") + (stages.length ? `&stages=${stages.join(",")}` : "");
   const rep = useApi<CentralReport>(from && to ? `/reports/central?${qs}` : null);
   const r = rep.data;
+  const limit = maxAtt === "" ? null : Number(maxAtt);
+  const keep = (x: { attendanceRate: number | null; requestsOverdue: number }) =>
+    (limit == null || (x.attendanceRate != null && x.attendanceRate < limit)) && (!onlyOverdue || x.requestsOverdue > 0);
+  const filtered = limit != null || onlyOverdue;
   return (
     <>
-      <div className="d-flex flex-wrap gap-2 mb-3 no-print"><PeriodPicker {...{ from, to, setFrom, setTo }} /></div>
+      <div className="d-flex flex-wrap gap-2 mb-2 no-print align-items-center">
+        {([["month", "هذا الشهر"], ["last-month", "الشهر الماضي"], ["7d", "آخر 7 أيام"], ["term", "منذ بداية العام"]] as const).map(([k, l]) => (
+          <button key={k} type="button" className="btn btn-sm btn-outline-secondary" onClick={() => preset(k)}>{l}</button>
+        ))}
+        <PeriodPicker {...{ from, to, setFrom, setTo }} />
+      </div>
+      <div className="d-flex flex-wrap gap-2 mb-3 no-print align-items-center small">
+        {dirs.data && dirs.data.length > 1 && (<>
+          <span className="text-secondary">المديرية:</span>
+          {dirs.data.map((d) => (
+            <button key={d.id} type="button" className={`btn btn-sm ${dirIds.includes(d.id) ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setDirIds(toggle(dirIds, d.id))}>{d.name}</button>
+          ))}
+        </>)}
+        <span className="text-secondary ms-2">الحلقة:</span>
+        {[1, 2, 3].map((s) => (
+          <button key={s} type="button" className={`btn btn-sm ${stages.includes(s) ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setStages(toggle(stages, s))}>{STAGE_LABELS[s]}</button>
+        ))}
+        <span className="text-secondary ms-2">عرض فقط الحضور أقل من</span>
+        <input type="number" min={0} max={100} className="form-control form-control-sm" style={{ width: 80 }} value={maxAtt} onChange={(e) => setMaxAtt(e.target.value)} placeholder="%" />
+        <label className="d-flex align-items-center gap-1"><input type="checkbox" className="form-check-input mt-0" checked={onlyOverdue} onChange={(e) => setOnlyOverdue(e.target.checked)} />فيها طلبات متأخرة</label>
+        {(dirIds.length > 0 || stages.length > 0 || filtered) && (
+          <button type="button" className="btn btn-sm btn-link" onClick={() => { setDirIds([]); setStages([]); setMaxAtt(""); setOnlyOverdue(false); }}>مسح الفلاتر</button>
+        )}
+      </div>
       <Alert kind="danger">{rep.error}</Alert>
       {!r ? <Loading /> : (
         <div className="report-print-area">
           <PrintHeader title="التقرير المركزي المجمّع" sub={`${r.period.from} → ${r.period.to}`} />
           <div className="d-flex justify-content-between align-items-start mb-3">
-            <div className="small text-secondary">أرقام مجمّعة فقط · الفترة {r.period.from} → {r.period.to}</div>
+            <div className="small text-secondary">أرقام مجمّعة فقط · الفترة {r.period.from} → {r.period.to}
+              {(dirIds.length > 0 || stages.length > 0) && " · مفلتر حسب المديرية/الحلقة"}
+              {filtered && <span className="no-print"> · تصفية الأرقام تخص الجداول فقط (البطاقات والتصدير بدونها)</span>}
+            </div>
             <ExportButtons path={`/reports/central?${qs}&format=xlsx`} fileName={`التقرير المركزي ${from} ${to}.xlsx`} onError={onError} />
           </div>
           <div className="row g-2 mb-3">
@@ -458,7 +502,7 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
             <div className="table-responsive">
               <table className="table table-sm mb-0">
                 <thead className="table-light"><tr><th>المديرية</th><th>مدارس</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>مفتوحة</th><th>متأخرة</th><th>انقطاعات</th></tr></thead>
-                <tbody>{r.directorates.map((d) => (
+                <tbody>{r.directorates.filter(keep).map((d) => (
                   <tr key={d.directorateId}><td>{d.directorateName}</td><td>{d.schools}</td><td>{d.students}</td><td>{d.teachers}</td><td>{pct(d.attendanceRate)}</td>
                     <td>{pct(d.quotaCompletion)}</td><td>{d.requestsOpen}</td><td>{d.requestsOverdue}</td><td>{d.outages}</td></tr>
                 ))}</tbody>
@@ -469,7 +513,7 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
             <div className="table-responsive">
               <table className="table table-sm mb-0">
                 <thead className="table-light"><tr><th>المدرسة</th><th>الحلقة</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>مفتوحة</th><th>متأخرة</th><th>انقطاعات</th><th>متوسط المحصّلات</th></tr></thead>
-                <tbody>{r.schools.map((s) => (
+                <tbody>{r.schools.filter(keep).map((s) => (
                   <tr key={s.schoolId}><td>{s.schoolName}</td><td className="small">{STAGE_LABELS[s.stage] ?? s.stage}</td><td>{s.students}</td><td>{s.teachers}</td>
                     <td>{pct(s.attendanceRate)}</td><td>{pct(s.quotaCompletion)}</td><td>{s.requestsOpen}</td><td className={s.requestsOverdue ? "text-danger" : ""}>{s.requestsOverdue}</td>
                     <td>{s.outages}</td><td>{s.resultsAverage ?? "—"}</td></tr>
