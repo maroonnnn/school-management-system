@@ -9,7 +9,7 @@ export interface NavItem {
   group: NavGroup;
 }
 
-export type NavGroup = "general" | "data" | "schedule" | "followup" | "admin";
+export type NavGroup = "general" | "data" | "schedule" | "followup" | "admin" | "help";
 
 /** Sidebar section titles, in display order. */
 export const NAV_GROUPS: { id: NavGroup; label: string }[] = [
@@ -18,6 +18,7 @@ export const NAV_GROUPS: { id: NavGroup; label: string }[] = [
   { id: "schedule", label: "الدوام والنصاب" },
   { id: "followup", label: "المتابعة والتقارير" },
   { id: "admin", label: "الإدارة" },
+  { id: "help", label: "المساعدة" },
 ];
 
 /** Single source for sidebar links, home cards and route guards. Add new pages here. */
@@ -212,7 +213,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "bi-question-circle",
     description: "أسئلة ومشاكل متوقعة لحسابك مع الحلول.",
     roles: "ALL",
-    group: "general",
+    group: "help",
   },
 ];
 
