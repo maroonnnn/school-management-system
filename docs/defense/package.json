@@ -1,1 +1,1 @@
-{"name":"defense","version":"1.0.0","private":true,"dependencies":{"pptxgenjs":"*"}}
+{"name":"defense","version":"1.0.0","private":true,"dependencies":{"pptxgenjs":"*","react":"^19.3.1","react-dom":"^19.3.1","react-icons":"^5.7.0","sharp":"^0.35.6"}}
