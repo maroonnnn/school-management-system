@@ -82,7 +82,16 @@ export async function authenticateToken(req: AuthRequest, res: Response, next: N
       console.error("authenticateToken failed:", error);
       return res.status(503).json({ success: false, message: "تعذر التحقق من الجلسة مؤقتاً، أعد المحاولة بعد لحظات" });
     }
-    return res.status(401).json({ success: false, message: "رمز الدخول غير صالح أو منتهي الصلاحية" });
+    // Non-secret diagnostics: why the token was refused (helps tell an expired token from a clock or secret problem)
+    const claims = jwt.decode(token) as { iat?: number; exp?: number } | null;
+    const debug = {
+      reason: error instanceof Error ? `${error.name}: ${error.message}` : "unknown",
+      serverNow: Math.floor(Date.now() / 1000),
+      iat: claims?.iat ?? null,
+      exp: claims?.exp ?? null,
+    };
+    console.warn("authenticateToken rejected token:", JSON.stringify(debug));
+    return res.status(401).json({ success: false, message: "رمز الدخول غير صالح أو منتهي الصلاحية", debug });
   }
 }
 
