@@ -74,7 +74,14 @@ export async function authenticateToken(req: AuthRequest, res: Response, next: N
       res.setHeader("X-Refreshed-Token", signSession(req.user, secret));
     }
     next();
-  } catch {
+  } catch (error) {
+    // Only a bad/expired token (or a deactivated account) is a 401. A database or runtime failure must not log the user out.
+    const tokenProblem = error instanceof jwt.JsonWebTokenError || error instanceof jwt.TokenExpiredError || error instanceof jwt.NotBeforeError
+      || (error instanceof Error && (error.message === "inactive" || error.message === "not a session token"));
+    if (!tokenProblem) {
+      console.error("authenticateToken failed:", error);
+      return res.status(503).json({ success: false, message: "تعذر التحقق من الجلسة مؤقتاً، أعد المحاولة بعد لحظات" });
+    }
     return res.status(401).json({ success: false, message: "رمز الدخول غير صالح أو منتهي الصلاحية" });
   }
 }
