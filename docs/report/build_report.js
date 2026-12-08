@@ -207,7 +207,8 @@ H2("Explainable decision support");
 P("Decision-support tools in public administration face a trust problem: managers are reluctant to act on a score they cannot understand, and an unexplained automatic decision about a person is unacceptable. The approach adopted here is therefore to use simple statistical methods whose result can be explained in a sentence, for example comparing a weekly absence rate with the mean and standard deviation of the previous weeks (a z-score), and to show the numbers behind every result. The methods run locally, need no internet connection or external model, and are used only to draw attention, never to decide.");
 H2("Related work");
 P("Remote identity verification systems face the same two problems that the attendance kiosk faces: deciding whether a live person is in front of the camera, and deciding whether the face matches an enrolled one. The international standard ISO/IEC 30107-3 defines how presentation attacks, such as a photograph or a replayed video shown to the camera, are tested and reported, with the error rates APCER (attacks accepted as genuine), BPCER (genuine users rejected) and their average. Active liveness checks, which ask the user to perform an action such as turning the head, are stronger than passive checks on a single image, because the action is unpredictable. A recent graduation project on electronic identity verification, which studied liveness metrics, motivated the two-direction head-turn used here. In contrast with such systems, which assume a permanent connection, the attendance kiosk must also work during power or network outages, which led to the capture-now, verify-later design of Section 4.5.");
-TODO("Review at least three existing school-management or attendance systems (commercial school information systems or published research projects), state what each offers and how this project differs; cite the standard and the identity-verification graduation project (confirm the author name and permission) in the reference list.");
+P("Three kinds of existing systems were reviewed, using their public documentation; none of them was installed or tested by the author, so the descriptions below state what the publishers claim and not what was measured. The first kind is the commercial student information system. PowerSchool SIS is a widely used K-12 product whose feature sheet lists attendance, scheduling, data management, state reporting and health records, with mobile access and push notifications [11]. Attendance is entered by a teacher or office staff who choose a status code for each student, and some processes assign codes automatically, for example for a suspended student. The second kind is the open-source school management system. Fedena, written in Ruby on Rails, offers student, examination, timetable and attendance modules in a free community edition and a paid edition, and its vendor advertises automated attendance reports, parent notifications and a substitute teacher for an absent one [12]. openSIS, written in PHP on MySQL or PostgreSQL, offers student records, scheduling, a gradebook, attendance, report cards, a parent and student portal and messaging [13]. The third kind is published research on attendance by face recognition. A systematic review of such systems reports that anti-spoofing is rarely integrated into a complete attendance system, and that privacy-preserving designs are an open gap [14].");
+P("Two differences between those systems and this work stand out. First, the commercial and open-source products treat attendance as a record that a person enters or confirms, so the attendance of a teacher is not derived from the timetable, and a lesson that was not delivered is not detected. In this project the attendance events come from the face kiosk, the expected working time of a teacher comes from the timetable of the school, and the delivered lessons, the weekly quota and the monthly report are all computed from the same events. Second, none of the sources reviewed describes a central view that serves a ministry and its directorates with the access limits of each level, nor explanations attached to every classification, score and alert. The research systems concentrate on the recognition step and leave the rest of the school process out, whereas the liveness challenge, the encrypted face vectors and the human review queue of this project are part of one complete workflow, as the standard for presentation attack detection [10] recommends for any system that depends on a biometric decision.");
 H2("The proposed solution");
 P("The proposed solution is a central web application with a single database, in which the same business functions serve the screens, the reports and the dashboards. A separate face service performs the image processing. The next chapter describes the requirements and the design in detail.");
 
@@ -436,7 +437,9 @@ B([
   "The Docker configuration was prepared but could not be executed because Docker was not installed on the development machine.",
   "All data is generated; no real personal data was used.",
 ]);
-TODO("Add the results of testing face recognition with a real camera (accuracy at several thresholds) when available, and screenshots of the face enrolment and kiosk screens.");
+P(`${figLabel()} shows the enrolment page of the principal: every teacher and member of staff of the school with the state of the enrolment, so that the principal can see who still has to register a face. The camera screens are not shown because the images need a real camera.`);
+SHOT("23_face_enroll", "Face enrolment: the staff of the school and the state of each enrolment", 440);
+TODO("Add the results of testing face recognition with a real camera (accuracy at several thresholds) when available, and a screenshot of the kiosk screen taken with a real camera.");
 
 // ---------------------------------------------------------------- chapter 6
 H1("Evaluation");
@@ -457,7 +460,7 @@ TBL("Objectives compared with the outcome", [4100, 1500, 3755], ["Objective", "S
   ["Containerised deployment", "Prepared, not executed", "Docker files written; not run"],
 ]);
 H2("Comparison with other systems");
-TODO("Compare the system objectively with the systems reviewed in Section 2.5 (features, privacy approach, explainability, cost). State where this work is stronger and where it is weaker.");
+P("Compared with the systems of Section 2.5, this work is stronger in four respects: attendance, timetable, quota and reports are computed from one set of events, so their figures always agree; every automatic decision carries a written explanation and the final decision stays with a person; the face data is stored only as an encrypted vector and no photograph is kept; and the access rules follow the real hierarchy of ministry, directorate and school. It is weaker in others. The commercial and open-source products are much broader, with parent portals, fee management, health records and mobile applications, none of which is built here, and they have years of use in real schools, while this system was tested only with generated data. Its face recognition has not yet been calibrated with real volunteers, and the offline mode depends on a pool of challenges prepared in advance. The comparison relies on public documentation, not on hands-on testing, and a fair comparison of cost would require the price lists of the vendors, which were not available.");
 H2("Strengths and weaknesses");
 P("The main strength of the design is that the rules that protect the data are enforced in the database, and that every figure shown to a user comes from one function, so that screens, reports and exports agree. The explanation attached to every classification, score and alert makes the system suitable for decision support. The main weaknesses are that the offline mode needs the challenge pool to be refilled at least every three days while online, that browsers on some phones may evict local storage, the absence of an accuracy measurement for face recognition on real people, and the fact that the in-memory limit on login attempts is not shared between several server instances.");
 
@@ -505,7 +508,7 @@ TBL("Tables of the database", [2700, 6655], ["Group", "Tables"], [
   ["Configuration (1)", "settings"],
 ]);
 APPENDIX("Organisation of the source code");
-P("The source code is kept in a public repository [TODO: confirm the repository address and whether it should appear in the report]. The main folders are the following.");
+P("The source code is kept in a public repository at https://github.com/maroonnnn/school-management-system. The main folders are the following.");
 TBL("Folders of the project", [2700, 6655], ["Folder", "Content"], [
   ["backend", "Application server: routes, services, pure algorithms with their tests, middleware"],
   ["frontend", "Web application: pages, shared components, navigation and the theme"],
@@ -517,7 +520,7 @@ TBL("Folders of the project", [2700, 6655], ["Folder", "Content"], [
 
 // ---------------------------------------------------------------- references
 UNNUMBERED("References");
-TODO("Verify every entry below (authors, year, title, venue, pages) against the original source before submission, and add the sources reviewed for Section 2.5. Entries are cited in the text by their number.");
+TODO("Verify every entry below (authors, year, title, venue, pages) against the original source before submission; entries 10 to 14 were added from public web pages and entry 14 still lacks its authors and year. Add the identity-verification graduation project cited in Section 2.5 (confirm the author name and permission). Entries are cited in the text by their number.");
 const refs = [
   "Jones, M., Bradley, J. and Sakimura, N. 2015. JSON Web Token (JWT). RFC 7519. Internet Engineering Task Force.",
   "Provos, N. and Mazieres, D. 1999. A future-adaptable password scheme. In Proceedings of the USENIX Annual Technical Conference, FREENIX Track.",
@@ -528,9 +531,14 @@ const refs = [
   "Ferraiolo, D. and Kuhn, R. 1992. Role-based access controls. In Proceedings of the 15th National Computer Security Conference.",
   "OpenCV. OpenCV Zoo: model collection for OpenCV. https://github.com/opencv/opencv_zoo",
   "PostgreSQL Global Development Group. PostgreSQL documentation. https://www.postgresql.org/docs/",
+  "ISO/IEC. 2017. ISO/IEC 30107-3:2017 Information technology: biometric presentation attack detection, Part 3: testing and reporting. International Organization for Standardization.",
+  "PowerSchool Group. 2022. PowerSchool SIS feature flyer. https://go.powerschool.com/rs/861-RMI-846/images/PowerSchool_SIS_Feature_Flyer.pdf",
+  "Foradian Technologies. Fedena: open source school management system. https://fedena.com/",
+  "Open Solutions for Education (OS4ED). openSIS Classic. https://github.com/OS4ED/openSIS-Classic",
+  "[TODO: authors and year]. A systematic review of face recognition attendance systems: anti-spoofing integration, intelligent automation and research gaps. International Journal of Engineering Research and Technology (IJERT). https://www.ijert.org/a-systematic-review-of-face-recognition-attendance-systems-anti-spoofing-integration-intelligent-automation-and-research-gaps",
 ];
 refs.forEach((t, i) => body.push(new Paragraph({ alignment: AlignmentType.LEFT, spacing: { line: 360, after: 160 },
-  indent: { left: 567, hanging: 567 }, children: [run(`[${i + 1}]  ${t}`)] })));
+  indent: { left: 567, hanging: 567 }, children: runs(`[${i + 1}]  ${t}`) })));
 
 // ---------------------------------------------------------------- document
 const sectionProps = {

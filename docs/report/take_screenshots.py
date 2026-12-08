@@ -114,6 +114,8 @@ def shots():
              steps="byText(d, 'button', 'مديرية تربية ريف دمشق').click(); await sleep(1500); byText(d, 'button', 'حلقة ثالثة').click(); await sleep(5000);"),
         dict(name="21_timetable_assistant", user="principal1", path="/timetable", h=1250, wait=7000,
              steps="byText(d, 'button', 'المساعد الآلي').click(); await sleep(2500); byText(d, 'button', 'توليد برنامج مقترح').click(); await sleep(6000); const sp = d.querySelector('select[aria-label=\"معاينة شعبة\"]'); setValue(sp, sp.options[1].value); await sleep(1500);"),
+        dict(name="23_face_enroll", user="principal1", path="/face-enroll", h=900, wait=7000, cam=True,
+             steps=""),
         dict(name="20_faq", user="principal1", path="/faq", h=900, wait=6000,
              steps="byText(d, 'button', 'كيف أسمح للنائب').click(); await sleep(1200); byText(d, 'button', 'كيف أصحّح يوم حضور').click(); await sleep(1200);"),
     ]
@@ -141,7 +143,7 @@ f.src = {json.dumps(shot['path'])};
     (WRAP_DIR / f"{shot['name']}.html").write_text(html, encoding="utf-8")
     target = OUT / f"{shot['name']}.png"
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-                    "--virtual-time-budget=60000", "--force-device-scale-factor=2", "--default-background-color=ffffffff",
+                    "--virtual-time-budget=60000", "--force-device-scale-factor=2", *(["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] if shot.get("cam") else []), "--default-background-color=ffffffff",
                     f"--window-size={W},{shot['h']}", f"--screenshot={target}", f"{APP}/_shots/{shot['name']}.html"],
                    capture_output=True, text=True, timeout=240)
     print(("ok   " if target.exists() else "FAIL ") + shot["name"])
