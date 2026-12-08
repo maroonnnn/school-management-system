@@ -4,6 +4,7 @@ import { AuthRequest, AuthenticatedUser, authenticateToken, requireRole } from "
 import { resolveReadableSchool } from "../services/scope.service.js";
 import { audit } from "../services/audit.service.js";
 import { getLessons, getQuotaSummary, getSetting, weekRange } from "../services/schedule.service.js";
+import { applyDraft, generateDraft, type Mode } from "../services/timetableGenerator.service.js";
 import { HttpError, handle, optionalDate, optionalString, requireId } from "../utils/http.js";
 
 // FR-SCH-01, 05, 06, 07, 08, 09, 10, 11
@@ -425,5 +426,95 @@ function validateSetting(key: string, value: unknown) {
     bad();
   }
 }
+
+// ---------------------------------------------------------------- assistant: generate a draft timetable
+// Teacher availability (days the teacher cannot come) is kept per assignment; the generator treats them as hard limits.
+router.get(
+  "/availability",
+  EDITORS,
+  handle<AuthRequest>(async (req, res) => {
+    const r = await pool.query(
+      `SELECT ea.id AS employee_assignment_id, e.full_name AS teacher_name,
+              COALESCE(array_agg(tu.day_of_week ORDER BY tu.day_of_week) FILTER (WHERE tu.day_of_week IS NOT NULL), '{}') AS days
+         FROM employee_assignments ea JOIN employees e ON e.id = ea.employee_id
+         LEFT JOIN teacher_unavailability tu ON tu.employee_assignment_id = ea.id
+        WHERE ea.school_id = $1 AND ea.is_active AND ea.position_type = 'TEACHER'
+        GROUP BY ea.id, e.full_name ORDER BY e.full_name`,
+      [req.user!.schoolId]
+    );
+    res.json({ success: true, data: r.rows });
+  })
+);
+
+router.put(
+  "/availability/:eaId",
+  EDITORS,
+  handle<AuthRequest>(async (req, res) => {
+    const eaId = requireId(req.params.eaId, "المعلم");
+    const own = await pool.query(
+      "SELECT 1 FROM employee_assignments WHERE id = $1 AND school_id = $2 AND is_active AND position_type = 'TEACHER'",
+      [eaId, req.user!.schoolId]
+    );
+    if (!own.rowCount) throw new HttpError(404, "المعلم لا يتبع لمدرستك");
+    const workDays = await getSetting<number[]>("work_days");
+    const days: unknown = req.body?.days;
+    if (!Array.isArray(days) || !days.every((d) => Number.isInteger(d) && workDays.includes(d))) {
+      throw new HttpError(400, "أيام غير صالحة");
+    }
+    if (new Set(days).size >= workDays.length) throw new HttpError(400, "لا يمكن استثناء كل أيام الدوام");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("DELETE FROM teacher_unavailability WHERE employee_assignment_id = $1", [eaId]);
+      for (const d of new Set(days as number[])) {
+        await client.query("INSERT INTO teacher_unavailability (employee_assignment_id, day_of_week) VALUES ($1, $2)", [eaId, d]);
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+    void audit({ userId: req.user!.id, action: "DATA_UPDATE", entityType: "teacher_unavailability", entityId: eaId, req });
+    res.json({ success: true, message: "تم حفظ أيام عدم التوفر" });
+  })
+);
+
+function parseDraftRequest(req: AuthRequest) {
+  const mode = req.body?.mode as Mode;
+  if (!["ALL", "MISSING", "TEACHER"].includes(mode)) throw new HttpError(400, "نمط التوليد غير صالح");
+  const ids: unknown = req.body?.teacherAssignmentIds ?? [];
+  if (!Array.isArray(ids) || !ids.every((x) => Number.isInteger(Number(x)))) throw new HttpError(400, "قائمة المعلمين غير صالحة");
+  if (mode === "TEACHER" && ids.length === 0) throw new HttpError(400, "اختر معلماً واحداً على الأقل");
+  return { schoolId: req.user!.schoolId as number, mode, teacherAssignmentIds: ids.map(Number) };
+}
+
+// Produces a DRAFT only: nothing is written, teachers see no change until the principal applies it.
+router.post(
+  "/generate",
+  EDITORS,
+  handle<AuthRequest>(async (req, res) => {
+    const draft = await generateDraft(parseDraftRequest(req));
+    res.json({ success: true, data: draft });
+  })
+);
+
+router.post(
+  "/apply",
+  EDITORS,
+  handle<AuthRequest>(async (req, res) => {
+    const ctx = parseDraftRequest(req);
+    const placements: unknown = req.body?.placements;
+    if (!Array.isArray(placements)) throw new HttpError(400, "المسودة غير صالحة");
+    const clean = placements.map((p) => ({
+      assignmentId: Number(p?.assignmentId), sectionId: Number(p?.sectionId), day: Number(p?.day), period: Number(p?.period),
+    }));
+    if (clean.some((p) => Object.values(p).some((v) => !Number.isInteger(v)))) throw new HttpError(400, "المسودة غير صالحة");
+    const result = await applyDraft(ctx, clean);
+    void audit({ userId: req.user!.id, action: "DATA_UPDATE", entityType: "timetable_generation", entityId: ctx.schoolId, req });
+    res.json({ success: true, message: `تم اعتماد البرنامج (${result.inserted} حصة)`, data: result });
+  })
+);
 
 export default router;

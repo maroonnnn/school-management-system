@@ -5,6 +5,7 @@ import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { Alert, Field, Loading, PageHeader, SchoolPicker } from "../components/ui";
 import { TimetableGrid } from "../components/schedule";
+import TimetableAssistant from "../components/TimetableAssistant";
 import { useScheduleConfig } from "../utils/schedule";
 import { DAY_LABELS, TRACK_LABELS } from "../config/labels";
 
@@ -24,6 +25,7 @@ function TimetablePage() {
   const [editing, setEditing] = useState<{ day: number; period: number } | null>(null);
   const [msg, setMsg] = useState({ ok: "", err: "" });
   const [showAssign, setShowAssign] = useState(false);
+  const [showAssistant, setShowAssistant] = useState(false);
   const [assign, setAssign] = useState({ subjectId: "", employeeAssignmentId: "", weeklyUnits: "2" });
 
   const config = useScheduleConfig();
@@ -79,7 +81,7 @@ function TimetablePage() {
       <PageHeader
         title="جدول الحصص"
         subtitle={canEdit ? "اضغط على أي خانة لإضافة حصة أو تغييرها" : "عرض فقط"}
-        actions={canEdit && sectionId && <button className="btn btn-outline-primary" onClick={() => setShowAssign((s) => !s)}>إسناد مادة لمعلم</button>}
+        actions={canEdit && (<div className="d-flex gap-2"><button className="btn btn-primary" onClick={() => setShowAssistant((s) => !s)}>المساعد الآلي</button>{sectionId && <button className="btn btn-outline-primary" onClick={() => setShowAssign((s) => !s)}>إسناد مادة لمعلم</button>}</div>)}
       />
       <div className="d-flex flex-wrap gap-2 mb-3">
         <SchoolPicker value={schoolId} onChange={(id) => { setSchoolId(id); setSectionId(""); setEditing(null); }} />
@@ -94,6 +96,8 @@ function TimetablePage() {
       </div>
       <Alert kind="success">{msg.ok}</Alert>
       <Alert kind="danger">{msg.err || tt.error || structure.error}</Alert>
+
+      {canEdit && showAssistant && <TimetableAssistant onApplied={() => tt.reload()} />}
 
       {showAssign && (
         <form className="card border-0 shadow-sm rounded-4 mb-3" onSubmit={createAssignment}>
