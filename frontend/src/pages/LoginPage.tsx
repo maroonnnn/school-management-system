@@ -32,7 +32,7 @@ function LoginPage() {
     <main className="login-split" dir="rtl">
       <section className="login-brand">
         <div>
-          <img src="/brand/emblem.webp" alt="شعار الجمهورية العربية السورية" className="emblem mb-4" />
+          <img src="/brand/eagle.png" alt="شعار الجمهورية العربية السورية" className="emblem mb-4" />
           <div className="hero-kicker mb-1">الجمهورية العربية السورية · وزارة التربية والتعليم</div>
           <h1 className="h2 mb-3">نظام إدارة ومتابعة المدارس</h1>
           <p className="opacity-75 mb-0" style={{ maxWidth: 460 }}>

@@ -34,6 +34,64 @@ export function cosine(a: ArrayLike<number>, b: ArrayLike<number>) {
   return s;
 }
 
+/** Euclidean distance between two face embedding vectors. */
+export function euclidean(a: ArrayLike<number>, b: ArrayLike<number>) {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) {
+    const d = (a[i] ?? 0) - (b[i] ?? 0);
+    s += d * d;
+  }
+  return Math.sqrt(s);
+}
+
+export const BROWSER_FACE_MODEL = "face-api-resnet34";
+
+/**
+ * Validates a 128-D face descriptor and active liveness summary computed on-device
+ * (no raw photos ever leave the browser — NFR-07).
+ */
+export function validateClientEmbedding(body: Record<string, unknown>, challenge: string[]): FaceResult {
+  const raw = body.embedding;
+  if (!Array.isArray(raw) || raw.length !== 128) {
+    throw new HttpError(400, "المتجه الرقمي للوجه غير صالح (يجب أن يكون 128 قيمة)");
+  }
+  const embedding: number[] = [];
+  let normSq = 0;
+  for (const val of raw) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) throw new HttpError(400, "المتجه الرقمي للوجه يحتوي على قيم غير صالحة");
+    embedding.push(n);
+    normSq += n * n;
+  }
+  const norm = Math.sqrt(normSq);
+  if (norm < 0.2 || norm > 4.5) {
+    return { ok: false, reason: "BAD_VECTOR", message: "تعذّر استخراج بصمة وجه واضحة — حسّن الإضاءة وأعد المحاولة" };
+  }
+
+  const liveness = (body.liveness && typeof body.liveness === "object" ? body.liveness : null) as
+    | { passed?: boolean; steps?: unknown }
+    | null;
+  const stepsOk =
+    Array.isArray(liveness?.steps) &&
+    liveness.steps.length === challenge.length &&
+    liveness.steps.every((s, idx) => s === challenge[idx]);
+  if (!liveness?.passed || !stepsOk) {
+    return {
+      ok: false,
+      reason: "LIVENESS_FAILED",
+      message: "لم يتم التحقق من الحيوية — اتّبع اتجاهات لفّ الرأس على الشاشة",
+    };
+  }
+
+  const quality =
+    body.quality && typeof body.quality === "object"
+      ? (body.quality as Record<string, number>)
+      : { confidence: 0.9 };
+  const model = typeof body.model === "string" && body.model.trim() ? body.model.trim() : BROWSER_FACE_MODEL;
+
+  return { ok: true, embedding, quality, liveness: liveness as Record<string, unknown>, model };
+}
+
 export interface FaceResult {
   ok: boolean;
   reason?: string;
@@ -104,9 +162,9 @@ export async function matchThreshold(): Promise<number> {
  * FR-ATT-04/05: compare a probe only with staff enrolled in the SAME school; accept the best match
  * if it reaches the single configurable threshold.
  */
-export async function findBestMatch(schoolId: number, probe: number[]) {
+export async function findBestMatch(schoolId: number, probe: number[], probeModel?: string) {
   const r = await pool.query(
-    `SELECT fe.employee_id, fe.ciphertext, fe.iv, fe.auth_tag, ea.id AS assignment_id, ea.position_type,
+    `SELECT fe.employee_id, fe.ciphertext, fe.iv, fe.auth_tag, fe.model, ea.id AS assignment_id, ea.position_type,
             e.full_name, e.employee_number
        FROM face_embeddings fe
        JOIN employee_assignments ea ON ea.employee_id = fe.employee_id AND ea.is_active AND ea.school_id = $1
@@ -115,8 +173,13 @@ export async function findBestMatch(schoolId: number, probe: number[]) {
   );
   let best: { score: number; row: (typeof r.rows)[number] } | null = null;
   for (const row of r.rows) {
+    if (probeModel && row.model && row.model !== probeModel) continue;
     const v = decryptVector(row.ciphertext, row.iv, row.auth_tag);
-    const score = cosine(probe, v);
+    if (v.length !== probe.length) continue;
+    const isBrowserModel = (probeModel ?? row.model) === BROWSER_FACE_MODEL;
+    // Browser ResNet-34 uses Euclidean distance (same person < 0.52, different > 0.62) mapped to 1 - d
+    // so the default 0.42 threshold cleanly separates same person (>= 0.48) from different people (<= 0.38).
+    const score = isBrowserModel ? Math.max(0, Math.min(1, 1 - euclidean(probe, v))) : cosine(probe, v);
     if (!best || score > best.score) best = { score, row };
   }
   return { best, candidates: r.rowCount ?? 0, threshold: await matchThreshold() };

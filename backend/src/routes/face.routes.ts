@@ -5,7 +5,7 @@ import pool from "../config/database.js";
 import { AuthRequest, authenticateToken, requireRole } from "../middleware/auth.middleware.js";
 import { resolveReadableSchool } from "../services/scope.service.js";
 import { audit } from "../services/audit.service.js";
-import { encryptVector, findBestMatch, isChallenge, layoutFor, processFrames, randomChallenge } from "../services/face.service.js";
+import { encryptVector, findBestMatch, isChallenge, layoutFor, processFrames, randomChallenge, validateClientEmbedding } from "../services/face.service.js";
 import { listReview, loadFrames, processOfflineCapture, resolveCapture, type IncomingCapture } from "../services/offlineAttendance.service.js";
 import { HttpError, handle, requireId } from "../utils/http.js";
 
@@ -83,7 +83,9 @@ router.post(
     const a = await pool.query("SELECT employee_id, school_id FROM employee_assignments WHERE id = $1 AND is_active", [eaId]);
     if (!a.rowCount || Number(a.rows[0].school_id) !== req.user!.schoolId) throw new HttpError(404, "الموظف لا يتبع لمدرستك");
     const challenge = readChallenge(req);
-    const result = await processFrames(req.body?.frames, challenge);
+    const result = Array.isArray(req.body?.embedding)
+      ? validateClientEmbedding(req.body, challenge)
+      : await processFrames(req.body?.frames, challenge);
     if (!result.ok || !result.embedding) {
       return res.status(422).json({ success: false, message: result.message ?? "تعذّر تسجيل الوجه", reason: result.reason });
     }
@@ -124,11 +126,13 @@ router.post(
   handle<AuthRequest>(async (req, res) => {
     const schoolId = req.user!.schoolId!;
     const challenge = readChallenge(req);
-    const result = await processFrames(req.body?.frames, challenge);
+    const result = Array.isArray(req.body?.embedding)
+      ? validateClientEmbedding(req.body, challenge)
+      : await processFrames(req.body?.frames, challenge);
     if (!result.ok || !result.embedding) {
       return res.status(422).json({ success: false, message: result.message ?? "تعذّر التعرّف", reason: result.reason });
     }
-    const { best, candidates, threshold } = await findBestMatch(schoolId, result.embedding);
+    const { best, candidates, threshold } = await findBestMatch(schoolId, result.embedding, result.model);
     if (!best || best.score < threshold) {
       void audit({ userId: req.user!.id, action: "ACCESS_DENIED", entityType: "face_check", entityId: schoolId,
         details: { reason: "NO_MATCH", bestScore: best ? Number(best.score.toFixed(3)) : null, candidates }, req });

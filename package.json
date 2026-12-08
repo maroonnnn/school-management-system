@@ -1,0 +1,8 @@
+{
+  "name": "school-management-system",
+  "private": true,
+  "scripts": {
+    "deploy": "npm --prefix frontend run deploy",
+    "test": "npm --prefix backend test"
+  }
+}

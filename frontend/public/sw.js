@@ -1,8 +1,8 @@
 // Service worker of the attendance kiosk (ATT-21): keeps the application shell available without internet.
 // Strategy: network first (always fresh when online), cached copy when the network fails. API calls are never cached
 // (offline captures live in IndexedDB, see src/services/offlineQueue.ts); navigations fall back to the cached app shell.
-const CACHE = "school-shell-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/brand/emblem.webp", "/icons/icon-192.png"];
+const CACHE = "school-shell-v2";
+const SHELL = ["/", "/manifest.webmanifest", "/favicon.png", "/brand/eagle.png", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

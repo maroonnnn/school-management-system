@@ -49,7 +49,7 @@ function ExportButtons({ path, fileName, onError }: { path: string; fileName: st
 function PrintHeader({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="print-only print-header">
-      <img src="/brand/emblem.webp" alt="" />
+      <img src="/brand/eagle.png" alt="" style={{ objectFit: "contain" }} />
       <div>
         <div className="fw-bold">الجمهورية العربية السورية — وزارة التربية والتعليم</div>
         <div className="fs-5 fw-bold">{title}</div>
