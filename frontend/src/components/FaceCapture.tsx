@@ -118,16 +118,16 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
     try {
       const ch = await getChallenge();
 
-      // Offline kiosk fallback keeps encrypted frame queue untouched
-      if (ch.source === "pool") {
-        await captureOfflinePool(ch);
-        return;
-      }
-
       if (!modelReady) {
         setPrompt("جارٍ تجهيز نموذج التعرّف على الوجه...");
-        await ensureFaceModels();
-        setModelReady(true);
+        try {
+          await ensureFaceModels();
+          setModelReady(true);
+        } catch (e) {
+          // Models not cached on this device while offline: keep the encrypted frames (needs the Python service on sync)
+          if (ch.source === "pool") { await captureOfflinePool(ch); return; }
+          throw e;
+        }
       }
 
       const totalStages = 1 + ch.challenge.length;

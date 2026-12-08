@@ -64,7 +64,7 @@ function KioskPage() {
       if (s.sent > 0) {
         setSyncMsg(`تمت مزامنة ${s.sent} لقطة: ${s.accepted} سُجّلت حركتها${s.review ? ` · ${s.review} بانتظار مراجعة المدير` : ""}${s.rejected ? ` · ${s.rejected} مرفوضة` : ""}`);
       } else if (s.error && s.error !== "BUSY" && s.remaining > 0) {
-        setSyncMsg(s.error === "401" ? "انتهت الجلسة — سجّل الدخول من جديد لإكمال المزامنة" : "تعذّرت المزامنة حالياً — ستُعاد المحاولة تلقائياً");
+        setSyncMsg(s.error === "401" ? "انتهت الجلسة — سجّل الدخول من جديد لإكمال المزامنة" : `تعذّرت المزامنة حالياً${s.detail ? ` (${s.detail})` : ""} — ستُعاد المحاولة تلقائياً`);
       }
     } finally {
       setSyncing(false);
@@ -119,7 +119,10 @@ function KioskPage() {
 
   async function queue(c: Capture) {
     if (!user) return;
-    await enqueueCapture(c.frames, c.challengeToken, user);
+    const payload = c.embedding
+      ? { embedding: c.embedding, model: c.model, quality: c.quality, liveness: c.liveness }
+      : c.frames;
+    await enqueueCapture(payload, c.challengeToken, user);
     setResult({ kind: "queued" });
     await refreshCounts();
   }

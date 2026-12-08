@@ -17,7 +17,7 @@ interface QueuedCapture {
   clientEventId: string; capturedAt: string; challengeToken: string; schoolId: number; userId: number;
   enc: { iv: Uint8Array; data: ArrayBuffer }; frames: number;
 }
-export interface SyncSummary { sent: number; accepted: number; review: number; rejected: number; remaining: number; error?: string }
+export interface SyncSummary { sent: number; accepted: number; review: number; rejected: number; remaining: number; error?: string; detail?: string }
 
 // ---------------------------------------------------------------- IndexedDB helpers
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -64,11 +64,12 @@ async function decryptJson<T>(enc: { iv: Uint8Array; data: ArrayBuffer }): Promi
 }
 
 // ---------------------------------------------------------------- queue
-export async function enqueueCapture(frames: string[], challengeToken: string, user: AuthUser): Promise<string> {
+export type QueuedPayload = string[] | { embedding: number[]; model?: string; quality?: Record<string, number>; liveness?: unknown };
+export async function enqueueCapture(payload: QueuedPayload, challengeToken: string, user: AuthUser): Promise<string> {
   const clientEventId = crypto.randomUUID();
   const item: QueuedCapture = {
     clientEventId, capturedAt: new Date().toISOString(), challengeToken, schoolId: Number(user.schoolId), userId: Number(user.id),
-    enc: await encryptJson(frames), frames: frames.length,
+    enc: await encryptJson(payload), frames: Array.isArray(payload) ? payload.length : 0,
   };
   await tx("captures", "readwrite", (s) => s.put(item));
   return clientEventId;
@@ -135,9 +136,11 @@ export async function syncQueue(user: AuthUser): Promise<SyncSummary> {
     const mine = (await allQueued()).filter((c) => c.schoolId === Number(user.schoolId)).sort((a, b) => a.capturedAt.localeCompare(b.capturedAt));
     for (let i = 0; i < mine.length; i += BATCH) {
       const chunk = mine.slice(i, i + BATCH);
-      const captures = await Promise.all(chunk.map(async (c) => ({
-        clientEventId: c.clientEventId, capturedAt: c.capturedAt, challengeToken: c.challengeToken, frames: await decryptJson<string[]>(c.enc),
-      })));
+      const captures = await Promise.all(chunk.map(async (c) => {
+        const p = await decryptJson<QueuedPayload>(c.enc);
+        const base = { clientEventId: c.clientEventId, capturedAt: c.capturedAt, challengeToken: c.challengeToken };
+        return Array.isArray(p) ? { ...base, frames: p } : { ...base, frames: [], ...p };
+      }));
       try {
         const r = await apiFetch<{ data: { results: { clientEventId: string; status: "ACCEPTED" | "NEEDS_REVIEW" | "REJECTED" }[] } }>("/face/sync", {
           method: "POST", body: JSON.stringify({ deviceNow: new Date().toISOString(), captures }),
@@ -151,6 +154,7 @@ export async function syncQueue(user: AuthUser): Promise<SyncSummary> {
         }
       } catch (err) {
         summary.error = err instanceof ApiError ? (err.status === 0 ? "OFFLINE" : String(err.status)) : "ERROR";
+        if (err instanceof ApiError) summary.detail = err.message;
         break; // network down, session expired or face service unavailable: keep everything and retry later
       }
     }

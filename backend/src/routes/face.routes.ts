@@ -209,6 +209,7 @@ router.get(
     const frames = await loadFrames(req.user!.schoolId!, id);
     void audit({ userId: req.user!.id, action: "FACE_CAPTURE_VIEW", entityType: "offline_capture", entityId: id, req });
     // the first frame is the frontal one (the person looking at the camera)
+    if (!frames[0]) throw new HttpError(404, "لا توجد صورة لهذه اللقطة — سُجّل متجه الوجه فقط (لا تُحفظ صور)");
     res.json({ success: true, data: { image: frames[0] } });
   })
 );

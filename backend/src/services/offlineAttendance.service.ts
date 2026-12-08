@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import pool from "../config/database.js";
 import type { AuthenticatedUser } from "../middleware/auth.middleware.js";
 import { HttpError } from "../utils/http.js";
-import { decryptBlob, encryptBlob, findBestMatch, isChallenge, processFrames } from "./face.service.js";
+import { decryptBlob, encryptBlob, findBestMatch, isChallenge, processFrames, validateClientEmbedding } from "./face.service.js";
 
 // Offline attendance (ATT-21, decision 2026-11-26). The kiosk stores encrypted captures while the internet is down and
 // sends them later. Here every capture is verified exactly like an online one (liveness sequence + face match) and
@@ -13,7 +13,7 @@ const WINDOW_TOLERANCE_MS = 5 * 60_000;    // capture time vs the signed challen
 const MAX_AGE_MS = 7 * 24 * 3600_000;      // captures older than a week are not auto-accepted
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export interface IncomingCapture { clientEventId: string; capturedAt: string; challengeToken: string; frames: string[] }
+export interface IncomingCapture { clientEventId: string; capturedAt: string; challengeToken: string; frames: string[]; embedding?: number[]; model?: string; quality?: Record<string, number>; liveness?: unknown }
 export interface CaptureOutcome {
   clientEventId: string;
   status: "ACCEPTED" | "NEEDS_REVIEW" | "REJECTED";
@@ -88,14 +88,17 @@ export async function processOfflineCapture(user: AuthenticatedUser, c: Incoming
   if (correctedMs > Date.now() + WINDOW_TOLERANCE_MS) flags.push("FUTURE_TIME");
   if (Date.now() - correctedMs > MAX_AGE_MS) flags.push("TOO_OLD");
 
-  const result = await processFrames(c.frames, steps); // throws 503 if the face service is down → nothing stored, the kiosk retries
+  // Browser-computed vector (no Python needed) or camera frames (processed by the face service; 503 if it is down → kiosk retries)
+  const result = Array.isArray(c.embedding)
+    ? validateClientEmbedding(c as unknown as Record<string, unknown>, steps)
+    : await processFrames(c.frames, steps);
   let reason: string | null = flags[0] ?? null;
   let bestScore: number | null = null;
   let match: Awaited<ReturnType<typeof findBestMatch>>["best"] = null;
   if (!result.ok || !result.embedding) {
     reason = result.reason ?? "FACE_FAILED";
   } else {
-    const m = await findBestMatch(schoolId, result.embedding);
+    const m = await findBestMatch(schoolId, result.embedding, result.model);
     bestScore = m.best ? Number(m.best.score.toFixed(4)) : null;
     if (m.best && m.best.score >= m.threshold) match = m.best;
     else reason = reason ?? "NO_MATCH";
@@ -123,7 +126,7 @@ export async function processOfflineCapture(user: AuthenticatedUser, c: Incoming
       return { clientEventId: id, status: "ACCEPTED", eventType, fullName: match.row.full_name, at: corrected.toISOString(), reason: ev.rowCount ? undefined : "DUPLICATE_EVENT" };
     }
     // doubtful → keep the encrypted frames for the principal
-    const enc = encryptBlob(Buffer.from(JSON.stringify(c.frames)));
+    const enc = encryptBlob(Buffer.from(JSON.stringify(Array.isArray(c.frames) ? c.frames : [])));
     await client.query(
       `INSERT INTO offline_captures (school_id, kiosk_user_id, client_event_id, challenge_nonce, challenge, captured_at, device_captured_at, clock_skew_seconds,
                                      status, reason, best_score, matched_assignment_id, frames_enc, frames_iv, frames_tag)

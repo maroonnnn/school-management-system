@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 RAW = HERE / "raw"
 EXAM_PDF = RAW / "exam.pdf"
 PASSWORD = "Test@1234"
-SPEED = 1.3          # final video is this many times faster than the recording
+SPEED = 1.0          # final video is this many times faster than the recording
 DRY = "--dry" in sys.argv
 FAILED: list[str] = []
 
@@ -53,7 +53,14 @@ def login(page, user):
     page.keyboard.press("Enter")
     page.wait_for_url(lambda u: not u.endswith("/login"), timeout=15000)
     page.wait_for_load_state("networkidle")
-    pause(1.5)
+    pause(2.5)
+
+
+def home_tour(page):
+    """Dwell on the role's home page: dashboard, then the sidebar, so each role's basics are visible."""
+    pause(2.0)
+    page.mouse.wheel(0, 500); pause(2.0)
+    page.mouse.wheel(0, -500); pause(1.5)
 
 
 def field(page, label):
@@ -116,6 +123,7 @@ def select_by_index(page, locator, idx):
 # ----------------------------------------------------------------------------------------------- roles
 def ministry(page):
     login(page, "ministry.admin")
+    step("home tour", lambda: home_tour(page))
     step("ministry dashboard filters", lambda: (click(page, "آخر 7 أيام"), click(page, "الشهر الماضي"), click(page, "هذا الشهر"), scroll(page, 600)))
     goto(page, "/directorates", 6)
     step("ministry open directorate", lambda: (page.get_by_role("heading", name="مديرية تربية ريف دمشق").click(), pause(2), scroll(page, 500)))
@@ -142,6 +150,7 @@ def ministry(page):
 
 def directorate(page):
     login(page, "directorate.admin")
+    step("home tour", lambda: home_tour(page))
     step("dir dashboard", lambda: (click(page, "آخر 7 أيام"), click(page, "هذا الشهر"), scroll(page, 600), scroll(page, 600)))
     goto(page, "/schools")
     step("open school", lambda: link(page, "فتح المدرسة", nth=0))
@@ -193,6 +202,7 @@ def directorate(page):
 
 def department_head(page):
     login(page, "buildings1")
+    step("home tour", lambda: home_tour(page))
     goto(page, "/requests/review")
     step("head sees only the referred requests", lambda: (pause(1.5), scroll(page, 300)))
     step("head opens a referred request", lambda: (open_request(page, "مقبول", "قيد التنفيذ", "قيد المراجعة"), scroll(page, 500)))
@@ -205,6 +215,7 @@ def department_head(page):
 
 def principal(page):
     login(page, "principal1")
+    step("home tour", lambda: home_tour(page))
     page.on("dialog", lambda d: d.accept("سبب تجريبي للعرض") if d.type == "prompt" else d.accept())
     goto(page, "/staff")
     step("add employee", lambda: (
@@ -228,7 +239,13 @@ def principal(page):
     step("attendance outages tab", lambda: (click(page, "الانقطاعات"), pause(1.2)))
     step("attendance excel tab", lambda: (click(page, "ملف Excel"), pause(1.2)))
     goto(page, "/timetable")
-    step("timetable", lambda: (page.locator("select[aria-label='الشعبة']").select_option(index=1), pause(1.8), scroll(page, 300)))
+    step("timetable", lambda: (page.locator("select[aria-label='الشعبة']").select_option(index=1), pause(2.5), scroll(page, 300)))
+    step("assistant open", lambda: (scroll(page, -600), click(page, "المساعد الآلي"), pause(3)))
+    step("assistant availability", lambda: (click(page, "أيام عدم توفر المعلمين"), pause(3), scroll(page, 300), pause(1.5), click(page, "أيام عدم توفر المعلمين"), pause(1)))
+    step("assistant modes", lambda: (page.get_by_text("إكمال الحصص الناقصة فقط").first.click(), pause(2), page.get_by_text("برنامج جديد لكل المدرسة").first.click(), pause(2)))
+    step("assistant generate", lambda: (click(page, "توليد برنامج مقترح"), page.get_by_text("حصص موزّعة").first.wait_for(timeout=30000), pause(3.5)))
+    step("assistant preview", lambda: (scroll(page, 300), page.locator("select[aria-label='معاينة شعبة']").select_option(index=1), pause(3.5), scroll(page, 400), pause(2)))
+    step("assistant apply", lambda: (click(page, "اعتماد البرنامج"), pause(3)))
     goto(page, "/quota")
     step("quota rows", lambda: (page.locator("tbody tr").nth(1).click(), pause(1.8), scroll(page, 500)))
     goto(page, "/face-enroll")
@@ -258,6 +275,7 @@ def principal(page):
 
 def teacher(page):
     login(page, "t1006")
+    step("home tour", lambda: home_tour(page))
     goto(page, "/my-schedule")
     step("teacher week", lambda: (page.locator("button[aria-label], .btn").first.click() if False else None, scroll(page, 400)))
     goto(page, "/my-attendance")
@@ -278,6 +296,7 @@ def teacher(page):
 
 def supervisor(page):
     login(page, "supervisor1")
+    step("home tour", lambda: home_tour(page))
     page.on("dialog", lambda d: d.accept("سبب تجريبي للعرض") if d.type == "prompt" else d.accept())
     goto(page, "/grades")
     step("open sheet", lambda: (page.get_by_text("الرياضيات — الصف السابع / أ").first.click(), pause(2)))
