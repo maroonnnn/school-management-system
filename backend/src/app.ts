@@ -40,6 +40,14 @@ app.use(
   })
 );
 
+// API answers are per user and carry the sliding-session token: never let a browser or proxy keep or revalidate them.
+// (A revalidated 304 merges the headers of an old cached answer, which brought back an expired X-Refreshed-Token.)
+app.set("etag", false);
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+
 // Parse JSON requests
 // 6 MB: face check-in sends several camera frames as base64 JPEG
 app.use(express.json({ limit: "6mb" }));

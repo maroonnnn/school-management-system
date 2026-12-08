@@ -46,14 +46,15 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    response = await fetch(`${API_BASE}${path}`, { cache: "no-store", ...options, headers });
   } catch {
     throw new ApiError(0, "تعذر الاتصال بالخادم");
   }
 
   // Sliding session: the server re-issues the token while the user is active (idle timeout is enforced server-side)
   const refreshed = response.headers.get("X-Refreshed-Token");
-  if (refreshed && token) setToken(refreshed);
+  // Never take a token from a revalidated (304) answer: its headers can come from an old cached response
+  if (refreshed && token && response.status !== 304) setToken(refreshed);
 
   const body = await response.json().catch(() => null);
 
