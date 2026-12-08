@@ -98,7 +98,7 @@ def shots():
              steps="byText(d, 'button.list-group-item', 'الرياضيات').click(); await sleep(4000);"),
         dict(name="10_messages", user="ministry.admin", path="/messages", h=1000, wait=6000,
              steps="d.querySelector('.list-group-item').click(); await sleep(4000);"),
-        dict(name="11_directorates", user="ministry.admin", path="/directorates/2", h=1150, wait=30000, steps=""),
+        dict(name="11_directorates", user="ministry.admin", path="/directorates/2", h=800, wait=15000, steps=""),
         dict(name="12_school_workspace", user="directorate.admin", path="/schools/5/attendance", h=900, wait=9000,
              steps=f"setValue(d.querySelector('input[aria-label=\"التاريخ\"]'), '{day}'); await sleep(4000);"),
         dict(name="13_exam_papers", user="principal1", path="/exam-papers", h=560, wait=6000, steps=""),
