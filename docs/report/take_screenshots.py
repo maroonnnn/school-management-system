@@ -112,6 +112,8 @@ def shots():
              steps="d.querySelector('tbody tr').click(); await sleep(3500);"),
         dict(name="19_central_filters", user="ministry.admin", path="/reports", h=1000, wait=7000,
              steps="byText(d, 'button', 'مديرية تربية ريف دمشق').click(); await sleep(1500); byText(d, 'button', 'حلقة ثالثة').click(); await sleep(5000);"),
+        dict(name="21_timetable_assistant", user="principal1", path="/timetable", h=1250, wait=7000,
+             steps="byText(d, 'button', 'المساعد الآلي').click(); await sleep(2500); byText(d, 'button', 'توليد برنامج مقترح').click(); await sleep(6000); const sp = d.querySelector('select[aria-label=\"معاينة شعبة\"]'); setValue(sp, sp.options[1].value); await sleep(1500);"),
         dict(name="20_faq", user="principal1", path="/faq", h=900, wait=6000,
              steps="byText(d, 'button', 'كيف أسمح للنائب').click(); await sleep(1200); byText(d, 'button', 'كيف أصحّح يوم حضور').click(); await sleep(1200);"),
     ]

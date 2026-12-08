@@ -142,10 +142,10 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
         {draft && (
           <div className="mt-4">
             <div className="row g-2 mb-3">
-              <div className="col-6 col-md-3"><Stat label="حصص موزّعة" value={`${draft.stats.placed}/${draft.stats.requested}`} tone={draft.unplaced.length ? "warning" : "success"} /></div>
-              <div className="col-6 col-md-3"><Stat label="حصص ثابتة بقيت" value={draft.stats.kept} /></div>
-              <div className="col-6 col-md-3"><Stat label="فجوات المعلمين" value={draft.stats.teacherGaps} hint="حصص فارغة بين حصصهم" /></div>
-              <div className="col-6 col-md-3"><Stat label="مادة ثقيلة متأخرة" value={draft.stats.heavyLate} hint="رياضيات/عربي بعد الحصة 3" /></div>
+              <Stat label="حصص موزّعة" value={`${draft.stats.placed}/${draft.stats.requested}`} tone={draft.unplaced.length ? "warning" : "success"} />
+              <Stat label="حصص ثابتة بقيت" value={draft.stats.kept} />
+              <Stat label="فجوات المعلمين" value={draft.stats.teacherGaps} hint="حصص فارغة بين حصصهم" />
+              <Stat label="مادة ثقيلة متأخرة" value={draft.stats.heavyLate} hint="رياضيات/عربي بعد الحصة 3" />
             </div>
 
             {draft.unplaced.length > 0 && (
