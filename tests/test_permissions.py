@@ -179,5 +179,19 @@ check("referral to an unknown department is refused", call(d1, "/requests/%s/ass
 check("the director refers to a department", call(d1, "/requests/%s/assign" % one["id"], "PUT", {"department": "PLANNING"})[0] == 200)
 check("the request moved away from buildings", call(bu, "/requests/%s" % one["id"])[0] == 404 and call(pl, "/requests/%s" % one["id"])[0] == 200)
 
+
+# ---------------- student promotion (migration 020)
+check("teacher has no promotion access", call(t1, "/promotion/school")[0] == 403)
+check("supervisor has no promotion access", call(sup1, "/promotion/school")[0] == 403)
+check("deputy reads the school results", call(dep1, "/promotion/school")[0] == 200)
+check("deputy cannot submit the results", call(dep1, "/promotion/submit", "POST")[0] == 403)
+check("ministry cannot open a school's results", call(m, "/promotion/school?schoolId=1")[0] == 403)
+s, j = call(m, "/promotion/summary")
+check("ministry sees aggregated numbers per directorate only", s == 200 and all("name" in x and "students" not in x for x in j["data"]["directorates"]))
+check("other directorate cannot read school 1 results", call(d2, "/promotion/school?schoolId=1")[0] == 403)
+check("planning head has no promotion access", call(pl, "/promotion/directorate")[0] == 403)
+check("promotion cannot run before the directorate approves", call(p1, "/promotion/execute", "POST", {"plan": []})[0] == 409)
+check("an exception needs a reason", call(p1, "/promotion/inputs/1", "PUT", {"override": {"outcome": "PROMOTED", "reason": ""}})[0] in (400, 404))
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

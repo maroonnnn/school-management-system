@@ -26,4 +26,10 @@ INSERT INTO settings (key, value, description) VALUES
   ('school_need_weights', '{"shortage":0.30,"absence":0.30,"overdue":0.20,"decline":0.20}',
    'أوزان مؤشر الاحتياج المركّب (FR-ALG-08): نقص الكادر، الغياب، الطلبات المتأخرة، تراجع النتائج')
 ON CONFLICT (key) DO NOTHING;
+-- migration 020: student promotion rules (example values, to be set from the ministry's instructions)
+INSERT INTO settings (key, value, description) VALUES
+  ('promotion_rules',
+   '{"pass_mark": 50, "min_average": 50, "max_failed_subjects": 2, "term_weights": [0.5, 0.5], "max_repeats_per_stage": 1, "auto_promote_grades": [], "section_capacity": 25}',
+   'شروط الترفيع: علامة نجاح المادة، المعدل الأدنى، أقصى عدد مواد راسبة، وزن الفصلين، أقصى عدد مرات إعادة بالحلقة (بعدها ينقل الطالب)، صفوف ترفيع تلقائي، وطاقة الشعبة الافتراضية')
+ON CONFLICT (key) DO NOTHING;
 COMMIT;

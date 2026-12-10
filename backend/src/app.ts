@@ -21,6 +21,7 @@ import scholarshipsRoutes from "./routes/scholarships.routes.js";
 import examPapersRoutes from "./routes/examPapers.routes.js";
 import delegationRoutes from "./routes/delegation.routes.js";
 import ministryRequestsRoutes from "./routes/ministryRequests.routes.js";
+import promotionRoutes from "./routes/promotion.routes.js";
 import messagesRoutes from "./routes/messages.routes.js";
 
 const app = express();
@@ -71,6 +72,7 @@ app.use("/api/scholarships", scholarshipsRoutes);
 app.use("/api/exam-papers", examPapersRoutes);
 app.use("/api/delegation", delegationRoutes);
 app.use("/api/ministry-requests", ministryRequestsRoutes);
+app.use("/api/promotion", promotionRoutes);
 app.use("/api/messages", messagesRoutes);
 
 // Test route

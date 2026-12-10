@@ -104,8 +104,8 @@ const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-
 <table>
   <tr><th>المتحدث</th><th>المحور</th><th>الشرائح</th><th>الزمن</th><th>العرض الحي</th><th>يجيب عن أسئلة</th></tr>
   <tr><td>${speakerCell("A")}</td><td>${roles.A.focus}</td><td>١–٨</td><td>${total("A") + 1.5} د تقريباً</td><td>${roles.A.demo}</td><td>البنية، الأمان، الصلاحيات، الوجه، العمل دون اتصال، قاعدة البيانات</td></tr>
-  <tr><td>${speakerCell("B")}</td><td>${roles.B.focus}</td><td>٩–١٦</td><td>${total("B") + 1.5} د تقريباً</td><td>${roles.B.demo}</td><td>الطلبات، الأولوية، التقارير، الخوارزميات، الاختبارات، حدود المشروع</td></tr>
-  <tr><td>${speakerCell("AB")}</td><td>الافتتاح، العرض الحي، الخلاصة</td><td>١، ١٧، ١٨، ١٩</td><td>الباقي</td><td>—</td><td>أسئلة التصميم العامة وتقسيم العمل</td></tr>
+  <tr><td>${speakerCell("B")}</td><td>${roles.B.focus}</td><td>٩–١٧</td><td>${total("B") + 1.5} د تقريباً</td><td>${roles.B.demo}</td><td>الطلبات، الأولوية، التقارير، الخوارزميات، الاختبارات، حدود المشروع</td></tr>
+  <tr><td>${speakerCell("AB")}</td><td>الافتتاح، العرض الحي، الخلاصة</td><td>١، ١٨، ١٩، ٢٠</td><td>الباقي</td><td>—</td><td>أسئلة التصميم العامة وتقسيم العمل</td></tr>
 </table>
 <div class="note"><b>قاعدة للأسئلة:</b> يجيب من تتبع له المسألة، وإذا سُئل الآخر يقول: «زميلتي/زميلي هو الأدق بهذه النقطة»، ثم يكمل الآخر. من يجد نفسه خارج اختصاصه لا يخمّن.</div>
 

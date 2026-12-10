@@ -80,7 +80,7 @@ function SHOT(name, caption, maxH = MAX_IMG_H) {
     children: [run(`${label}  ${caption}`, { bold: true })] }));
   return label;
 }
-const figLabel = () => `Figure ${chapter}.${figN + 1}`; // label the next FIG() call will produce
+const figLabel = (k = 0) => `Figure ${chapter}.${figN + 1 + k}`; // label the next FIG() call will produce
 
 const cellBorder = { style: BorderStyle.SINGLE, size: 4, color: "808080" };
 const borders = { top: cellBorder, bottom: cellBorder, left: cellBorder, right: cellBorder };
@@ -157,7 +157,7 @@ front.push(
   frontHeading("Abstract"),
   fp("Ministries and local directorates supervise many schools, yet the information needed to do so, such as attendance, teaching load and pending needs, is usually collected on paper and arrives late and inconsistently. This project designed and implemented a central web system that connects a ministry, its directorates and their schools, in which every user sees only the data within the user's own scope."),
   fp("The system records staff attendance, optionally by face recognition with a liveness check, and classifies each working day automatically with a plain-language reason. It tracks the weekly teaching quota of permanent and contract teachers, manages school requests with an explainable priority score and the requests that the directorates send to the ministry, delivers circulars from the ministry to the directorates, which forward them to their schools, with tracking of opening and acknowledgement, receives the question papers of quizzes and exams from teachers confidentially, and lets a supervisor correct submitted term results with a logged reason. Reports and dashboards use the same functions, so their figures agree, and results can be exported to Excel or printed to PDF in Arabic. Two local and transparent statistical components rank schools and detect unusual attendance patterns, and no automated administrative action is ever taken."),
-  fp("The system uses Node.js, PostgreSQL, React and a separate Python face service, and critical rules, such as the immutability of raw attendance events, sent messages and submitted results, are enforced by database triggers. The attendance kiosk keeps working when the internet connection is lost: it stores encrypted captures on the device and the server verifies them after synchronisation. The system was verified with 72 unit tests and more than 400 API and database test cases. The calibration of the face-matching threshold with real volunteers remains future work."),
+  fp("The system uses Node.js, PostgreSQL, React and a separate Python face service, and critical rules, such as the immutability of raw attendance events, sent messages and submitted results, are enforced by database triggers. The attendance kiosk keeps working when the internet connection is lost: it stores encrypted captures on the device and the server verifies them after synchronisation. The system was verified with 82 unit tests and more than 400 API and database test cases. The calibration of the face-matching threshold with real volunteers remains future work."),
   new Paragraph({ pageBreakBefore: true, spacing: { after: 240 }, children: [run("Contents", { bold: true, size: 28 })] }),
   new TableOfContents("Contents", { hyperlink: true, headingStyleRange: "1-2" }),
   new Paragraph({ pageBreakBefore: true, spacing: { after: 240 }, children: [run("List of Figures", { bold: true, size: 28 })] }),
@@ -242,6 +242,7 @@ B([
   "School requests: creation, review, decision, execution and closing, with attachments, comments, notifications and an explainable priority.",
   "Messages: circulars from the ministry to the directorates, forwarded by each directorate to its schools, notices and messages, with tracking of opening and acknowledgement.",
   "Term results: entry by the teacher, submission, correction by the supervisor and notification of the teacher.",
+  "Year results and promotion: the result of every student is computed from the two terms by configurable rules, the principal reviews it and records exceptions, the directorate approves it, and the students are distributed over the sections of the next year.",
   "Question papers: a teacher sends the paper of a quiz or an exam to the principal, who receives it or returns it with a reason; the file is encrypted and visible only to the two of them.",
   "Reports and dashboards: monthly teacher and school reports with approval, requests and central reports, indicators with period and school filters, and export.",
   "Decision support: a school performance and need index and the detection of unusual attendance patterns.",
@@ -271,7 +272,7 @@ TBL("Main technologies", [2600, 6755], ["Layer", "Technology"], [
   ["Deployment", "Docker Compose with an nginx front end (prepared; see Chapter 6)"],
 ]);
 H2("Database design");
-P(`The database contains 45 tables. To keep the diagrams readable they are presented in nine parts, ${figLabel()} to Figure ${chapter}.${figN + 9}, in the order in which they appear below. Foreign keys that point to the users table from author columns, such as created_by or decided_by, are kept as attributes but their lines are omitted. Entities drawn with only an identifier are shown for context and are described in another part.`);
+P(`The database contains 49 tables. To keep the diagrams readable they are presented in nine parts, ${figLabel()} to Figure ${chapter}.${figN + 9}, in the order in which they appear below. Foreign keys that point to the users table from author columns, such as created_by or decided_by, are kept as attributes but their lines are omitted. Entities drawn with only an identifier are shown for context and are described in another part.`);
 FIG("erd_1_organisation", "Entity-relationship diagram, part 1: ministry, directorates, schools and accounts");
 FIG("erd_2_staff", "Entity-relationship diagram, part 2: employees and assignments");
 FIG("erd_3_classes_students", "Entity-relationship diagram, part 3: classes, sections, students and baccalaureate results");
@@ -327,6 +328,12 @@ P("Mailboxes belong to organisations and not to individuals: the principal and t
 H2("Term results");
 P(`The teacher enters one total between 0 and 100 for each student, subject and term, and the sheet can be submitted only when every student of the section has a result, as shown in ${figLabel()}. After submission the sheet is locked, and only the supervisor can correct a single result. A correction requires a reason, stores the old and the new value together with the author, and sends the teacher a personal notification. Until submission, only the teacher can see the values entered.`);
 FIG("fig_results_workflow", "Term results workflow");
+H2("Year results and promotion");
+P(`At the end of the year every student must be declared passed, failed or transferred, and the passed students must be placed in the sections of the next grade. The system computes this decision from the submitted term results, but leaves the final word to people: the principal reviews the list and the directorate approves it, as shown in ${figLabel()}.`);
+FIG("fig_promotion_workflow", "Year results and promotion workflow", 520);
+P("The rules are kept in the settings and can be changed by the directorate: the pass mark of a subject (50), the minimum year average (50), the number of failed subjects that is still tolerated (2), the weights of the two terms (equal by default) and the number of times a student may repeat a grade within one cycle (1). The year score of a subject is the weighted mean of its two term results. A student who failed more subjects than allowed, or whose average is below the minimum, repeats the grade, unless he has already repeated once in the cycle, in which case he is transferred to the next grade, which is the practice in Syrian schools. A student with a missing result is shown as not issued and is not promoted until the result exists. Grade 12 does not follow these rules: the outcome follows the national baccalaureate result entered by the school, including the supplementary session, and a successful student finishes secondary school. There is no ministerial examination in grade 9, so grade 9 is decided like the other grades.");
+P("The principal can override the suggested outcome of a student, for example for a medical absence on the day of an exam, but must give a reason; the suggestion and the reason are kept, and the override is counted as an exception. The principal then submits the results. The directorate sees the share of passed, failed and transferred students and the number of exceptions of every school, opens the list of a school if needed, and approves it or returns it to the school with a note. The ministry sees only aggregated numbers per directorate. Once approved, the decisions are frozen by a database trigger; only a student whose result was not issued can still be completed, and that student is then placed directly in the next year.");
+P("The principal finally prepares the sections of the next year. The system suggests, for every grade and track, the expected number of students and a number of sections derived from the capacity, 25 students by default. The principal can change both, and the promotion is executed in one database transaction: the next academic year and its sections are created when they do not exist, the students are enrolled with the status upcoming, so that the current year is not affected, and they are distributed by a balanced snake order on their year average, so that every section receives a similar mix of stronger and weaker students. Repeating students stay in their grade and are marked as repeating. The principal can then move a student between the sections of the same grade, and the lists and the log can be exported to Excel. Students who finish the last grade of the cycle of their school are listed as leaving for another school; their transfer is outside the scope of the system.");
 H2("Question papers");
 P("A teacher can send the question paper of a quiz or of an exam straight to the principal of the school. The teacher chooses the type, the subject and the section, which must be ones that the teacher actually teaches, the term, the date and a PDF or Word file of at most 5 MB. Because an exam paper is confidential, the file is encrypted with AES-256-GCM before it is written to disk, and only the teacher who sent it and the principal of the school can read it: the deputy, the supervisor, the directorate and the principals of other schools cannot, and every download is recorded in the audit log. The principal receives a notification and either confirms the receipt or returns the paper with a mandatory reason, in which case the teacher sends a corrected file and the revision number increases. A paper that was received is final, which a database trigger enforces.");
 H2("Scholarship candidates");
@@ -358,7 +365,8 @@ TBL("Unit tests", [4200, 1400, 3755], ["Component", "Tests", "What is verified"]
   ["Timetable generator", "7", "Hard rules, teachers busy at other schools, availability days, determinism, impossible requests reported, partial re-planning"],
   ["Face vector encryption and similarity", "4", "Encryption round trip, tampering and similarity"],
   ["Liveness evaluation (face service)", "10", "Order of the two turns, one-way clip, missing frontal pose, direction sign"],
-  ["Total", "72", "All tests pass"],
+  ["Year results and promotion", "10", "Weighted year score, failed-subject and average rules, repeat limit leading to transfer, missing results, baccalaureate and supplementary session, overrides, balanced distribution and capacity"],
+  ["Total", "82", "All tests pass"],
 ]);
 H2("Functional and database tests");
 P("Scripted scenarios were executed against a freshly built database after each module was completed. They check that every role receives exactly the data of its scope, that forbidden actions return the appropriate error, and that the database refuses the operations that the triggers forbid.");
@@ -374,8 +382,9 @@ TBL("Scripted API and database test campaigns", [3500, 1300, 4555], ["Module", "
   ["Messages and circulars", "28 + 5 + 10", "Ministry to directorates only, forwarding to schools, immutability after sending, delivery tracking"],
   ["Question papers", "21", "Upload rules, encrypted storage, access by teacher and principal only, return and resubmission, receipt is final"],
   ["Scholarship candidates", "12", "Recording the first student, validation, scope per role, replacement of the record"],
-  ["Roles and permissions", "100", "Ministry restricted to directorate indicators, accounts of directorates by the ministry and of schools by the directorate, job titles, department heads limited to their referred requests and reports, deputy delegation, requests to the ministry"],
+  ["Roles and permissions", "110", "Ministry restricted to directorate indicators, accounts of directorates by the ministry and of schools by the directorate, job titles, department heads limited to their referred requests and reports, deputy delegation, requests to the ministry"],
   ["Term results", "25", "Entry, submission, correction with reason, notification, database guards"],
+  ["Year results and promotion", "24", "Outcome counts, exception without reason refused, double submission, return without note refused, return and resubmission, execution before approval and with too few places refused, enrolment in the next year, moving a student to another grade refused, late completion of a pending student, Excel export"],
   ["Reports", "20", "Scope, approval rules, four exports"],
   ["Dashboard and analytics", "6 roles", "Role scope, equality with the central report, ministry restrictions"],
 ]);
@@ -433,6 +442,10 @@ P(`${figLabel()} shows the help page as the principal sees it: the questions are
 SHOT("20_faq", "Frequently asked questions for the principal", 380);
 P(`${figLabel()} shows the timetable assistant after a draft was generated for the whole school: the three modes, the statistics of the draft and the preview of one section, with the buttons to approve or discard it. The draft in the figure was not approved.`);
 SHOT("21_timetable_assistant", "Timetable assistant: a generated draft with its statistics and the preview of one section", 520);
+P(`${figLabel()} shows the year results of a school, filtered to the students who repeat their grade, with the subject details of one student. ${figLabel(1)} shows the list of the directorate with the rates of every school, and ${figLabel(2)} the sections of the next year after the promotion was executed.`);
+SHOT("24_promotion_school", "Year results of a school with the subject details of a repeating student", 520);
+SHOT("25_promotion_directorate", "Year results of the schools awaiting the approval of the directorate", 330);
+SHOT("26_promotion_next_year", "Sections of the next year after the promotion, with the selector to move a student", 520);
 H2("Limitations of the tests");
 B([
   "The face-recognition path, including the offline synchronisation, was verified through the interfaces and with a stand-in face service, but not with real faces and a real camera, because no camera was available on the development machine. The threshold of 0.42 comes from the characteristics of the model and has not been calibrated with the false accept and false reject rates measured on volunteers.",
@@ -447,7 +460,7 @@ TODO("Add the results of testing face recognition with a real camera (accuracy a
 H1("Evaluation");
 H2("Achievement of the objectives");
 TBL("Objectives compared with the outcome", [4100, 1500, 3755], ["Objective", "Status", "Evidence"], [
-  ["Scoped access for six roles with an audit log", "Achieved", "Role and scope tests (100 permission checks), audit log, immutability triggers"],
+  ["Scoped access for six roles with an audit log", "Achieved", "Role and scope tests (110 permission checks), audit log, immutability triggers"],
   ["Attendance with automatic explained classification", "Achieved", "18 unit tests, reports built on the same function"],
   ["Face recognition without storing images", "Partly achieved", "Implemented and tested through the interfaces; real-camera testing and threshold calibration pending"],
   ["Teaching quota for permanent and contract teachers", "Achieved", "Quota rules in settings, weekly summary tests"],

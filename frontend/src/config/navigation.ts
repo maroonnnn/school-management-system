@@ -136,6 +136,14 @@ export const NAV_ITEMS: NavItem[] = [
     group: "followup",
   },
   {
+    path: "/promotion",
+    label: "الترفيع ونتائج العام",
+    icon: "bi-arrow-up-circle",
+    description: "نتيجة كل طالب في نهاية العام، اعتماد المديرية، وترفيع الطلاب إلى شعب السنة القادمة.",
+    roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN", "MINISTRY_ADMIN"],
+    group: "followup",
+  },
+  {
     path: "/scholarships",
     label: "منح الأوائل",
     icon: "bi-award",

@@ -27,6 +27,7 @@ import SchoolRequestsPage from "./pages/SchoolRequestsPage";
 import MessagesPage from "./pages/MessagesPage";
 import SchoolWorkspace from "./pages/SchoolWorkspace";
 import ScholarshipsPage from "./pages/ScholarshipsPage";
+import PromotionPage from "./pages/PromotionPage";
 import DirectoratesPage from "./pages/DirectoratesPage";
 import ExamPapersPage from "./pages/ExamPapersPage";
 import MinistryRequestsPage from "./pages/MinistryRequestsPage";
@@ -65,6 +66,7 @@ function App() {
             <Route path="settings" element={<RequireAuth roles={roles("/settings")}><SettingsPage /></RequireAuth>} />
             <Route path="grades" element={<RequireAuth roles={roles("/grades")}><GradesPage /></RequireAuth>} />
             <Route path="scholarships" element={<RequireAuth roles={roles("/scholarships")}><ScholarshipsPage /></RequireAuth>} />
+            <Route path="promotion" element={<RequireAuth roles={roles("/promotion")}><PromotionPage /></RequireAuth>} />
             <Route path="exam-papers" element={<RequireAuth roles={roles("/exam-papers")}><ExamPapersPage /></RequireAuth>} />
             <Route path="ministry-requests" element={<RequireAuth roles={roles("/ministry-requests")}><MinistryRequestsPage /></RequireAuth>} />
             <Route path="faq" element={<RequireAuth roles={roles("/faq")}><FaqPage /></RequireAuth>} />

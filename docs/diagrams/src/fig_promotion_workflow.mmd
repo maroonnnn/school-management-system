@@ -1,0 +1,22 @@
+flowchart TD
+  A["Submitted term results<br/>(term 1 and term 2)"] --> B["System computes each student<br/>year score = weighted mean of the two terms"]
+  B --> C{"Grade 12?"}
+  C -- yes --> D["Outcome follows the baccalaureate<br/>result and supplementary session"]
+  C -- no --> E{"Failed subjects within limit<br/>and average at least the minimum?"}
+  E -- yes --> P["Passed: promoted to next grade"]
+  E -- no --> F{"Already repeated<br/>in this cycle?"}
+  F -- yes --> T["Transferred to next grade"]
+  F -- no --> R["Fails: repeats the grade"]
+  B --> N["Missing result: not issued"]
+  D --> G["Principal reviews the list<br/>and records exceptions with a reason"]
+  P --> G
+  T --> G
+  R --> G
+  N --> G
+  G --> H["Principal submits to the directorate"]
+  H --> I{"Directorate decision"}
+  I -- "return with a note" --> G
+  I -- approve --> J["Decisions frozen<br/>(database trigger)"]
+  J --> K["Principal sets sections and capacity<br/>for each grade of the next year"]
+  K --> L["Execute in one transaction:<br/>create next year and sections,<br/>balanced distribution, upcoming enrolments"]
+  L --> M(["Principal can move a student<br/>between sections of the same grade"])

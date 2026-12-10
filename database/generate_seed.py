@@ -512,6 +512,62 @@ sql.extend([x for x in submit_sql if not x.startswith("UPDATE result_sheets")])
 insert("result_corrections", ["result_id", "old_score", "new_score", "reason", "corrected_by", "corrected_at"], corr_rows)
 insert("notifications", ["user_id", "title", "body", "link", "created_at"], grade_notif)
 
+# ---------------- end-of-year results for the promotion demo (migration 020) ----------------
+# Schools 1 and 5 get the term results of BOTH terms for every subject (grade 12 excluded: it follows the baccalaureate),
+# so the principal can show the year results, the submission to the directorate and the promotion. Existing sheets are kept
+# (the Arabic draft of school 1 leaves some students "pending"). Separate RNG so the rest of the seed does not change.
+PROMO_SCHOOLS = (1, 5)
+prng = random.Random(2027)
+cls_info = {c[0]: (c[1], c[4]) for c in classes}           # class id -> (school, grade)
+sec_info = {sc[0]: cls_info[sc[1]] for sc in sections}     # section id -> (school, grade)
+existing_sheets = {(sheet_rows[i][1], sheet_rows[i][2]) for i in range(len(sheet_rows))}
+ability = {}
+for sec, enrs in section_enrollments.items():
+    if sec_info[sec][0] in PROMO_SCHOOLS:
+        for enr in enrs:
+            ability[enr] = prng.gauss(42, 6) if prng.random() < 0.09 else prng.gauss(71, 12)
+promo_sheets, promo_results = [], []
+first_promo_sheet = len(sheet_rows) + 1
+for ta in teaching:
+    school_id, grade = sec_info[ta[2]]
+    if school_id not in PROMO_SCHOOLS or grade == 12:
+        continue
+    for term in (1, 2):
+        if (ta[0], term) in existing_sheets:
+            continue
+        sheet_id = first_promo_sheet + len(promo_sheets)
+        promo_sheets.append((sheet_id, ta[0], term))
+        for enr in section_enrollments[ta[2]]:
+            result_id += 1
+            score = max(0, min(100, ability[enr] + prng.gauss(0, 9) + (2 if term == 2 else 0)))
+            promo_results.append((result_id, sheet_id, enr, round(score * 2) / 2))
+insert("result_sheets", ["id", "teaching_assignment_id", "term"], promo_sheets)
+insert("term_results", ["id", "sheet_id", "enrollment_id", "score"], promo_results)
+sql.append(f"""UPDATE result_sheets rs SET status = 'SUBMITTED', submitted_at = '{TODAY} 10:00+03',
+  submitted_by = COALESCE((SELECT u.id FROM users u JOIN employee_assignments ea ON ea.employee_id = u.employee_id
+                            JOIN teaching_assignments ta ON ta.employee_assignment_id = ea.id
+                           WHERE ta.id = rs.teaching_assignment_id LIMIT 1), 1)
+ WHERE rs.id BETWEEN {first_promo_sheet} AND {first_promo_sheet + len(promo_sheets) - 1};""")
+# a few weak students already repeated a grade in this stage (they are transferred, not repeated again, if they fail)
+weak = sorted((e for e, a in ability.items() if a < 50), key=lambda e: ability[e])[:5]
+if weak:
+    sql.append(f"UPDATE student_enrollments SET is_repeat = true WHERE id IN ({', '.join(map(str, weak))});")
+# grade 12 of school 5: official baccalaureate outcome (a few left empty to enter during the demo)
+bacc_rows = []
+for sec, enrs in section_enrollments.items():
+    if sec_info[sec] == (5, 12):
+        for k, enr in enumerate(enrs):
+            if k < 2:
+                continue
+            r = prng.random()
+            if r < 0.72:
+                bacc_rows.append((enr, "PASSED", None))
+            elif r < 0.88:
+                bacc_rows.append((enr, "SUPPLEMENTARY", "PASSED" if prng.random() < 0.5 else None))
+            else:
+                bacc_rows.append((enr, "FAILED", None))
+insert("promotion_inputs", ["enrollment_id", "bacc_result", "supplementary_result"], bacc_rows)
+
 # ---------------- messages & circulars (FR-MSG) ----------------
 ministry_user = 1
 msg_rows, rcpt_rows, msg_notif = [], [], []

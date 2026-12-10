@@ -5,6 +5,14 @@ erDiagram
   sections ||--o{ student_enrollments : section_id
   students ||--o{ student_enrollments : student_id
   classes ||--o{ sections : class_id
+  academic_years ||--o{ promotion_batches : academic_year_id
+  schools ||--o{ promotion_batches : school_id
+  academic_years |o--o{ promotion_batches : to_year_id
+  promotion_batches ||--o{ promotion_decisions : batch_id
+  student_enrollments ||--o{ promotion_decisions : enrollment_id
+  student_enrollments |o--o{ promotion_decisions : new_enrollment_id
+  students ||--o{ promotion_decisions : student_id
+  student_enrollments ||--o{ promotion_inputs : enrollment_id
   academic_years {
     bigint id PK
     varchar name
@@ -41,6 +49,7 @@ erDiagram
     date enrollment_date
     date withdrawal_date
     varchar status
+    boolean is_repeat
   }
   baccalaureate_results {
     bigint id PK
@@ -50,6 +59,41 @@ erDiagram
     numeric max_score
     bigint imported_by FK
     timestamptz imported_at
+  }
+  promotion_inputs {
+    bigint enrollment_id PK
+    varchar outcome_override
+    text override_reason
+    varchar bacc_result
+    varchar supplementary_result
+    bigint updated_by FK
+  }
+  promotion_batches {
+    bigint id PK
+    bigint school_id FK
+    bigint academic_year_id FK
+    varchar status
+    jsonb rules
+    jsonb plan
+    bigint submitted_by FK
+    timestamptz submitted_at
+    bigint reviewed_by FK
+    timestamptz reviewed_at
+    bigint executed_by FK
+    bigint to_year_id FK
+  }
+  promotion_decisions {
+    bigint id PK
+    bigint batch_id FK
+    bigint enrollment_id FK
+    bigint student_id FK
+    integer grade_level
+    varchar section_name
+    numeric year_average
+    integer failed_subjects
+    integer missing_subjects
+    bigint new_enrollment_id FK
+    bigint resolved_by FK
   }
   schools {
     bigint id PK

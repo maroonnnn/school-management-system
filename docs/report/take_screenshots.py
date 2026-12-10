@@ -116,6 +116,11 @@ def shots():
              steps="byText(d, 'button', 'المساعد الآلي').click(); await sleep(2500); byText(d, 'button', 'توليد برنامج مقترح').click(); await sleep(6000); const sp = d.querySelector('select[aria-label=\"معاينة شعبة\"]'); setValue(sp, sp.options[1].value); await sleep(1500);"),
         dict(name="23_face_enroll", user="principal1", path="/face-enroll", h=900, wait=7000, cam=True,
              steps=""),
+        dict(name="24_promotion_school", user="principal1", path="/promotion", h=1150, wait=8000,
+             steps="setValue(d.querySelector('select[aria-label=\"النتيجة\"]'), 'REPEAT'); await sleep(1200); d.querySelector('tbody button.btn-link').click(); await sleep(1200);"),
+        dict(name="25_promotion_directorate", user="directorate.admin", path="/promotion", h=620, wait=7000, steps=""),
+        dict(name="26_promotion_next_year", user="principal1", path="/promotion", h=1250, wait=9000,
+             steps="d.querySelector('.table-responsive').style.display = 'none'; [...d.querySelectorAll('.d-flex.flex-wrap.gap-2.mb-2, .small.text-secondary.mb-2')].forEach(e => e.style.display = 'none'); await sleep(1000);"),
         dict(name="20_faq", user="principal1", path="/faq", h=900, wait=6000,
              steps="byText(d, 'button', 'كيف أسمح للنائب').click(); await sleep(1200); byText(d, 'button', 'كيف أصحّح يوم حضور').click(); await sleep(1200);"),
     ]

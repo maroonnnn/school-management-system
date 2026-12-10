@@ -137,6 +137,49 @@ function SettingsPage() {
         </div>
       </div>
 
+      {(() => {
+        const pr = (valueOf("promotion_rules") as Record<string, unknown>) ?? {};
+        const setPr = (k: string, v: unknown) => setDraft("promotion_rules", { ...pr, [k]: v });
+        const w = (pr.term_weights as number[]) ?? [0.5, 0.5];
+        const num = (k: string, label: string, min: number, max: number, step = 1) => (
+          <div className="col-6 col-md-4" key={k}>
+            <label className="form-label small mb-0">{label}</label>
+            <input type="number" min={min} max={max} step={step} className="form-control form-control-sm" disabled={!canEdit}
+              value={Number(pr[k] ?? 0)} onChange={(e) => setPr(k, Number(e.target.value))} />
+          </div>
+        );
+        return (
+          <div className="card border-0 shadow-sm rounded-4 mb-3">
+            <div className="card-body">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <h2 className="h6 fw-bold mb-0">شروط النجاح والترفيع</h2>
+                {saveBtn("promotion_rules")}
+              </div>
+              <div className="row g-2">
+                {num("pass_mark", "علامة نجاح المادة", 0, 100)}
+                {num("min_average", "المعدل الأدنى للنجاح", 0, 100)}
+                {num("max_failed_subjects", "أقصى عدد مواد راسبة مع النجاح", 0, 20)}
+                {num("max_repeats_per_stage", "مرات الإعادة بالحلقة قبل النقل", 0, 5)}
+                {num("section_capacity", "طاقة الشعبة الافتراضية", 1, 60)}
+                <div className="col-6 col-md-4">
+                  <label className="form-label small mb-0">وزن الفصل الأول / الثاني</label>
+                  <div className="d-flex gap-1">
+                    {[0, 1].map((i) => <input key={i} type="number" min={0} max={1} step={0.05} className="form-control form-control-sm" disabled={!canEdit}
+                      value={w[i] ?? 0.5} onChange={(e) => setPr("term_weights", w.map((x, j) => (j === i ? Number(e.target.value) : x)))} aria-label={`وزن الفصل ${i + 1}`} />)}
+                  </div>
+                </div>
+                <div className="col-12">
+                  <label className="form-label small mb-0">صفوف بترفيع تلقائي (مفصولة بفواصل، مثلاً 1,2,3)</label>
+                  <input className="form-control form-control-sm" disabled={!canEdit} value={((pr.auto_promote_grades as number[]) ?? []).join(",")}
+                    onChange={(e) => setPr("auto_promote_grades", e.target.value.split(",").map((x) => Number(x.trim())).filter((x) => Number.isInteger(x) && x > 0))} />
+                </div>
+              </div>
+              <p className="small text-secondary mt-2 mb-0">القيم الحالية مثال؛ تُضبط حسب تعليمات وزارة التربية لكل عام. صف البكالوريا لا يتبع هذه الشروط بل نتيجة الشهادة الثانوية (مع الدورة التكميلية).</p>
+            </div>
+          </div>
+        );
+      })()}
+
       {([
         ["school_performance_weights", "أوزان مؤشر أداء المدرسة", [["attendance", "الحضور"], ["quota", "إنجاز النصاب"], ["requests", "سرعة معالجة الطلبات"], ["results", "مستوى المحصّلات"]]],
         ["school_need_weights", "أوزان مؤشر الاحتياج المركّب", [["shortage", "نقص الكادر"], ["absence", "الغياب"], ["overdue", "الطلبات المتأخرة"], ["decline", "تراجع النتائج"]]],

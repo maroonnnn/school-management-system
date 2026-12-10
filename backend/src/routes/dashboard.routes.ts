@@ -55,6 +55,7 @@ router.get(
            JOIN classes c ON c.id = sc.class_id JOIN schools s ON s.id = c.school_id
            WHERE ${scope} AND se.status = 'ACTIVE')::int AS students,
          (SELECT COUNT(*) FROM sections sc JOIN classes c ON c.id = sc.class_id JOIN schools s ON s.id = c.school_id
+           JOIN academic_years ay ON ay.id = c.academic_year_id AND ay.is_current
            WHERE ${scope})::int AS sections`,
       params
     );

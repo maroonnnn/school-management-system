@@ -355,7 +355,7 @@ router.delete(
 );
 
 // ---------------------------------------------------------------- FR-SCH-04/05: settings (directorate / ministry)
-const EDITABLE_SETTINGS = ["permanent_quota_rules", "contract_lesson_rate", "lesson_duration_minutes", "late_tolerance_minutes", "period_times",
+const EDITABLE_SETTINGS = ["promotion_rules", "permanent_quota_rules", "contract_lesson_rate", "lesson_duration_minutes", "late_tolerance_minutes", "period_times",
   "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights", "grade_importance", "scholarship_top_count"];
 
 const WEIGHT_KEYS: Record<string, string[]> = {
@@ -415,6 +415,14 @@ function validateSetting(key: string, value: unknown) {
     const v = value as Record<string, unknown>;
     if (typeof v !== "object" || v === null) bad();
     for (let g = 1; g <= 12; g++) if (typeof v[String(g)] !== "number" || (v[String(g)] as number) < 0 || (v[String(g)] as number) > 1) bad();
+  } else if (key === "promotion_rules") {
+    const v = value as Record<string, unknown>;
+    if (typeof v !== "object" || v === null) bad();
+    const n = (k: string, lo: number, hi: number) => typeof v[k] === "number" && (v[k] as number) >= lo && (v[k] as number) <= hi;
+    if (!n("pass_mark", 0, 100) || !n("min_average", 0, 100) || !n("max_failed_subjects", 0, 20) || !n("max_repeats_per_stage", 0, 5) || !n("section_capacity", 1, 60)) bad();
+    const w = v.term_weights;
+    if (!Array.isArray(w) || w.length !== 2 || w.some((x) => typeof x !== "number" || x < 0) || (w[0] as number) + (w[1] as number) <= 0) bad();
+    if (!Array.isArray(v.auto_promote_grades) || (v.auto_promote_grades as unknown[]).some((g) => !Number.isInteger(g) || (g as number) < 1 || (g as number) > 11)) bad();
   } else if (key === "face_match_threshold") {
     if (typeof value !== "number" || value < 0.2 || value > 0.9) throw new HttpError(400, "حد التطابق بين 0.2 و 0.9");
   } else if (key === "period_times") {
