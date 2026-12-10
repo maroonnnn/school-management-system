@@ -463,20 +463,21 @@ async function main() {
       const st = [
         ["أ", "مدير المدرسة", "principal1", "تصنيف الحضور وأسبابه، واقتراح تصحيح", "FaPersonChalkboard"],
         ["أ", "جهاز الحضور", "من الجوال", "مسح وجه معلم، أو الإدخال اليدوي إن تعذّرت الكاميرا", "FaCamera"],
+        ["ب", "المساعد الآلي", "principal1", "توليد مسودة برنامج ومعاينة شعبة قبل الاعتماد", "FaWandMagicSparkles"],
         ["ب", "المديرية", "directorate.admin", "أولوية الطلبات وتعليلها، وتحويل طلب لدائرة", "FaBuildingColumns"],
-        ["ب", "الوزارة", "ministry.admin", "لوحة المؤشرات والتنبيهات والمراسلات", "FaLandmark"],
+        ["ب", "الوزارة", "ministry.admin", "مؤشرات المديريات المجمّعة والمراسلات", "FaLandmark"],
       ];
-      const w = 2.9, gap = 0.177;
-      for (let i = 0; i < 4; i++) {
-        const x = rx(i, 4, w, gap);
+      const w = 2.3, gap = 0.16;
+      for (let i = 0; i < 5; i++) {
+        const x = rx(i, 5, w, gap);
         card(slide, x, 1.75, w, 4.1);
         slide.addShape(SHAPE.roundRect, { x: x + 0.2, y: 1.95, w: 0.7, h: 0.7, rectRadius: 0.35, fill: { color: st[i][0] === "أ" ? GREEN : "8A6D1F" }, line: { color: GREEN, width: 0 } });
         T(slide, st[i][0], x + 0.2, 1.95, 0.7, 0.7, { size: 24, bold: true, color: WHITE, align: "center", valign: "middle" });
-        await circ(slide, x + w - 0.8, 2.3, 0.95, i % 2 ? GREEN2 : GREEN, st[i][4]);
-        T(slide, st[i][1], x + 0.2, 3.1, w - 0.4, 0.45, { size: 22, bold: true, color: GREEN });
+        await circ(slide, x + w - 0.7, 2.3, 0.85, i % 2 ? GREEN2 : GREEN, st[i][4]);
+        T(slide, st[i][1], x + 0.2, 3.1, w - 0.4, 0.45, { size: 18, bold: true, color: GREEN });
         slide.addShape(SHAPE.roundRect, { x: x + 0.2, y: 3.7, w: w - 0.4, h: 0.45, rectRadius: 0.08, fill: { color: TINT }, line: { color: LINE, width: 1 } });
-        T(slide, st[i][2], x + 0.2, 3.7, w - 0.4, 0.45, { size: 14, bold: true, color: GREEN2, align: "center", valign: "middle", extra: { rtlMode: false } });
-        T(slide, st[i][3], x + 0.2, 4.35, w - 0.4, 1.9, { size: 16, color: INK });
+        T(slide, st[i][2], x + 0.2, 3.7, w - 0.4, 0.45, { size: 12, bold: true, color: GREEN2, align: "center", valign: "middle", extra: { rtlMode: false } });
+        T(slide, st[i][3], x + 0.2, 4.35, w - 0.4, 1.9, { size: 14, color: INK });
       }
       card(slide, 0.6, 6.05, 12.13, 0.8, { fill: "FFF4E0", line: "EAD3A0", shadow: false });
       T(slide, "كلمة سر كل الحسابات التجريبية", 7.3, 6.05, 5.2, 0.8, { size: 16, bold: true, color: "8A5A0A", valign: "middle" });

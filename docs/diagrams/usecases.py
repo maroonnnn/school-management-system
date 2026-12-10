@@ -36,12 +36,12 @@ FIGURES = {
     ],
     "fig_use_case_school_management": [
         ("School principal", [
-            "Manage staff, students|and timetables", "Review attendance, approve corrections,|enter manual attendance and outages", "Enrol faces and run|the attendance kiosk",
+            "Manage staff, students|and timetables", "Review attendance, approve|corrections, enter manual|attendance and outages", "Enrol faces and run|the attendance kiosk",
             "Approve monthly|teacher reports", "Submit school requests and|write to the directorate", "Receive or return teachers'|question papers",
             "Delegate the deputy|to act in his place", "View school indicators|and anomaly alerts"]),
         ("Deputy principal", [
             "Manage students and|timetables", "Propose attendance|corrections", "Run the attendance kiosk",
-            "Enter manual attendance and outages,|submit requests (when delegated)"]),
+            "Enter manual attendance|and outages, submit requests|(when delegated)"]),
     ],
     "fig_use_case_school_users": [
         ("Teacher", [

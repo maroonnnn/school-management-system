@@ -7,16 +7,25 @@ sequenceDiagram
   Note over K,A: Before the outage (online)
   K->>A: GET /face/challenges (150 signed challenges, valid 72 h)
   A-->>K: signed two-step challenges
-  K->>I: store the challenge pool and the kiosk session
+  K->>I: store the challenge pool, the kiosk session and the face models
   Note over K,I: During the outage (no internet)
-  K->>K: capture 11 frames with a pooled challenge
-  K->>I: store the capture encrypted (AES-GCM) with its original time
+  alt Face models cached on the device
+    K->>K: detect the face and head turns, compute the embedding with a pooled challenge
+    K->>I: store the embedding and liveness summary encrypted (AES-GCM) with the original time
+  else Models not cached
+    K->>K: capture 11 frames with a pooled challenge
+    K->>I: store the frames encrypted (AES-GCM) with the original time
+  end
   K-->>K: saved, it will be verified when the connection returns
   Note over K,D: When the connection returns
   K->>A: POST /face/sync (up to 5 captures, device time)
   A->>A: check signature, validity window, single use, clock drift
-  A->>F: POST /process (frames, challenge, layout)
-  F-->>A: embedding and liveness result
+  alt Embedding received
+    A->>A: validate the vector and the liveness summary
+  else Frames received
+    A->>F: POST /process (frames, challenge, layout)
+    F-->>A: embedding and liveness result
+  end
   A->>D: match with the encrypted vectors of this school
   alt verified and no flag
     A->>D: insert the attendance event with the original capture time

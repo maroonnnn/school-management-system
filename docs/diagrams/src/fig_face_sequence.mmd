@@ -7,15 +7,22 @@ sequenceDiagram
   K->>A: GET /face/challenge
   A-->>K: random two-step head-turn sequence (e.g. right then left), signed token (90 s)
   S->>K: stands in front of the camera
-  K->>K: capture 3 frontal frames, then 4 frames for each turn (11 frames)
-  K->>A: POST /face/check (frames, challenge token)
-  A->>A: verify token and kiosk user
-  A->>F: POST /process (frames, challenge)
-  F->>F: single face, same person, turns in the requested directions and order (liveness)
-  F-->>A: embedding vector (128 values)
-  Note over F: images discarded immediately
+  alt Browser mode (used on the cloud deployment)
+    K->>K: detect the face and the head turns on the device, compute the 128-value embedding
+    Note over K: no image leaves the device
+    K->>A: POST /face/check (embedding, liveness summary, challenge token)
+    A->>A: verify token and kiosk user, check the vector and the liveness summary
+  else Face service mode
+    K->>K: capture 3 frontal frames, then 4 frames for each turn (11 frames)
+    K->>A: POST /face/check (frames, challenge token)
+    A->>A: verify token and kiosk user
+    A->>F: POST /process (frames, challenge)
+    F->>F: single face, same person, turns in the requested directions and order (liveness)
+    F-->>A: embedding vector (128 values)
+    Note over F: images discarded immediately
+  end
   A->>D: load encrypted embeddings of this school
   D-->>A: AES-256-GCM ciphertexts
-  A->>A: decrypt, cosine similarity, single threshold
+  A->>A: decrypt, compare with the single threshold
   A->>D: insert attendance event (IN or OUT by last movement), match score
   A-->>K: employee name, event type, time

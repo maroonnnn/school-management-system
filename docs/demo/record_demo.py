@@ -39,17 +39,51 @@ def step(name, fn):
     pause()
 
 
-def goto(page, path, wait=1.6):
+def smooth_scroll(page, y):
+    """Scrolls gradually (like a person) instead of jumping."""
+    if DRY:
+        page.mouse.wheel(0, y)
+        return
+    n = max(1, abs(int(y)) // 40)
+    for _ in range(n):
+        page.mouse.wheel(0, y / n)
+        time.sleep(0.04)
+
+
+def tour_page(page):
+    """After a page loads: read down it slowly, then back to the top, if it is longer than the window."""
+    try:
+        extra = page.evaluate("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight")
+    except Exception:
+        return
+    if extra < 150:
+        return
+    down = min(int(extra), 900)
+    pause(0.8)
+    smooth_scroll(page, down)
+    pause(1.6)
+    smooth_scroll(page, -down)
+    pause(0.8)
+
+
+def goto(page, path, wait=1.6, tour=True):
     page.goto(BASE + path)
     page.wait_for_load_state("networkidle")
     pause(wait)
+    if tour and path not in ("/login", "/welcome", "/"):
+        tour_page(page)
 
 
 def login(page, user):
     page.evaluate("sessionStorage.clear()")
     goto(page, "/login", 0.8)
-    page.locator("input").nth(0).fill(user)
-    page.locator("input").nth(1).fill(PASSWORD)
+    # typed letter by letter so the viewer sees the sign-in (the password shows as dots)
+    page.locator("input").nth(0).click()
+    page.keyboard.type(user, delay=0 if DRY else 90)
+    pause(0.4)
+    page.locator("input").nth(1).click()
+    page.keyboard.type(PASSWORD, delay=0 if DRY else 70)
+    pause(0.6)
     page.keyboard.press("Enter")
     page.wait_for_url(lambda u: not u.endswith("/login"), timeout=15000)
     page.wait_for_load_state("networkidle")
@@ -111,8 +145,8 @@ def open_request(page, *statuses):
 
 
 def scroll(page, y):
-    page.mouse.wheel(0, y)
-    pause(0.8)
+    smooth_scroll(page, y)
+    pause(1.0)
 
 
 def select_by_index(page, locator, idx):
@@ -328,8 +362,7 @@ def main():
         page = ctx.new_page()
         page.set_default_timeout(6000)
         try:
-            goto(page, "/welcome", 1.5)
-            goto(page, "/login", 0.8)
+            goto(page, "/welcome", 3)   # login() below opens /login itself: no second, identical login screen
             run(page)
         finally:
             ctx.close()

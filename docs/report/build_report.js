@@ -11,7 +11,7 @@ const {
 } = require("docx");
 
 const FIG_DIR = path.resolve(__dirname, "..", "diagrams", "out");
-const OUT = path.resolve(__dirname, "Final_Year_Project_Report.docx");
+const OUT = path.resolve(__dirname, process.env.CLEAN === "1" ? "Final_Year_Project_Report_Supervisor.docx" : "Final_Year_Project_Report.docx");
 const FONT = "Times New Roman";
 const TEXT_WIDTH = 9355; // A4 11906 - 1417 (25 mm) - 1134 (20 mm)
 const MAX_IMG_W = 620, MAX_IMG_H = 560; // px at 96 dpi (about 164 x 148 mm)
@@ -22,14 +22,16 @@ let chapter = 0, section = 0, subsection = 0, figN = 0, tblN = 0, appendixN = 0;
 
 const run = (text, o = {}) => new TextRun({ text, font: FONT, size: 24, ...o });
 /** Splits "text [TODO: x] text" into normal and highlighted runs. */
+const CLEAN = process.env.CLEAN === "1"; // CLEAN=1: version for the supervisor, without the yellow author notes
 function runs(text, o = {}) {
+  if (CLEAN) text = text.replace(/\[TODO:[^\]]*\]\.?\s*/g, "");
   return text.split(/(\[TODO:[^\]]*\])/).filter(Boolean).map((t) =>
     t.startsWith("[TODO:") ? run(t, { highlight: "yellow", ...o }) : run(t, o));
 }
 const P = (text, o = {}) => body.push(new Paragraph({
   alignment: AlignmentType.JUSTIFIED, spacing: { line: 480, after: 240 }, children: runs(text), ...o,
 }));
-const TODO = (text) => P(`[TODO: ${text}]`);
+const TODO = (text) => { if (!CLEAN) P(`[TODO: ${text}]`); };
 const B = (items) => items.forEach((t) => body.push(new Paragraph({
   numbering: { reference: "bullets", level: 0 }, alignment: AlignmentType.JUSTIFIED, spacing: { line: 360, after: 120 }, children: runs(t),
 })));
