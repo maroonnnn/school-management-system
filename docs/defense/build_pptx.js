@@ -88,9 +88,10 @@ async function main() {
       T(slide, s.title, 1.0, 3.3, 11.33, 1.3, { size: id === 1 ? 46 : 50, bold: true, color: WHITE, align: "center", valign: "middle" });
       T(slide, s.sub, 1.0, 4.6, 11.33, 0.6, { size: 22, color: GOLD2, align: "center" });
       if (id === 1) {
-        slide.addShape(SHAPE.roundRect, { x: 2.4, y: 5.55, w: 8.5, h: 1.3, rectRadius: 0.15, fill: { color: WHITE, transparency: 88 }, line: { color: GOLD2, width: 1 } });
-        T(slide, "إعداد: [الاسم الأول]  ·  [الاسم الثاني]", 2.4, 5.7, 8.5, 0.5, { size: 20, bold: true, color: WHITE, align: "center" });
-        T(slide, "بإشراف: [اسم المشرف]  ·  مشروع التخرج 2026", 2.4, 6.25, 8.5, 0.45, { size: 16, color: "CFE0D8", align: "center" });
+        slide.addShape(SHAPE.roundRect, { x: 2.0, y: 5.4, w: 9.3, h: 1.65, rectRadius: 0.15, fill: { color: WHITE, transparency: 88 }, line: { color: GOLD2, width: 1 } });
+        T(slide, "إعداد: عبد الرحمن بوبس و لِيلاس دسوقي", 2.0, 5.5, 9.3, 0.5, { size: 20, bold: true, color: WHITE, align: "center" });
+        T(slide, "بإشراف: الدكتور مصطفى دقاق والمهندس فارس دادوش", 2.0, 6.0, 9.3, 0.45, { size: 16, color: "CFE0D8", align: "center" });
+        T(slide, "مشروع التخرج 2026", 2.0, 6.45, 9.3, 0.4, { size: 14, color: GOLD2, align: "center" });
       }
     }
 
