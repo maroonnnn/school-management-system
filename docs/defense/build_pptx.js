@@ -575,7 +575,7 @@ async function main() {
     slide.addNotes(`[${spk[s.speaker]} — ${s.min} د]\n` + s.script.join("\n\n"));
   }
 
-  const OUT = path.join(__dirname, "Defense_Presentation.pptx");
+  const OUT = path.join(__dirname, "Defense_Presentation_generated.pptx");
   await pres.writeFile({ fileName: OUT });
   // pptxgenjs drops rtl="1" on some paragraphs; add it to every right-aligned paragraph.
   const zip = await JSZip.loadAsync(fs.readFileSync(OUT));
