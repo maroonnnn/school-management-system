@@ -196,8 +196,8 @@ def directorate(page):
     step("open request 1", lambda: open_request(page, "قيد المراجعة", "تم التقديم"))
     step("request comment", lambda: (page.get_by_placeholder("أضف تعليقاً...").fill("نعمل على تأمين البديل هذا الأسبوع"), click(page, "إرسال", exact=True), pause(1.2)))
     step("request return", lambda: (click(page, "إعادة للتوضيح"), pause(1.5)))
-    step("open submitted request", lambda: open_request(page, "تم التقديم"))
-    step("request review", lambda: (click(page, "بدء المراجعة"), pause(1.3)))
+    step("open submitted request", lambda: open_request(page, "تم التقديم", "قيد المراجعة"))
+    step("request review", lambda: (click(page, "بدء المراجعة"), pause(1.3)) if page.get_by_role("button", name="بدء المراجعة").count() else None)
     step("request approve", lambda: (click(page, "قبول", exact=True), pause(1.3)))
     step("request referral to a department", lambda: (pick(page, "تحويل إلى قسم", "الأبنية"), click(page, "تحويل", exact=True), pause(1.5)))
     step("request start", lambda: (click(page, "بدء التنفيذ"), pause(1.3)))
@@ -285,6 +285,16 @@ def principal(page):
     goto(page, "/face-enroll")
     goto(page, "/grades")
     step("principal grades", lambda: (page.locator(".list-group-item, tbody tr").first.click(), pause(1.8), scroll(page, 400)))
+    goto(page, "/promotion")
+    step("promotion: repeating students", lambda: (
+        page.locator("select[aria-label='النتيجة']").select_option("REPEAT"), pause(2),
+        page.locator("tbody button.btn-link").first.click(), pause(3), scroll(page, 400)))
+    step("promotion: exception with a reason", lambda: (
+        scroll(page, -400), click(page, "استثناء", exact=True), pause(0.8), pick(page, "النتيجة المعتمدة", "معلّق"),
+        fill(page, "سبب الاستثناء", "غياب بعذر طبي عن امتحان الفصل الثاني"), click(page, "حفظ", exact=True), pause(2)))
+    step("promotion: submit to the directorate", lambda: (
+        page.locator("select[aria-label='النتيجة']").select_option(""), pause(1.2),
+        click(page, "اعتماد النتائج وإرسالها للمديرية"), pause(2.5), scroll(page, -2000), pause(1.5)))
     goto(page, "/requests")
     step("create request", lambda: (
         click(page, "طلب جديد"), pause(0.6), fill(page, "العنوان", "نقص مدرس رياضيات للبكالوريا"),
@@ -305,6 +315,25 @@ def principal(page):
     goto(page, "/settings")
     goto(page, "/faq")
     step("principal help page", lambda: (click(page, "كيف أسمح للنائب"), pause(1.5), click(page, "الحضور", exact=True), pause(1.5)))
+
+
+def promotion_flow(page):
+    """After the principal submitted the year results: the directorate approves, the principal promotes, the ministry sees totals."""
+    login(page, "directorate.admin")
+    goto(page, "/promotion", tour=False)
+    step("promotion: directorate reviews the school", lambda: (pause(2), click(page, "مراجعة واعتماد"), pause(2.5), scroll(page, 500), scroll(page, -500)))
+    step("promotion: directorate approves", lambda: (click(page, "اعتماد", exact=True), pause(2.5)))
+    login(page, "principal1")
+    goto(page, "/promotion", tour=False)
+    step("promotion: plan of the next year", lambda: (
+        page.get_by_text("تجهيز شعب السنة القادمة").first.scroll_into_view_if_needed(), pause(3)))
+    step("promotion: execute", lambda: (click(page, "تنفيذ الترفيع"), pause(4), scroll(page, -3000), pause(2)))
+    step("promotion: next-year sections and moving a student", lambda: (
+        page.get_by_text("شعب السنة").first.scroll_into_view_if_needed(), pause(2.5),
+        page.locator("select[aria-label^='نقل']").nth(3).select_option(index=1), pause(2.5), scroll(page, 600)))
+    login(page, "ministry.admin")
+    goto(page, "/promotion", tour=False)
+    step("promotion: ministry totals", lambda: pause(3))
 
 
 def teacher(page):
@@ -348,6 +377,7 @@ def run(page):
     department_head(page)
     teacher(page)      # before the principal, so the principal receives the paper the teacher just sent
     principal(page)
+    promotion_flow(page)
     supervisor(page)
 
 

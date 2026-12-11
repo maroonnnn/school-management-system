@@ -24,23 +24,23 @@ FIGURES = {
     "fig_use_case_ministry": [
         ("Ministry administrator", [
             "Browse the directorates and|their aggregated indicators", "Create directorate accounts|with a job title", "Review and decide on|directorate requests",
-            "Send circulars to the|directorates, track delivery", "Export the central report|with filters (Excel, PDF)", "Configure system settings"]),
+            "Send circulars to the|directorates, track delivery", "View aggregated year results|(pass and fail rates)", "Export the central report|with filters (Excel, PDF)", "Configure system settings"]),
     ],
     "fig_use_case_directorate": [
         ("Director / deputy director", [
             "Create school accounts|(principal, deputy,|supervisor, teacher)", "Manage the schools and|open them (staff, attendance,|results: read only)", "Review school requests and|refer them to a department",
             "Send requests to|the ministry", "Forward circulars and|write to the schools", "Record the first baccalaureate|student of each school",
-            "View indicators, school ranking|and anomaly alerts", "Configure settings and|export reports"]),
+            "Approve or return the schools'|year results (promotion)", "View indicators, school ranking|and anomaly alerts", "Configure settings and|export reports"]),
         ("Head of a department", [
             "Handle the requests referred|to the department", "Planning: indicators, central|report and analytics", "Administrative affairs: teacher|and school reports"]),
     ],
     "fig_use_case_school_management": [
         ("School principal", [
             "Manage staff, students|and timetables", "Review attendance, approve|corrections, enter manual|attendance and outages", "Enrol faces and run|the attendance kiosk",
-            "Approve monthly|teacher reports", "Submit school requests and|write to the directorate", "Receive or return teachers'|question papers",
+            "Approve monthly|teacher reports", "Review year results, record|exceptions, run the promotion", "Submit school requests and|write to the directorate", "Receive or return teachers'|question papers",
             "Delegate the deputy|to act in his place", "View school indicators|and anomaly alerts"]),
         ("Deputy principal", [
-            "Manage students and|timetables", "Propose attendance|corrections", "Run the attendance kiosk",
+            "Manage students and|timetables", "Propose attendance|corrections", "View year results|(read only)", "Run the attendance kiosk",
             "Enter manual attendance|and outages, submit requests|(when delegated)"]),
     ],
     "fig_use_case_school_users": [

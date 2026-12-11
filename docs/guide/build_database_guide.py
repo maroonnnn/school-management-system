@@ -105,7 +105,7 @@ parts.append(f"""
 groups = [
     ("1", "الهيكل التنظيمي والحسابات", "ministries, directorates, schools, roles, users", "الوزارة ← المديريات ← المدارس، والمستخدمون وأدوارهم"),
     ("2", "الموظفون والتعيينات", "employees, employee_assignments, teacher_profiles, school_deputy_authorizations, teacher_unavailability", "الكادر، تعيين كل موظف بمدرسته، ملف المعلم، تفويض النائب، أيام عدم توفر المعلم"),
-    ("3", "الصفوف والطلاب", "academic_years, classes, sections, students, student_enrollments, baccalaureate_results", "السنة الدراسية، الصفوف والشعب، الطلاب وتسجيلهم، نتائج البكالوريا"),
+    ("3", "الصفوف والطلاب", "academic_years, classes, sections, students, student_enrollments, baccalaureate_results, promotion_inputs, promotion_batches, promotion_decisions", "السنة الدراسية، الصفوف والشعب، الطلاب وتسجيلهم، نتائج البكالوريا، والترفيع (استثناءات المدير، ملف المدرسة، قرار كل طالب)"),
     ("4", "المواد والجداول", "subjects, teaching_assignments, timetables, timetable_periods", "المواد، من يدرّس ماذا لأي شعبة، وبرنامج الحصص"),
     ("5", "الحضور والوجه", "attendance_events, face_embeddings, attendance_corrections, power_outages, offline_captures", "أحداث الدخول والخروج، متجهات الوجه المشفّرة، التصحيحات، الانقطاعات، اللقطات المعلّقة"),
     ("6", "الإجازات والحصص والتقارير", "employee_leaves, lesson_executions, report_approvals", "الإجازات، تصحيح حالة حصة، واعتماد التقرير الشهري"),
@@ -148,9 +148,12 @@ erds = [
     ("erd_3_classes_students", "المجموعة 3: الصفوف والشعب والطلاب", [
         ("academic_years", "السنة الدراسية (سنة واحدة حالية)."),
         ("classes / sections", "الصف بمدرسة لسنة معينة، وتحته شعب. للحلقة الثالثة للشعبة فرع (علمي، أدبي، تجاري، صناعي)."),
-        ("students / student_enrollments", "الطالب، وتسجيله بشعبة بسنة معينة."),
+        ("students / student_enrollments", "الطالب، وتسجيله بشعبة بسنة معينة. حالة التسجيل <code>UPCOMING</code> لسنة قادمة بعد الترفيع، وعمود <code>is_repeat</code> للمعيد؛ وtrigger يمنع تسجيل الطالب مرتين بنفس السنة وتجاوز طاقة الشعبة."),
         ("baccalaureate_results", "المجموع الذي تسجّله المديرية للطالب الأول لمنحة الأوائل."),
-    ], "الصف لازم يطابق حلقة المدرسة (trigger)، والفرع إلزامي للحلقة 3 وممنوع لغيرها."),
+        ("promotion_inputs", "ما يدخله المدير للطالب: استثناء بالنتيجة مع سبب إلزامي، ونتيجة البكالوريا والدورة التكميلية."),
+        ("promotion_batches", "ملف نتائج مدرسة لسنة واحدة: الحالة (أُرسل، اعتُمد، أُعيد، نُفّذ)، الشروط والخطة المحفوظة، وملاحظة المديرية. ملف واحد لكل مدرسة وسنة."),
+        ("promotion_decisions", "لقطة قرار كل طالب عند الإرسال: المعدل، المواد الراسبة، المقترح الآلي، النتيجة النهائية، الاستثناء وسببه. trigger يجمّدها بعد الاعتماد."),
+    ], "الصف لازم يطابق حلقة المدرسة (trigger)، والفرع إلزامي للحلقة 3 وممنوع لغيرها. وبعد الترفيع القرارات المعتمدة ما بتتعدّل (trigger)."),
     ("erd_4_teaching_timetables", "المجموعة 4: المواد والتكليفات والجداول", [
         ("subjects", "المواد."),
         ("teaching_assignments", "تكليف: معلم (عبر تعيينه) يدرّس مادة لشعبة بعدد حصص أسبوعي."),

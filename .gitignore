@@ -7,3 +7,6 @@ dist/
 ~$*
 docs/demo/raw/
 docs/demo/demo.mp4
+
+# generated bundle of files for the project partner
+docs/for_partner/

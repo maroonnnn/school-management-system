@@ -81,7 +81,7 @@ async function main() {
     const slide = pres.addSlide();
     const id = s.id;
 
-    if (id === 1 || id === 20) {
+    if (id === 1 || id === 22) {
       slide.background = { data: bgDark };
       slide.addShape(SHAPE.ellipse, { x: 5.42, y: 0.55, w: 2.5, h: 2.5, fill: { color: GREEN }, line: { color: GOLD, width: 3 } });
       slide.addImage({ path: abs("emblem.png"), x: 5.57, y: 0.7, w: 2.2, h: 2.2, rounding: true });
@@ -164,6 +164,31 @@ async function main() {
     }
 
     else if (id === 5) {
+      await frame(slide, s, "حالات الاستخدام");
+      const roles = [
+        ["FaLandmark", "الوزارة", GREEN, WHITE, ["مؤشرات المديريات المجمّعة", "إنشاء حسابات المديريات بمسمّى", "البتّ بطلبات المديريات", "تعاميم وتتبع الاستلام", "نسب النجاح والرسوب مجمّعة"]],
+        ["FaBuildingColumns", "المديرية", GREEN2, WHITE, ["إنشاء حسابات المدارس", "مراجعة الطلبات وتحويلها لدائرة", "اعتماد نتائج الترفيع", "مؤشرات وتنبيهات وترتيب المدارس", "إحالة التعاميم للمدارس"]],
+        ["FaSchool", "المدرسة", GREEN3, WHITE, ["الكادر والطلاب والجداول", "الحضور بالوجه والتصحيحات", "مراجعة النتائج وتنفيذ الترفيع", "الطلبات والمراسلات", "النائب بتفويض، والموجّه يصحّح"]],
+        ["FaChalkboardUser", "المعلم", GOLD, GREEN, ["جدوله ونصابه وحضوره", "إدخال المحصّلات ورفعها", "إرسال نماذج الأسئلة للمدير"]],
+      ];
+      for (let i = 0; i < 4; i++) {
+        const [ic, name, col, fg, items] = roles[i];
+        const w = 2.9, x = rx(i, 4, w, 0.17), y = 1.75;
+        card(slide, x, y, w, 4.35);
+        slide.addShape(SHAPE.roundRect, { x, y, w, h: 1.05, rectRadius: 0.12, fill: { color: col }, line: { color: col, width: 0 } });
+        slide.addImage({ data: await icon(ic, fg), x: x + w - 0.85, y: y + 0.27, w: 0.5, h: 0.5 });
+        T(slide, name, x + 0.2, y + 0.25, w - 1.25, 0.55, { size: 22, bold: true, color: fg, valign: "middle" });
+        for (let j = 0; j < items.length; j++) {
+          const yy = y + 1.25 + j * 0.61;
+          slide.addShape(SHAPE.ellipse, { x: x + w - 0.3, y: yy + 0.13, w: 0.12, h: 0.12, fill: { color: GOLD }, line: { color: GOLD, width: 0 } });
+          T(slide, items[j], x + 0.15, yy, w - 0.6, 0.55, { size: 13.5, color: INK, valign: "middle" });
+        }
+      }
+      card(slide, 0.6, 6.3, 12.13, 0.7, { fill: TINT });
+      T(slide, "كل دور يرى نطاقه فقط، والوزارة بلا أسماء أفراد، وكل اطلاع مهم مسجّل بسجل التدقيق.", 0.8, 6.33, 11.7, 0.64, { size: 15, color: INK, valign: "middle" });
+    }
+
+    else if (id === 6) {
       await frame(slide, s, "البنية التقنية");
       const box = async (x, y, w, h, ic, title, sub, fill, tcol = WHITE) => {
         slide.addShape(SHAPE.roundRect, { x, y, w, h, rectRadius: 0.15, fill: { color: fill }, line: { color: fill, width: 0 }, shadow: sh() });
@@ -187,7 +212,7 @@ async function main() {
       T(slide, "الخادم الرئيسي يتعامل مع خدمة الوجه كخدمة منفصلة، ويقبل أيضاً المتجه المحسوب بالمتصفح.", 0.8, 5.25, 3.3, 1.3, { size: 14, color: INK });
     }
 
-    else if (id === 6) {
+    else if (id === 7) {
       await frame(slide, s, "قاعدة البيانات والأمان");
       const stats = [["46", "جدولاً"], ["19", "ملف ترحيل موثّق"], ["30", "دقيقة جلسة منزلقة"], ["5", "محاولات ثم قفل"]];
       for (let i = 0; i < 4; i++) {
@@ -212,7 +237,7 @@ async function main() {
       }
     }
 
-    else if (id === 7) {
+    else if (id === 8) {
       await frame(slide, s, "الحضور بالوجه");
       const steps = [
         ["FaCamera", "التقاط", "لقطات أمامية من الكاميرا"],
@@ -238,7 +263,7 @@ async function main() {
       T(slide, "المدير يسجّل الوجه مرة واحدة، ويعمل جهاز الحضور بعدها تلقائياً. الاختبار الوظيفي نجح على الجوال، ومعايرة الدقة كمّياً من العمل المستقبلي.", 0.85, 6.18, 11.6, 0.6, { size: 14, color: INK, valign: "middle" });
     }
 
-    else if (id === 8) {
+    else if (id === 9) {
       await frame(slide, s, "الحضور دون اتصال");
       const steps = [
         ["FaPlugCircleXmark", "انقطاع الاتصال", "الجوال مثبّت كتطبيق PWA وفيه حزمة تحدّيات موقّعة"],
@@ -265,7 +290,7 @@ async function main() {
       }
     }
 
-    else if (id === 9) {
+    else if (id === 10) {
       await frame(slide, s, "الجداول والنصاب");
       shot(slide, "../report/screenshots/04_attendance.png", 0.5, 1.7, 5.6, 5.1, 2200, 2000);
       T(slide, "تصنيف الحضور اليومي", 6.4, 1.65, 6.33, 0.4, { size: 20, bold: true, color: GREEN });
@@ -284,7 +309,7 @@ async function main() {
       T(slide, "الوكيل: نصابه ساعات تكليفه، وقد يغطيها في أكثر من مدرسة. والشرائح من الإعدادات لا من الكود.", 6.6, 6.0, 5.95, 0.75, { size: 14, color: INK, valign: "middle" });
     }
 
-    else if (id === 10) {
+    else if (id === 11) {
       await frame(slide, s, "المساعد الآلي");
       shot(slide, "../report/screenshots/21_timetable_assistant_crop.png", 0.5, 1.65, 4.6, 5.2, 1595, 1875);
       T(slide, "ثلاثة أنماط للتوليد", 5.4, 1.65, 7.33, 0.4, { size: 20, bold: true, color: GREEN });
@@ -308,7 +333,7 @@ async function main() {
       }
     }
 
-    else if (id === 11) {
+    else if (id === 12) {
       await frame(slide, s, "الطلبات الإدارية");
       const st = [
         ["FaPaperPlane", "تقديم", "المدرسة ترفع الطلب"],
@@ -341,7 +366,7 @@ async function main() {
       }
     }
 
-    else if (id === 12) {
+    else if (id === 13) {
       await frame(slide, s, "خوارزمية الأولوية");
       const f = [
         ["FaTriangleExclamation", "الخطورة", "من 1 إلى 5"],
@@ -369,7 +394,7 @@ async function main() {
       await arrowL(slide, 4.35, 4.3, GOLD, 0.4);
     }
 
-    else if (id === 13) {
+    else if (id === 14) {
       await frame(slide, s, "الترفيع");
       shot(slide, "../report/screenshots/24_promotion_school_crop.png", 0.5, 1.65, 4.6, 5.2, 1720, 2050);
       T(slide, "من المحصّلات إلى شعب السنة القادمة", 5.4, 1.65, 7.33, 0.4, { size: 20, bold: true, color: GREEN });
@@ -391,7 +416,7 @@ async function main() {
       T(slide, "القرار للبشر: النظام يقترح، المدير يستثني بسبب، والمديرية تعتمد. والوزارة ترى أرقاماً مجمّعة فقط.", 5.6, 5.95, 6.93, 0.8, { size: 14, color: INK, valign: "middle" });
     }
 
-    else if (id === 14) {
+    else if (id === 15) {
       await frame(slide, s, "المراسلات ونماذج الأسئلة");
       T(slide, "التعاميم والإشعارات", 0.6, 1.7, 12.13, 0.4, { size: 20, bold: true, color: GREEN });
       const n = [["FaLandmark", "الوزارة", "تراسل المديريات"], ["FaBuildingColumns", "المديرية", "تحيل التعميم لمدارسها بنقرة"], ["FaSchool", "المدارس", "تفتح وتؤكّد الاستلام"]];
@@ -419,7 +444,7 @@ async function main() {
       }
     }
 
-    else if (id === 15) {
+    else if (id === 16) {
       await frame(slide, s, "التقارير والمؤشرات");
       shot(slide, "../report/screenshots/19_central_filters.png", 0.5, 1.7, 5.7, 5.1, 2200, 2000);
       const r = [["FaUserCheck", "تقرير المعلم الشهري", "يعتمده المدير بعد مراجعة التصحيحات"], ["FaSchool", "تقرير المدرسة", "حضور ونصاب وطلبات"], ["FaEnvelopeOpenText", "تقرير الطلبات", "الحالة والمتأخر وأيام الإنجاز"], ["FaGlobe", "التقرير المركزي", "فلاتر الفترة والمديرية والحلقة"]];
@@ -435,7 +460,7 @@ async function main() {
       chip(slide, "رقم واحد للّوحة والتقرير", 6.5, 6.25, 1.95, GOLD, GREEN, 0.5);
     }
 
-    else if (id === 16) {
+    else if (id === 17) {
       await frame(slide, s, "الذكاء الاصطناعي لدعم القرار");
       // left & right big cards
       const w = 5.95;
@@ -463,7 +488,7 @@ async function main() {
       }
     }
 
-    else if (id === 17) {
+    else if (id === 18) {
       await frame(slide, s, "الاختبارات والجودة");
       slide.addChart(pres.charts.BAR, [{ name: "العدد", labels: ["حيوية الوجه", "دون اتصال", "صلاحيات API", "خوارزميات"], values: [10, 38, 110, 72] }], {
         x: 0.6, y: 1.75, w: 6.3, h: 5.0, barDir: "bar", chartColors: [GREEN], showValue: true, dataLabelPosition: "outEnd", dataLabelColor: INK, dataLabelFontSize: 14, dataLabelFontFace: FONT,
@@ -480,7 +505,27 @@ async function main() {
       }
     }
 
-    else if (id === 18) {
+    else if (id === 19) {
+      await frame(slide, s, "ما يميّز المشروع");
+      const f6 = [
+        ["FaLightbulb", "قرار مفسَّر", "كل مؤشر أو تنبيه معه أرقامه وسببه، والإنسان هو من يقرّر"],
+        ["FaDatabase", "القواعد داخل القاعدة", "triggers تمنع تعديل الحضور الخام والكشوف المرفوعة والقرارات المعتمدة"],
+        ["FaUserShield", "الخصوصية من التصميم", "لا صور وجوه، والوزارة بلا أسماء، والملفات الحساسة مشفّرة"],
+        ["FaWifi", "يعمل دون إنترنت", "جهاز حضور PWA يخزّن بياناته مشفّرة ويزامنها عند عودة الاتصال"],
+        ["FaCloudArrowUp", "منشور فعلاً", "يعمل على Cloudflare مع قاعدة سحابية، ومن الجوال"],
+        ["FaVialCircleCheck", "مُختبر", "82 اختبار وحدة، و110 فحص صلاحيات، وأكثر من 400 حالة تكامل"],
+      ];
+      for (let i = 0; i < 6; i++) {
+        const col = i % 3, row = Math.floor(i / 3);
+        const w = 3.9, h = 2.3, x = rx(col, 3, w, 0.215), y = 1.75 + row * (h + 0.25);
+        card(slide, x, y, w, h);
+        await circ(slide, x + w - 0.65, y + 0.65, 0.85, i % 2 ? GREEN2 : GREEN, f6[i][0]);
+        T(slide, f6[i][1], x + 0.2, y + 0.38, w - 1.5, 0.55, { size: 19, bold: true, color: GREEN, valign: "middle" });
+        T(slide, f6[i][2], x + 0.25, y + 1.2, w - 0.5, 1.0, { size: 14, color: INK });
+      }
+    }
+
+    else if (id === 20) {
       await frame(slide, s, "عرض حي");
       const st = [
         ["أ", "مدير المدرسة", "principal1", "تصنيف الحضور وأسبابه، واقتراح تصحيح", "FaPersonChalkboard"],
@@ -506,7 +551,7 @@ async function main() {
       T(slide, "Test@1234", 3.5, 6.05, 3.5, 0.8, { size: 20, bold: true, color: "8A5A0A", align: "center", valign: "middle", extra: { rtlMode: false } });
     }
 
-    else if (id === 19) {
+    else if (id === 21) {
       await frame(slide, s, "الخلاصة");
       const cols = [
         { ic: "FaCircleCheck", col: GREEN, title: "ما أنجزناه", items: ["حضور بالوجه ودون اتصال", "نصاب وجداول وطلبات ومراسلات", "تقارير ولوحة مؤشرات", "خوارزميات دعم القرار", "منشور على الإنترنت"] },
