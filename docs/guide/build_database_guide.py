@@ -70,7 +70,7 @@ parts.append(f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="u
   <div style="font-size:13pt;color:#e9dfc2">الجمهورية العربية السورية · وزارة التربية والتعليم</div><div class="bar"></div>
   <h1>شرح قاعدة البيانات</h1>
   <div class="sub">النظام المركزي لإدارة ومتابعة المدارس</div><div class="bar"></div>
-  <div class="meta">PostgreSQL · 46 جدولاً · قواعد مفروضة داخل القاعدة نفسها<br>الجداول، العلاقات، القيود، الأمان، وكيف تُبنى وتتغيّر</div>
+  <div class="meta">PostgreSQL · 49 جدولاً · قواعد مفروضة داخل القاعدة نفسها<br>الجداول، العلاقات، القيود، الأمان، وكيف تُبنى وتتغيّر</div>
 </div>""")
 
 parts.append(f"""
