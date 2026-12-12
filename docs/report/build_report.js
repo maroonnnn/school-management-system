@@ -449,13 +449,13 @@ SHOT("25_promotion_directorate", "Year results of the schools awaiting the appro
 SHOT("26_promotion_next_year", "Sections of the next year after the promotion, with the selector to move a student", 520);
 H2("Limitations of the tests");
 B([
-  "The face-recognition path, including the offline synchronisation, was verified through the interfaces and with a stand-in face service, but not with real faces and a real camera, because no camera was available on the development machine. The threshold of 0.42 comes from the characteristics of the model and has not been calibrated with the false accept and false reject rates measured on volunteers.",
+  "The face-recognition path, including the offline synchronisation, was verified through the interfaces and with a stand-in face service, and was later tried functionally by the authors with a phone camera, where enrolment and recognition worked. No systematic accuracy measurement was made, because no camera was available on the development machine. The threshold of 0.42 comes from the characteristics of the model and has not been calibrated with the false accept and false reject rates measured on volunteers.",
   "The Docker configuration was prepared but could not be executed because Docker was not installed on the development machine.",
   "All data is generated; no real personal data was used.",
 ]);
 P(`${figLabel()} shows the enrolment page of the principal: every teacher and member of staff of the school with the state of the enrolment, so that the principal can see who still has to register a face. The camera screens are not shown because the images need a real camera.`);
 SHOT("23_face_enroll", "Face enrolment: the staff of the school and the state of each enrolment", 440);
-TODO("Add the results of testing face recognition with a real camera (accuracy at several thresholds) when available, and a screenshot of the kiosk screen taken with a real camera.");
+TODO("Add the measured accuracy of face recognition at several thresholds (volunteer test) when available, and a screenshot of the kiosk screen taken with a real camera.");
 
 // ---------------------------------------------------------------- chapter 6
 H1("Evaluation");
@@ -463,7 +463,7 @@ H2("Achievement of the objectives");
 TBL("Objectives compared with the outcome", [4100, 1500, 3755], ["Objective", "Status", "Evidence"], [
   ["Scoped access for six roles with an audit log", "Achieved", "Role and scope tests (110 permission checks), audit log, immutability triggers"],
   ["Attendance with automatic explained classification", "Achieved", "18 unit tests, reports built on the same function"],
-  ["Face recognition without storing images", "Partly achieved", "Implemented and tested through the interfaces; real-camera testing and threshold calibration pending"],
+  ["Face recognition without storing images", "Partly achieved", "Implemented and tested through the interfaces; tried functionally with a phone camera; threshold calibration on volunteers pending"],
   ["Teaching quota for permanent and contract teachers", "Achieved", "Quota rules in settings, weekly summary tests"],
   ["Timetable proposed by an assistant and approved by the principal", "Achieved", "7 unit tests, 179 lessons placed for a school without conflicts, draft never changes teacher schedules before approval"],
   ["Requests with an explainable priority", "Achieved", "State transitions, 13 unit tests, 54 scenario checks"],

@@ -1,13 +1,13 @@
 const fs = require("fs");
 const path = require("path");
-const { slides, roles } = require("./content");
-const { details, glossary, numbers } = require("./details");
+const { slides, roles, details, glossary, numbers } = require("./deck_v2");
 
 const who = { A: "الطالب (أ)", B: "الطالبة (ب)", AB: "الاثنان" };
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 let cum = 0;
 const timeline = slides.filter((s) => s.min > 0).map((s) => { const from = cum; cum += s.min; return { s, from, to: cum }; });
 const fmt = (m) => { const mm = Math.floor(m), ss = Math.round((m - mm) * 60); return `${mm}:${String(ss).padStart(2, "0")}`; };
+const ids = (k) => slides.filter((s) => s.speaker === k).map((s) => s.id).join("، ");
 const total = (k) => slides.filter((s) => s.speaker === k).reduce((a, s) => a + s.min, 0);
 
 const qa = [
@@ -103,9 +103,9 @@ const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-
 <h2>1) تقسيم الأدوار</h2>
 <table>
   <tr><th>المتحدث</th><th>المحور</th><th>الشرائح</th><th>الزمن</th><th>العرض الحي</th><th>يجيب عن أسئلة</th></tr>
-  <tr><td>${speakerCell("A")}</td><td>${roles.A.focus}</td><td>١–٩</td><td>${total("A") + 1.5} د تقريباً</td><td>${roles.A.demo}</td><td>البنية، الأمان، الصلاحيات، الوجه، العمل دون اتصال، قاعدة البيانات</td></tr>
-  <tr><td>${speakerCell("B")}</td><td>${roles.B.focus}</td><td>١٠–١٩</td><td>${total("B") + 1.5} د تقريباً</td><td>${roles.B.demo}</td><td>الطلبات، الأولوية، التقارير، الخوارزميات، الاختبارات، حدود المشروع</td></tr>
-  <tr><td>${speakerCell("AB")}</td><td>الافتتاح، العرض الحي، الخلاصة</td><td>١، ٢٠، ٢١، ٢٢</td><td>الباقي</td><td>—</td><td>أسئلة التصميم العامة وتقسيم العمل</td></tr>
+  <tr><td>${speakerCell("A")}</td><td>${roles.A.focus}</td><td>${ids("A")}</td><td>${total("A") + 1.5} د تقريباً</td><td>${roles.A.demo}</td><td>البنية، الأمان، الصلاحيات، الوجه، العمل دون اتصال، قاعدة البيانات</td></tr>
+  <tr><td>${speakerCell("B")}</td><td>${roles.B.focus}</td><td>${ids("B")}</td><td>${total("B") + 1.5} د تقريباً</td><td>${roles.B.demo}</td><td>الطلبات، الأولوية، التقارير، الخوارزميات، الاختبارات، حدود المشروع</td></tr>
+  <tr><td>${speakerCell("AB")}</td><td>الافتتاح، العرض الحي، الخلاصة</td><td>${ids("AB")}</td><td>الباقي</td><td>—</td><td>أسئلة التصميم العامة وتقسيم العمل</td></tr>
 </table>
 <div class="note"><b>قاعدة للأسئلة:</b> يجيب من تتبع له المسألة، وإذا سُئل الآخر يقول: «زميلتي/زميلي هو الأدق بهذه النقطة»، ثم يكمل الآخر. من يجد نفسه خارج اختصاصه لا يخمّن.</div>
 
@@ -115,7 +115,7 @@ const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-
   ${timeline.map(({ s, from, to }) => `<tr><td>${s.id}</td><td>${esc(s.title)}</td><td>${speakerCell(s.speaker)}</td><td>${s.min} د</td><td><span dir="ltr">${fmt(from)} – ${fmt(to)}</span></td></tr>`).join("")}
   <tr><td colspan="3"><b>المجموع</b></td><td colspan="2"><b>${cum} دقيقة</b></td></tr>
 </table>
-<div class="note">إذا ضاق الوقت: اختصروا الشريحتين ٦ و١٠ (دقيقة واحدة تُوفَّر) ولا تتخطّوا العرض الحي. وإذا زاد الوقت: وسّعوا شريحة الوجه والذكاء الاصطناعي.</div>
+<div class="note">إذا ضاق الوقت: اختصروا شرائح الوحدات ١٧ إلى ٢٦ (توفّروا دقيقتين) ولا تتخطّوا العرض الحي. وإذا زاد الوقت: وسّعوا شريحة الوجه والذكاء الاصطناعي.</div>
 
 <h2>3) نص الحكي شريحة بشريحة</h2>
 ${slides.filter((s) => s.script.length).map((s) => `
