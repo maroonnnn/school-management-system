@@ -9,6 +9,7 @@ import TimetableAssistant from "../components/TimetableAssistant";
 import { useScheduleConfig } from "../utils/schedule";
 import { DAY_LABELS, TRACK_LABELS } from "../config/labels";
 
+import { tr } from "../i18n";
 interface Structure { classes: { id: number; name: string; sections: { id: number; name: string; track: string | null }[] }[] }
 interface Cell { id: number; day_of_week: number; period_number: number; teaching_assignment_id: number; subject_name: string; teacher_name: string }
 interface Option { teaching_assignment_id: number; subject_name: string; teacher_name: string; planned_units: number; scheduled_units: number }
@@ -79,17 +80,17 @@ function TimetablePage() {
   return (
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
-        title="جدول الحصص"
-        subtitle={canEdit ? "اضغط على أي خانة لإضافة حصة أو تغييرها" : "عرض فقط"}
-        actions={canEdit && (<div className="d-flex gap-2"><button className="btn btn-primary" onClick={() => setShowAssistant((s) => !s)}>المساعد الآلي</button>{sectionId && <button className="btn btn-outline-primary" onClick={() => setShowAssign((s) => !s)}>إسناد مادة لمعلم</button>}</div>)}
+        title={tr("جدول الحصص")}
+        subtitle={canEdit ? tr("اضغط على أي خانة لإضافة حصة أو تغييرها") : tr("عرض فقط")}
+        actions={canEdit && (<div className="d-flex gap-2"><button className="btn btn-primary" onClick={() => setShowAssistant((s) => !s)}>{tr("المساعد الآلي")}</button>{sectionId && <button className="btn btn-outline-primary" onClick={() => setShowAssign((s) => !s)}>{tr("إسناد مادة لمعلم")}</button>}</div>)}
       />
       <div className="d-flex flex-wrap gap-2 mb-3">
         <SchoolPicker value={schoolId} onChange={(id) => { setSchoolId(id); setSectionId(""); setEditing(null); }} />
-        <select className="form-select" style={{ maxWidth: 300 }} value={sectionId} onChange={(e) => { setSectionId(e.target.value); setEditing(null); }} aria-label="الشعبة">
-          <option value="">اختر الشعبة...</option>
+        <select className="form-select" style={{ maxWidth: 300 }} value={sectionId} onChange={(e) => { setSectionId(e.target.value); setEditing(null); }} aria-label={tr("الشعبة")}>
+          <option value="">{tr("اختر الشعبة...")}</option>
           {structure.data?.classes.map((c) => (
             <optgroup key={c.id} label={c.name}>
-              {c.sections.map((s) => <option key={s.id} value={s.id}>{c.name} — شعبة {s.name}{s.track ? ` (${TRACK_LABELS[s.track]})` : ""}</option>)}
+              {c.sections.map((s) => <option key={s.id} value={s.id}>{c.name} {tr("— شعبة")} {s.name}{s.track ? ` (${TRACK_LABELS[s.track]})` : ""}</option>)}
             </optgroup>
           ))}
         </select>
@@ -102,36 +103,36 @@ function TimetablePage() {
       {showAssign && (
         <form className="card border-0 shadow-sm rounded-4 mb-3" onSubmit={createAssignment}>
           <div className="card-body row g-3 align-items-end">
-            <Field label="المادة *" col="col-md-4">
+            <Field label={tr("المادة *")} col="col-md-4">
               <select className="form-select" value={assign.subjectId} onChange={(e) => setAssign({ ...assign, subjectId: e.target.value })} required>
-                <option value="">اختر...</option>
+                <option value="">{tr("اختر...")}</option>
                 {subjects.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </Field>
-            <Field label="المعلم *" col="col-md-4">
+            <Field label={tr("المعلم *")} col="col-md-4">
               <select className="form-select" value={assign.employeeAssignmentId} onChange={(e) => setAssign({ ...assign, employeeAssignmentId: e.target.value })} required>
-                <option value="">اختر...</option>
+                <option value="">{tr("اختر...")}</option>
                 {teachers.data?.filter((t) => t.position_type === "TEACHER").map((t) => (
                   <option key={t.assignment_id} value={t.assignment_id}>{t.full_name}{t.specialization ? ` — ${t.specialization}` : ""}</option>
                 ))}
               </select>
             </Field>
-            <Field label="حصص أسبوعياً *" col="col-md-2">
+            <Field label={tr("حصص أسبوعياً *")} col="col-md-2">
               <input type="number" min={1} max={12} className="form-control" value={assign.weeklyUnits} onChange={(e) => setAssign({ ...assign, weeklyUnits: e.target.value })} required />
             </Field>
-            <div className="col-md-2 d-flex gap-2"><button className="btn btn-primary">حفظ</button><button type="button" className="btn btn-outline-secondary" onClick={() => setShowAssign(false)}>إلغاء</button></div>
+            <div className="col-md-2 d-flex gap-2"><button className="btn btn-primary">{tr("حفظ")}</button><button type="button" className="btn btn-outline-secondary" onClick={() => setShowAssign(false)}>{tr("إلغاء")}</button></div>
           </div>
         </form>
       )}
 
       {!sectionId ? (
-        <p className="text-secondary">اختر شعبة لعرض جدولها.</p>
+        <p className="text-secondary">{tr("اختر شعبة لعرض جدولها.")}</p>
       ) : !config.data || (tt.loading && !tt.data) ? <Loading /> : (
         <div className="row g-3">
           <div className="col-xl-9">
             <div className="card border-0 shadow-sm rounded-4">
               <div className="card-body">
-                <h2 className="h6 fw-bold mb-3">{section?.className} — شعبة {section?.name}</h2>
+                <h2 className="h6 fw-bold mb-3">{section?.className} {tr("— شعبة")} {section?.name}</h2>
                 <TimetableGrid
                   config={config.data}
                   cell={(d, p) => {
@@ -155,10 +156,10 @@ function TimetablePage() {
             {editing && canEdit && (
               <div className="card border-0 shadow-sm rounded-4 mb-3">
                 <div className="card-body">
-                  <h3 className="h6 fw-bold">{DAY_LABELS[editing.day]} — الحصة {editing.period}</h3>
-                  {current && <p className="small mb-2">الحالية: {current.subject_name} ({current.teacher_name})</p>}
-                  <select className="form-select mb-2" defaultValue="" onChange={(e) => e.target.value && place(e.target.value)} aria-label="اختر المادة">
-                    <option value="">اختر المادة والمعلم...</option>
+                  <h3 className="h6 fw-bold">{DAY_LABELS[editing.day]} {tr("— الحصة")} {editing.period}</h3>
+                  {current && <p className="small mb-2">{tr("الحالية:")} {current.subject_name} ({current.teacher_name})</p>}
+                  <select className="form-select mb-2" defaultValue="" onChange={(e) => e.target.value && place(e.target.value)} aria-label={tr("اختر المادة")}>
+                    <option value="">{tr("اختر المادة والمعلم...")}</option>
                     {tt.data?.options.map((o) => (
                       <option key={o.teaching_assignment_id} value={o.teaching_assignment_id}>
                         {o.subject_name} — {o.teacher_name} ({o.scheduled_units}/{o.planned_units})
@@ -166,15 +167,15 @@ function TimetablePage() {
                     ))}
                   </select>
                   <div className="d-flex gap-2">
-                    {current && <button className="btn btn-sm btn-outline-danger" onClick={remove}>حذف الحصة</button>}
-                    <button className="btn btn-sm btn-outline-secondary" onClick={() => setEditing(null)}>إغلاق</button>
+                    {current && <button className="btn btn-sm btn-outline-danger" onClick={remove}>{tr("حذف الحصة")}</button>}
+                    <button className="btn btn-sm btn-outline-secondary" onClick={() => setEditing(null)}>{tr("إغلاق")}</button>
                   </div>
                 </div>
               </div>
             )}
             <div className="card border-0 shadow-sm rounded-4">
               <div className="card-body">
-                <h3 className="h6 fw-bold">المواد المسندة</h3>
+                <h3 className="h6 fw-bold">{tr("المواد المسندة")}</h3>
                 <ul className="list-unstyled small mb-0">
                   {tt.data?.options.map((o) => (
                     <li key={o.teaching_assignment_id} className="d-flex justify-content-between border-bottom py-1">

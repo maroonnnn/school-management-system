@@ -1,5 +1,6 @@
 import { useApi } from "../hooks/useApi";
 
+import { tr } from "../i18n";
 export interface ScheduleConfig {
   periodTimes: Record<string, string>;
   workDays: number[];
@@ -25,5 +26,5 @@ export function shiftDate(date: string, days: number) {
 export function minutesLabel(m: number) {
   const h = Math.floor(m / 60);
   const r = m % 60;
-  return h ? `${h} س ${r ? `${r} د` : ""}` : `${r} د`;
+  return h ? tr("{{v0}} س {{v1}}", { v0: h, v1: r ? `${r} د` : "" }) : tr("{{v0}} د", { v0: r });
 }

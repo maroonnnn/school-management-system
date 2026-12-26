@@ -153,13 +153,13 @@ input {
     text-align: center;
     gap: 12px;
     padding: 12px 5px;
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    border-inline-end: 1px solid rgba(255, 255, 255, 0.25);
     font-size: 12px;
     line-height: 1.8;
 }
 
 .feature-item:last-child {
-    border-left: none;
+    border-inline-end: none;
 }
 
 .feature-item i {
@@ -579,7 +579,7 @@ input {
 }
 
 .official-report-number {
-    text-align: left;
+    text-align: end;
     font-size: 11px;
     display: flex;
     flex-direction: column;
@@ -605,8 +605,8 @@ input {
     font-size: 15px;
     font-weight: 800;
     color: #17365d;
-    border-right: 4px solid #2d659d;
-    padding-right: 9px;
+    border-inline-start: 4px solid #2d659d;
+    padding-inline-start: 9px;
     margin: 18px 0 12px;
 }
 
@@ -768,7 +768,7 @@ input {
 .app-topbar { background-color: #102a43; position: sticky; top: 0; z-index: 1030; }
 .app-body { display: flex; flex: 1; min-height: 0; }
 .app-sidebar { width: 240px; flex-shrink: 0; background: #fff; border-inline-start: 1px solid #e3e8ef; }
-.app-sidebar-mobile { position: fixed; top: 56px; bottom: 0; right: 0; z-index: 1040; box-shadow: 0 0 24px rgba(0,0,0,.15); }
+.app-sidebar-mobile { position: fixed; top: 56px; bottom: 0; inset-inline-start: 0; z-index: 1040; box-shadow: 0 0 24px rgba(0,0,0,.15); }
 .sidebar-backdrop { position: fixed; inset: 56px 0 0 0; background: rgba(16,42,67,.35); z-index: 1035; }
 .app-content { flex: 1; min-width: 0; }
 .sidebar-link { display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; border-radius: .6rem; color: #334e68; text-decoration: none; font-weight: 500; }

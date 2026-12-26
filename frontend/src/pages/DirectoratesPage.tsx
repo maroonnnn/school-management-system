@@ -4,6 +4,7 @@ import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 import { Alert, Loading, PageHeader } from "../components/ui";
 
+import { tr } from "../i18n";
 // The ministry works through directorates: it picks a directorate and sees that directorate's aggregated figures and schools.
 // Only aggregated numbers are shown — the ministry never sees information about individuals.
 
@@ -71,7 +72,7 @@ function List() {
   const { central, info } = useDirectorates();
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="المديريات" subtitle="اختر مديرية لعرض مؤشراتها — أرقام مجمّعة لهذا الشهر" />
+      <PageHeader title={tr("المديريات")} subtitle={tr("اختر مديرية لعرض مؤشراتها — أرقام مجمّعة لهذا الشهر")} />
       <Alert kind="danger">{central.error || info.error}</Alert>
       {central.loading && !central.data ? <Loading /> : (
         <div className="row g-3">
@@ -87,18 +88,18 @@ function List() {
                           <h2 className="h5 fw-bold mb-1"><i className="bi bi-diagram-3 ms-1"></i>{d.directorateName}</h2>
                           {meta?.phone && <div className="small text-secondary" dir="ltr">{meta.phone}</div>}
                         </div>
-                        <span className="badge text-bg-light border">{d.schools} مدارس</span>
+                        <span className="badge text-bg-light border">{d.schools} {tr("مدارس")}</span>
                       </div>
                       <div className="row g-2 text-center">
-                        <div className="col-3"><div className="fw-bold">{d.students}</div><div className="small text-secondary">طالب</div></div>
-                        <div className="col-3"><div className="fw-bold">{d.teachers}</div><div className="small text-secondary">معلم</div></div>
-                        <div className="col-3"><div className="fw-bold">{pct(d.attendanceRate)}</div><div className="small text-secondary">الحضور</div></div>
-                        <div className="col-3"><div className="fw-bold">{pct(d.quotaCompletion)}</div><div className="small text-secondary">النصاب</div></div>
+                        <div className="col-3"><div className="fw-bold">{d.students}</div><div className="small text-secondary">{tr("طالب")}</div></div>
+                        <div className="col-3"><div className="fw-bold">{d.teachers}</div><div className="small text-secondary">{tr("معلم")}</div></div>
+                        <div className="col-3"><div className="fw-bold">{pct(d.attendanceRate)}</div><div className="small text-secondary">{tr("الحضور")}</div></div>
+                        <div className="col-3"><div className="fw-bold">{pct(d.quotaCompletion)}</div><div className="small text-secondary">{tr("النصاب")}</div></div>
                       </div>
                       <div className="d-flex gap-2 mt-3 small">
-                        <span className="badge text-bg-info">طلبات مفتوحة: {d.requestsOpen}</span>
-                        {d.requestsOverdue > 0 && <span className="badge text-bg-danger">متأخرة: {d.requestsOverdue}</span>}
-                        {d.staffShortage > 0 && <span className="badge text-bg-warning">نقص كادر: {d.staffShortage}</span>}
+                        <span className="badge text-bg-info">{tr("طلبات مفتوحة:")} {d.requestsOpen}</span>
+                        {d.requestsOverdue > 0 && <span className="badge text-bg-danger">{tr("متأخرة:")} {d.requestsOverdue}</span>}
+                        {d.staffShortage > 0 && <span className="badge text-bg-warning">{tr("نقص كادر:")} {d.staffShortage}</span>}
                       </div>
                     </div>
                   </div>
@@ -119,23 +120,23 @@ function Detail({ id }: { id: number }) {
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <div className="mb-2"><Link to="/directorates" className="btn btn-sm btn-outline-secondary"><i className="bi bi-arrow-right ms-1"></i>كل المديريات</Link></div>
-      <PageHeader title={meta?.name ?? d?.directorateName ?? "مديرية"} subtitle={meta?.phone ? `هاتف المديرية: ${meta.phone}` : "مؤشرات المديرية — أرقام مجمّعة لهذا الشهر"} />
+      <div className="mb-2"><Link to="/directorates" className="btn btn-sm btn-outline-secondary"><i className="bi bi-arrow-right back-icon ms-1"></i>{tr("كل المديريات")}</Link></div>
+      <PageHeader title={meta?.name ?? d?.directorateName ?? tr("مديرية")} subtitle={meta?.phone ? tr("هاتف المديرية: {{v0}}", { v0: meta.phone }) : tr("مؤشرات المديرية — أرقام مجمّعة لهذا الشهر")} />
       <Alert kind="danger">{central.error || info.error}</Alert>
-      {central.loading && !central.data ? <Loading /> : !d ? <p className="text-secondary">المديرية غير موجودة.</p> : (
+      {central.loading && !central.data ? <Loading /> : !d ? <p className="text-secondary">{tr("المديرية غير موجودة.")}</p> : (
         <>
           <div className="row g-3 mb-4">
-            <Kpi icon="bi-building" value={d.schools} label="مدرسة" />
-            <Kpi icon="bi-mortarboard" value={d.students} label="طالب" />
-            <Kpi icon="bi-person-workspace" value={d.teachers} label={`معلم (+ ${d.staff} إداري)`} />
-            <Kpi icon="bi-person-check" value={pct(d.attendanceRate)} label="نسبة الحضور" />
-            <Kpi icon="bi-speedometer2" value={pct(d.quotaCompletion)} label="إنجاز النصاب" />
-            <Kpi icon="bi-inbox" value={d.requestsOpen} label="طلبات مفتوحة" />
-            <Kpi icon="bi-alarm" value={d.requestsOverdue} label="طلبات متأخرة" tone={d.requestsOverdue > 0 ? "warn" : undefined} />
-            <Kpi icon="bi-journal-check" value={`${d.resultsSubmitted}/${d.resultsDue}`} label="محصّلات مرفوعة" />
+            <Kpi icon="bi-building" value={d.schools} label={tr("مدرسة")} />
+            <Kpi icon="bi-mortarboard" value={d.students} label={tr("طالب")} />
+            <Kpi icon="bi-person-workspace" value={d.teachers} label={tr("معلم (+ {{v0}} إداري)", { v0: d.staff })} />
+            <Kpi icon="bi-person-check" value={pct(d.attendanceRate)} label={tr("نسبة الحضور")} />
+            <Kpi icon="bi-speedometer2" value={pct(d.quotaCompletion)} label={tr("إنجاز النصاب")} />
+            <Kpi icon="bi-inbox" value={d.requestsOpen} label={tr("طلبات مفتوحة")} />
+            <Kpi icon="bi-alarm" value={d.requestsOverdue} label={tr("طلبات متأخرة")} tone={d.requestsOverdue > 0 ? "warn" : undefined} />
+            <Kpi icon="bi-journal-check" value={`${d.resultsSubmitted}/${d.resultsDue}`} label={tr("محصّلات مرفوعة")} />
           </div>
 
-          <p className="small text-secondary">الوزارة ترى مؤشرات المديرية مجمّعة فقط؛ إدارة المدارس وتفاصيلها من صلاحيات المديرية.</p>
+          <p className="small text-secondary">{tr("الوزارة ترى مؤشرات المديرية مجمّعة فقط؛ إدارة المدارس وتفاصيلها من صلاحيات المديرية.")}</p>
         </>
       )}
     </div>

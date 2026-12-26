@@ -6,6 +6,7 @@ import { minutesLabel, todayIso } from "../utils/schedule";
 import { DAY_LABELS } from "../config/labels";
 import { StatusBadge, type DayRow } from "./AttendancePage";
 
+import { tr } from "../i18n";
 // Own attendance for teachers / supervisors / staff (read-only)
 function MyAttendancePage() {
   const mine = useApi<{ id: number; school_name: string }[]>("/attendance/my-assignments");
@@ -22,24 +23,24 @@ function MyAttendancePage() {
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="حضوري" subtitle="للاطلاع فقط — لأي تصحيح راجع إدارة المدرسة" />
+      <PageHeader title={tr("حضوري")} subtitle={tr("للاطلاع فقط — لأي تصحيح راجع إدارة المدرسة")} />
       <div className="d-flex flex-wrap gap-2 mb-3">
         {mine.data && mine.data.length > 1 && (
-          <select className="form-select" style={{ maxWidth: 260 }} value={ea ?? ""} onChange={(e) => setPicked(Number(e.target.value))} aria-label="المدرسة">
+          <select className="form-select" style={{ maxWidth: 260 }} value={ea ?? ""} onChange={(e) => setPicked(Number(e.target.value))} aria-label={tr("المدرسة")}>
             {mine.data.map((a) => <option key={a.id} value={a.id}>{a.school_name}</option>)}
           </select>
         )}
-        <input type="month" className="form-control" style={{ maxWidth: 180 }} value={month} max={todayIso().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} aria-label="الشهر" />
+        <input type="month" className="form-control" style={{ maxWidth: 180 }} value={month} max={todayIso().slice(0, 7)} onChange={(e) => setMonth(e.target.value)} aria-label={tr("الشهر")} />
       </div>
       <Alert kind="danger">{mine.error || days.error}</Alert>
-      {mine.data?.length === 0 && <Alert kind="info">حسابك غير مرتبط بتكليف فعّال.</Alert>}
+      {mine.data?.length === 0 && <Alert kind="info">{tr("حسابك غير مرتبط بتكليف فعّال.")}</Alert>}
 
       {rows.length > 0 && (
         <div className="row g-3 mb-3">
-          <Stat label="أيام حضور" value={count(["PRESENT", "CORRECTED"])} tone="success" />
-          <Stat label="تأخر / خروج مبكر" value={count(["LATE", "EARLY_LEAVE", "LATE_EARLY_LEAVE"])} tone="warning" />
-          <Stat label="تحتاج مراجعة" value={rows.filter((r) => r.needsReview).length} tone="danger" />
-          <Stat label="مجموع الوجود" value={minutesLabel(rows.reduce((m, r) => m + r.presenceMinutes, 0))} tone="dark" />
+          <Stat label={tr("أيام حضور")} value={count(["PRESENT", "CORRECTED"])} tone="success" />
+          <Stat label={tr("تأخر / خروج مبكر")} value={count(["LATE", "EARLY_LEAVE", "LATE_EARLY_LEAVE"])} tone="warning" />
+          <Stat label={tr("تحتاج مراجعة")} value={rows.filter((r) => r.needsReview).length} tone="danger" />
+          <Stat label={tr("مجموع الوجود")} value={minutesLabel(rows.reduce((m, r) => m + r.presenceMinutes, 0))} tone="dark" />
         </div>
       )}
 
@@ -47,7 +48,7 @@ function MyAttendancePage() {
         {days.loading && !days.data ? <Loading /> : (
           <div className="table-responsive">
             <table className="table align-middle small mb-0">
-              <thead className="table-light"><tr><th>اليوم</th><th>الدوام المتوقع</th><th>دخول</th><th>خروج</th><th>الحالة</th><th>التفاصيل</th></tr></thead>
+              <thead className="table-light"><tr><th>{tr("اليوم")}</th><th>{tr("الدوام المتوقع")}</th><th>{tr("دخول")}</th><th>{tr("خروج")}</th><th>{tr("الحالة")}</th><th>{tr("التفاصيل")}</th></tr></thead>
               <tbody>
                 {rows.filter((r) => r.status !== "NO_DUTY").slice().reverse().map((r) => (
                   <tr key={r.date}>
@@ -59,7 +60,7 @@ function MyAttendancePage() {
                     <td className="text-secondary">{r.reasons.join(" · ")}</td>
                   </tr>
                 ))}
-                {rows.length === 0 && <tr><td colSpan={6} className="text-center text-secondary py-4">لا توجد أيام دوام بهذا الشهر</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={6} className="text-center text-secondary py-4">{tr("لا توجد أيام دوام بهذا الشهر")}</td></tr>}
               </tbody>
             </table>
           </div>

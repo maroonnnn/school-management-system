@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 export const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:5000/api";
 
 const TOKEN_KEY = "sms.token";
@@ -48,7 +49,7 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
   try {
     response = await fetch(`${API_BASE}${path}`, { cache: "no-store", ...options, headers });
   } catch {
-    throw new ApiError(0, "تعذر الاتصال بالخادم");
+    throw new ApiError(0, tr("تعذر الاتصال بالخادم"));
   }
 
   // Sliding session: the server re-issues the token while the user is active (idle timeout is enforced server-side)
@@ -57,10 +58,12 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
   if (refreshed && token && response.status !== 304) setToken(refreshed);
 
   const body = await response.json().catch(() => null);
+  // Server messages are Arabic; show the English text when the interface is in English (exact matches only)
+  if (body && typeof body.message === "string") body.message = tr(body.message);
 
   if (response.status === 401 && token) onUnauthorized?.();
   if (!response.ok || body?.success === false) {
-    throw new ApiError(response.status, body?.message ?? "حدث خطأ غير متوقع", body);
+    throw new ApiError(response.status, body?.message ?? tr("حدث خطأ غير متوقع"), body);
   }
   return body as T;
 }

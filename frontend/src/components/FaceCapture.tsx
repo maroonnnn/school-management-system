@@ -3,6 +3,7 @@ import { apiFetch } from "../services/api";
 import { averageDescriptors, BROWSER_FACE_MODEL, detectFaceFrame, ensureFaceModels } from "../services/faceEngine";
 import type { ChallengeInfo } from "../services/offlineQueue";
 
+import { tr } from "../i18n";
 /**
  * Camera capture with a server-issued active liveness challenge (FR-ATT-03, FR-ATT-22).
  * Online: extracts the 128-D ResNet-34 face embedding & verifies head turns directly in the browser —
@@ -14,6 +15,8 @@ export interface Capture {
   challengeToken: string;
   source: "server" | "pool";
   embedding?: number[];
+  /** Vector of a separate frame of the same capture — the server uses it only to calibrate the threshold. */
+  embeddingAlt?: number[];
   model?: string;
   quality?: Record<string, number>;
   liveness?: { passed: boolean; steps: string[]; baselineYaw: number; peakDeltas: number[] };
@@ -43,7 +46,7 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   // No camera API at all (e.g. page opened over plain http on another host) — known at first render
-  const [error, setError] = useState(() => navigator.mediaDevices ? "" : "المتصفح لا يدعم الكاميرا (يجب فتح النظام عبر localhost أو https)");
+  const [error, setError] = useState(() => navigator.mediaDevices ? "" : tr("المتصفح لا يدعم الكاميرا (يجب فتح النظام عبر localhost أو https)"));
   const [camReady, setCamReady] = useState(false);
   const [modelReady, setModelReady] = useState(false);
   const [modelError, setModelError] = useState("");
@@ -56,7 +59,7 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
     // Start loading face models immediately in parallel with camera startup
     ensureFaceModels()
       .then(() => { if (!cancelled) setModelReady(true); })
-      .catch(() => { if (!cancelled) setModelError("تعذّر تحميل نموذج التعرّف على الوجه — أعد تحديث الصفحة"); });
+      .catch(() => { if (!cancelled) setModelError(tr("تعذّر تحميل نموذج التعرّف على الوجه — أعد تحديث الصفحة")); });
 
     navigator.mediaDevices?.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" }, audio: false })
       .then((stream) => {
@@ -70,13 +73,13 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
       })
       .catch((e: DOMException) => {
         const byName: Record<string, string> = {
-          NotAllowedError: "تم رفض إذن الكاميرا — اسمح بها من رمز القفل/الكاميرا بجانب عنوان الصفحة، أو من إعدادات الخصوصية",
-          NotFoundError: "لا توجد كاميرا متصلة بالجهاز",
-          NotReadableError: "الكاميرا مستخدمة من برنامج آخر (Zoom، Teams، تطبيق الكاميرا...) — أغلقه وأعد المحاولة",
-          OverconstrainedError: "الكاميرا لا تدعم الدقة المطلوبة",
-          SecurityError: "المتصفح يمنع الكاميرا لهذه الصفحة — افتح النظام عبر https أو http://localhost",
+          NotAllowedError: tr("تم رفض إذن الكاميرا — اسمح بها من رمز القفل/الكاميرا بجانب عنوان الصفحة، أو من إعدادات الخصوصية"),
+          NotFoundError: tr("لا توجد كاميرا متصلة بالجهاز"),
+          NotReadableError: tr("الكاميرا مستخدمة من برنامج آخر (Zoom، Teams، تطبيق الكاميرا...) — أغلقه وأعد المحاولة"),
+          OverconstrainedError: tr("الكاميرا لا تدعم الدقة المطلوبة"),
+          SecurityError: tr("المتصفح يمنع الكاميرا لهذه الصفحة — افتح النظام عبر https أو http://localhost"),
         };
-        setError(`تعذّر تشغيل الكاميرا: ${byName[e?.name] ?? e?.message ?? "خطأ غير معروف"} (${e?.name ?? "?"})`);
+        setError(tr("تعذّر تشغيل الكاميرا: {{v0}} ({{v1}})", { v0: byName[e?.name] ?? e?.message ?? "خطأ غير معروف", v1: e?.name ?? "?" }));
       });
     return () => {
       cancelled = true;
@@ -96,16 +99,16 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
 
   async function captureOfflinePool(ch: ChallengeInfo) {
     const frames: string[] = [];
-    setPrompt("انظر مباشرة إلى الكاميرا...");
+    setPrompt(tr("انظر مباشرة إلى الكاميرا..."));
     await sleep(600);
     for (let i = 0; i < 3; i++) { frames.push(grab()); await sleep(220); }
     for (let step = 0; step < ch.challenge.length; step++) {
       const dir = ch.challenge[step];
-      setPrompt(`${ch.challenge.length > 1 ? `(${step + 1} من ${ch.challenge.length}) ` : ""}${dir === "LEFT" ? "⬅ لُفّ رأسك ببطء إلى يسارك" : "لُفّ رأسك ببطء إلى يمينك ➡"}`);
+      setPrompt(`${ch.challenge.length > 1 ? tr("({{v0}} من {{v1}}) ", { v0: step + 1, v1: ch.challenge.length }) : ""}${dir === "LEFT" ? tr("⬅ لُفّ رأسك ببطء إلى يسارك") : tr("لُفّ رأسك ببطء إلى يمينك ➡")}`);
       await sleep(500);
       for (let i = 0; i < 4; i++) { frames.push(grab()); await sleep(350); }
     }
-    setPrompt("جارٍ الحفظ المشفّر...");
+    setPrompt(tr("جارٍ الحفظ المشفّر..."));
     await onCapture({ frames, challengeToken: ch.token, source: ch.source });
   }
 
@@ -119,7 +122,7 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
       const ch = await getChallenge();
 
       if (!modelReady) {
-        setPrompt("جارٍ تجهيز نموذج التعرّف على الوجه...");
+        setPrompt(tr("جارٍ تجهيز نموذج التعرّف على الوجه..."));
         try {
           await ensureFaceModels();
           setModelReady(true);
@@ -133,7 +136,7 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
       const totalStages = 1 + ch.challenge.length;
 
       // Phase 1: Capture 3 clean frontal face descriptors
-      setPrompt("انظر مباشرة إلى الكاميرا داخل الإطار...");
+      setPrompt(tr("انظر مباشرة إلى الكاميرا داخل الإطار..."));
       const descriptors: Float32Array[] = [];
       const frontalYaws: number[] = [];
       const confidences: number[] = [];
@@ -141,11 +144,11 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
 
       while (descriptors.length < FRONT_SAMPLES) {
         if (Date.now() > frontDeadline) {
-          throw new Error("لم يتم رصد وجه واضح أمام الكاميرا — تأكّد من الإضاءة وانظر مباشرة إلى الكاميرا ثم أعد المحاولة");
+          throw new Error(tr("لم يتم رصد وجه واضح أمام الكاميرا — تأكّد من الإضاءة وانظر مباشرة إلى الكاميرا ثم أعد المحاولة"));
         }
         const det = await detectFaceFrame(video, true);
         if (det.count > 1) {
-          setPrompt("يوجد أكثر من وجه — يجب وقوف شخص واحد فقط أمام الكاميرا");
+          setPrompt(tr("يوجد أكثر من وجه — يجب وقوف شخص واحد فقط أمام الكاميرا"));
           await sleep(POLL_MS);
           continue;
         }
@@ -155,12 +158,12 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
             frontalYaws.push(det.yaw);
             confidences.push(det.confidence);
             setProgress(Math.round((descriptors.length / FRONT_SAMPLES) * (100 / totalStages)));
-            setPrompt(`تم رصد الوجه (${descriptors.length}/${FRONT_SAMPLES}) — ابقَ ثابتاً...`);
+            setPrompt(tr("تم رصد الوجه ({{v0}}/{{v1}}) — ابقَ ثابتاً...", { v0: descriptors.length, v1: FRONT_SAMPLES }));
           } else {
-            setPrompt("انظر مباشرةً للأمام نحو الكاميرا...");
+            setPrompt(tr("انظر مباشرةً للأمام نحو الكاميرا..."));
           }
         } else {
-          setPrompt("ضع وجهك داخل الإطار بإضاءة جيدة...");
+          setPrompt(tr("ضع وجهك داخل الإطار بإضاءة جيدة..."));
         }
         await sleep(POLL_MS);
       }
@@ -172,15 +175,15 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
       const peakDeltas: number[] = [];
       for (let step = 0; step < ch.challenge.length; step++) {
         const dir = ch.challenge[step];
-        const label = dir === "LEFT" ? "⬅ لُفّ رأسك ببطء إلى يسارك" : "لُفّ رأسك ببطء إلى يمينك ➡";
-        setPrompt(`(${step + 1} من ${ch.challenge.length}) ${label}`);
+        const label = dir === "LEFT" ? tr("⬅ لُفّ رأسك ببطء إلى يسارك") : tr("لُفّ رأسك ببطء إلى يمينك ➡");
+        setPrompt(tr("({{v0}} من {{v1}}) {{v2}}", { v0: step + 1, v1: ch.challenge.length, v2: label }));
         const stepDeadline = Date.now() + TURN_TIMEOUT_MS;
         let passedStep = false;
         let bestDelta = 0;
 
         while (!passedStep) {
           if (Date.now() > stepDeadline) {
-            throw new Error(`لم يتم التحقق من لفّ الرأس (${dir === "LEFT" ? "يساراً" : "يميناً"}) — حرّك رأسك بوضوح وأعد المحاولة`);
+            throw new Error(tr("لم يتم التحقق من لفّ الرأس ({{v0}}) — حرّك رأسك بوضوح وأعد المحاولة", { v0: dir === "LEFT" ? "يساراً" : "يميناً" }));
           }
           const det = await detectFaceFrame(video, false);
           if (det.count === 1) {
@@ -192,7 +195,7 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
               passedStep = true;
               peakDeltas.push(Number(bestDelta.toFixed(3)));
               setProgress(Math.round(((step + 2) / totalStages) * 100));
-              setPrompt("✓ ممتاز!");
+              setPrompt(tr("✓ ممتاز!"));
               await sleep(320);
               break;
             }
@@ -201,13 +204,17 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
         }
       }
 
-      setPrompt("جارٍ التشفير والمطابقة...");
-      const embedding = averageDescriptors(descriptors);
+      setPrompt(tr("جارٍ التشفير والمطابقة..."));
+      // main vector from all but the last frontal sample; the last one alone = an independent genuine pair
+      const main = descriptors.length >= 3 ? descriptors.slice(0, -1) : descriptors;
+      const embedding = averageDescriptors(main);
+      const embeddingAlt = descriptors.length >= 3 ? Array.from(descriptors[descriptors.length - 1]!) : undefined;
       await onCapture({
         frames: [],
         challengeToken: ch.token,
         source: ch.source,
         embedding,
+        embeddingAlt,
         model: BROWSER_FACE_MODEL,
         quality: { confidence: Number(avgConf.toFixed(3)), samples: FRONT_SAMPLES },
         liveness: {
@@ -234,9 +241,9 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
         <video ref={videoRef} muted playsInline className="face-video" />
         <div className="face-oval" aria-hidden="true"></div>
         {prompt && <div className="face-prompt">{prompt}</div>}
-        {!camReady && !error && <div className="face-prompt">جارٍ تشغيل الكاميرا...</div>}
+        {!camReady && !error && <div className="face-prompt">{tr("جارٍ تشغيل الكاميرا...")}</div>}
         {camReady && !modelReady && !modelError && !error && (
-          <div className="face-prompt">جارٍ تحميل نموذج التعرّف على الوجه...</div>
+          <div className="face-prompt">{tr("جارٍ تحميل نموذج التعرّف على الوجه...")}</div>
         )}
         {capturing && progress > 0 && (
           <div className="face-progress-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
@@ -246,10 +253,10 @@ export default function FaceCapture({ onCapture, busy, actionLabel, getChallenge
       </div>
       {(error || modelError) && <div className="alert alert-danger py-2 mt-2">{error || modelError}</div>}
       <button className="btn btn-primary btn-lg w-100 mt-3 face-action" disabled={!ready || capturing || busy} onClick={start}>
-        {capturing || busy ? <><span className="spinner-border spinner-border-sm ms-2"></span>انتظر...</> : actionLabel}
+        {capturing || busy ? <><span className="spinner-border spinner-border-sm ms-2"></span>{tr("انتظر...")}</> : actionLabel}
       </button>
       <p className="small text-secondary text-center mt-2 mb-0">
-        <i className="bi bi-shield-lock ms-1"></i>{note ?? "تُعالَج الكاميرا داخل جهازك فقط ولا تُحفظ أي صورة — يُرسل ويُحفظ متجه رقمي مشفّر (AES-256) فقط."}
+        <i className="bi bi-shield-lock ms-1"></i>{note ?? tr("تُعالَج الكاميرا داخل جهازك فقط ولا تُحفظ أي صورة — يُرسل ويُحفظ متجه رقمي مشفّر (AES-256) فقط.")}
       </p>
     </div>
   );

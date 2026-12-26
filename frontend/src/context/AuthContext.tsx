@@ -3,6 +3,7 @@ import type { AuthUser } from "../types/auth";
 import { apiFetch, getToken, setToken, setUnauthorizedHandler } from "../services/api";
 import { clearKioskSession, restoreKioskSession } from "../services/offlineQueue";
 
+import { tr } from "../i18n";
 const USER_KEY = "sms.user";
 const IDLE_LIMIT_MS = 30 * 60 * 1000; // FR-AUTH-02
 
@@ -72,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Expired/invalid token from the server → logout
   useEffect(() => {
-    setUnauthorizedHandler(() => logout("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً"));
+    setUnauthorizedHandler(() => logout(tr("انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً")));
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 
@@ -83,7 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     function fire() {
       // the attendance kiosk stays signed in (an idle kiosk is normal; the server token expires by itself)
       if (window.location.pathname.startsWith("/kiosk")) { reset(); return; }
-      logout("تم إنهاء الجلسة تلقائياً بعد 30 دقيقة من عدم النشاط");
+      logout(tr("تم إنهاء الجلسة تلقائياً بعد 30 دقيقة من عدم النشاط"));
     }
     function reset() {
       window.clearTimeout(timer);

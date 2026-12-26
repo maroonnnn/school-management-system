@@ -7,16 +7,17 @@ import { Stat } from "../components/schedule";
 import { CORRECTED_STATUS, CORRECTION_STATE, DAY_STATUS, LEAVE_LABELS, LESSON_STATUS, POSITION_LABELS, REQUEST_STATUS, REQUEST_TYPE, STAGE_LABELS } from "../config/labels";
 import type { Role } from "../types/auth";
 
+import { locale, tr } from "../i18n";
 // FR-RPT-01..09: teacher, school, requests and central reports. Excel from the server; PDF = browser print (Arabic RTL, Cairo font).
 
 type Tab = "teacher" | "school" | "requests" | "central";
 // directorate accounts: the department heads see only their own tabs (planning: central; administrative affairs: teacher + school)
 const HEAD_TABS: Record<string, Tab[]> = { PLANNING: ["central"], ADMIN_AFFAIRS: ["teacher", "school"] };
 const TABS: { id: Tab; label: string; icon: string; roles: Role[] }[] = [
-  { id: "teacher", label: "تقرير المعلم", icon: "bi-person-badge", roles: ["TEACHER", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
-  { id: "school", label: "تقرير المدرسة", icon: "bi-building", roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
-  { id: "requests", label: "تقرير الطلبات", icon: "bi-inbox", roles: ["DIRECTORATE_ADMIN"] },
-  { id: "central", label: "التقرير المركزي", icon: "bi-globe2", roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"] },
+  { id: "teacher", label: tr("تقرير المعلم"), icon: "bi-person-badge", roles: ["TEACHER", "SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
+  { id: "school", label: tr("تقرير المدرسة"), icon: "bi-building", roles: ["SCHOOL_PRINCIPAL", "SCHOOL_DEPUTY", "DIRECTORATE_ADMIN"] },
+  { id: "requests", label: tr("تقرير الطلبات"), icon: "bi-inbox", roles: ["DIRECTORATE_ADMIN"] },
+  { id: "central", label: tr("التقرير المركزي"), icon: "bi-globe2", roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"] },
 ];
 
 const pct = (x: number | null | undefined) => (x == null ? "—" : `${x}%`);
@@ -26,7 +27,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 async function downloadXlsx(path: string, fileName: string) {
   const r = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
-  if (!r.ok) throw new ApiError(r.status, (await r.json().catch(() => null))?.message ?? "تعذّر تنزيل الملف");
+  if (!r.ok) throw new ApiError(r.status, (await r.json().catch(() => null))?.message ?? tr("تعذّر تنزيل الملف"));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(await r.blob());
   a.download = fileName;
@@ -40,7 +41,7 @@ function ExportButtons({ path, fileName, onError }: { path: string; fileName: st
       <button className="btn btn-outline-success" onClick={() => downloadXlsx(path, fileName).catch((e) => onError((e as Error).message))}>
         <i className="bi bi-file-earmark-excel ms-1"></i>Excel
       </button>
-      <button className="btn btn-outline-secondary" onClick={() => window.print()}><i className="bi bi-printer ms-1"></i>طباعة / PDF</button>
+      <button className="btn btn-outline-secondary" onClick={() => window.print()}><i className="bi bi-printer ms-1"></i>{tr("طباعة / PDF")}</button>
     </div>
   );
 }
@@ -51,9 +52,9 @@ function PrintHeader({ title, sub }: { title: string; sub: string }) {
     <div className="print-only print-header">
       <img src="/brand/eagle.png" alt="" style={{ objectFit: "contain" }} />
       <div>
-        <div className="fw-bold">الجمهورية العربية السورية — وزارة التربية والتعليم</div>
+        <div className="fw-bold">{tr("الجمهورية العربية السورية — وزارة التربية والتعليم")}</div>
         <div className="fs-5 fw-bold">{title}</div>
-        <div className="small">{sub} · تاريخ الطباعة: {new Date().toLocaleString("ar-SY")}</div>
+        <div className="small">{sub} {tr("· تاريخ الطباعة:")} {new Date().toLocaleString(locale)}</div>
       </div>
     </div>
   );
@@ -128,91 +129,91 @@ function TeacherTab({ initial, onError }: { initial: number | null; onError: (m:
       <div className="d-flex flex-wrap gap-2 mb-3 no-print">
         {!isTeacher && <SchoolPicker value={schoolId} onChange={(id) => { setSchoolId(id); setEa(null); }} />}
         {(!isTeacher || (teachers.data?.length ?? 0) > 1) && (
-          <select className="form-select" style={{ maxWidth: 300 }} value={selected ?? ""} onChange={(e) => setEa(Number(e.target.value) || null)} aria-label="المعلم">
-            <option value="">اختر المعلم...</option>
+          <select className="form-select" style={{ maxWidth: 300 }} value={selected ?? ""} onChange={(e) => setEa(Number(e.target.value) || null)} aria-label={tr("المعلم")}>
+            <option value="">{tr("اختر المعلم...")}</option>
             {teachers.data?.map((t) => <option key={t.assignment_id} value={t.assignment_id}>{isTeacher ? t.school_name : `${t.full_name} (${t.employee_number})`}</option>)}
           </select>
         )}
-        <input type="month" className="form-control" style={{ maxWidth: 170 }} value={month} onChange={(e) => setMonth(e.target.value)} aria-label="الشهر" />
+        <input type="month" className="form-control" style={{ maxWidth: 170 }} value={month} onChange={(e) => setMonth(e.target.value)} aria-label={tr("الشهر")} />
       </div>
       <Alert kind="success">{ok}</Alert>
       <Alert kind="danger">{report.error}</Alert>
-      {!selected ? <p className="text-secondary">اختر معلماً لعرض تقريره.</p> : !r ? <Loading /> : (
+      {!selected ? <p className="text-secondary">{tr("اختر معلماً لعرض تقريره.")}</p> : !r ? <Loading /> : (
         <div className="report-print-area">
-          <PrintHeader title={`التقرير الشهري للمعلم — ${month}`} sub={`${r.teacher.name} · ${r.teacher.employeeNumber} · ${r.teacher.schoolName}`} />
+          <PrintHeader title={tr("التقرير الشهري للمعلم — {{v0}}", { v0: month })} sub={`${r.teacher.name} · ${r.teacher.employeeNumber} · ${r.teacher.schoolName}`} />
           <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
             <div>
               <h2 className="h5 fw-bold mb-1">{r.teacher.name} <span className="text-secondary fs-6">({r.teacher.employeeNumber})</span></h2>
-              <div className="small text-secondary">{r.teacher.schoolName} · الفترة {r.period.from} → {r.period.to}{!r.period.complete && " (الشهر لم ينتهِ — حتى اليوم)"} · {r.workingDays} يوم عمل</div>
+              <div className="small text-secondary">{r.teacher.schoolName} {tr("· الفترة")} {r.period.from} → {r.period.to}{!r.period.complete && tr(" (الشهر لم ينتهِ — حتى اليوم)")} · {r.workingDays} {tr("يوم عمل")}</div>
               {r.approval
-                ? <span className="badge text-bg-success mt-1">معتمد — {r.approval.approved_by_name} · {r.approval.approved_at}</span>
-                : <span className="badge text-bg-secondary mt-1">غير معتمد</span>}
+                ? <span className="badge text-bg-success mt-1">{tr("معتمد —")} {r.approval.approved_by_name} · {r.approval.approved_at}</span>
+                : <span className="badge text-bg-secondary mt-1">{tr("غير معتمد")}</span>}
             </div>
-            <ExportButtons path={`/reports/teacher?assignmentId=${selected}&month=${month}&format=xlsx`} fileName={`تقرير ${r.teacher.name} ${month}.xlsx`} onError={onError} />
+            <ExportButtons path={`/reports/teacher?assignmentId=${selected}&month=${month}&format=xlsx`} fileName={tr("تقرير {{v0}} {{v1}}.xlsx", { v0: r.teacher.name, v1: month })} onError={onError} />
           </div>
 
           <div className="row g-2 mb-3">
-            <Stat label="نسبة الحضور" value={pct(dc!.attendanceRate)} hint={`${dc!.dutyDays} يوم دوام`} tone="success" />
-            <Stat label="تأخر" value={dc!.late} hint={`${dc!.lateMinutes} دقيقة`} tone="warning" />
-            <Stat label="خروج مبكر" value={dc!.earlyLeave} hint={`${dc!.earlyMinutes} دقيقة`} tone="warning" />
-            <Stat label="تسجيل ناقص" value={dc!.incomplete} tone="danger" />
-            <Stat label="غياب محتمل" value={dc!.possibleAbsence} tone="danger" />
-            <Stat label="إجازة" value={dc!.excused} hint={dc!.corrected ? `${dc!.corrected} يوم مصحّح` : undefined} tone="secondary" />
+            <Stat label={tr("نسبة الحضور")} value={pct(dc!.attendanceRate)} hint={tr("{{v0}} يوم دوام", { v0: dc!.dutyDays })} tone="success" />
+            <Stat label={tr("تأخر")} value={dc!.late} hint={tr("{{v0}} دقيقة", { v0: dc!.lateMinutes })} tone="warning" />
+            <Stat label={tr("خروج مبكر")} value={dc!.earlyLeave} hint={tr("{{v0}} دقيقة", { v0: dc!.earlyMinutes })} tone="warning" />
+            <Stat label={tr("تسجيل ناقص")} value={dc!.incomplete} tone="danger" />
+            <Stat label={tr("غياب محتمل")} value={dc!.possibleAbsence} tone="danger" />
+            <Stat label={tr("إجازة")} value={dc!.excused} hint={dc!.corrected ? tr("{{v0}} يوم مصحّح", { v0: dc!.corrected }) : undefined} tone="secondary" />
           </div>
           {q && (
             <div className="row g-2 mb-3">
-              <Stat label="النصاب المطلوب للفترة" value={q.required} hint={`${q.requiredWeekly} أسبوعياً`} />
-              <Stat label="حصص منفّذة" value={q.executed} hint={q.compensated ? `منها ${q.compensated} معوّضة` : undefined} tone="success" />
-              <Stat label="غير منفّذة" value={q.notExecuted} tone="danger" />
-              <Stat label="حصص إجازة" value={q.excused} tone="secondary" />
-              <Stat label="إنجاز النصاب" value={pct(q.completion)} hint={`المتبقي ${q.remaining}`} />
-              {r.contractEstimate && <Stat label="تقدير أجر الوكيل" value={r.contractEstimate.amount.toLocaleString("ar-SY")} hint="ل.س — مؤشر وليس راتباً رسمياً" tone="secondary" />}
+              <Stat label={tr("النصاب المطلوب للفترة")} value={q.required} hint={tr("{{v0}} أسبوعياً", { v0: q.requiredWeekly })} />
+              <Stat label={tr("حصص منفّذة")} value={q.executed} hint={q.compensated ? tr("منها {{v0}} معوّضة", { v0: q.compensated }) : undefined} tone="success" />
+              <Stat label={tr("غير منفّذة")} value={q.notExecuted} tone="danger" />
+              <Stat label={tr("حصص إجازة")} value={q.excused} tone="secondary" />
+              <Stat label={tr("إنجاز النصاب")} value={pct(q.completion)} hint={tr("المتبقي {{v0}}", { v0: q.remaining })} />
+              {r.contractEstimate && <Stat label={tr("تقدير أجر الوكيل")} value={r.contractEstimate.amount.toLocaleString(locale)} hint={tr("ل.س — مؤشر وليس راتباً رسمياً")} tone="secondary" />}
             </div>
           )}
 
           {user?.role === "SCHOOL_PRINCIPAL" && !r.approval && (
             <div className="card border-warning mb-3 no-print">
               <div className="card-body">
-                <h3 className="h6 fw-bold">اعتماد التقرير</h3>
-                {!r.period.complete ? <p className="small text-secondary mb-0">يمكن الاعتماد بعد انتهاء الشهر.</p> : (
+                <h3 className="h6 fw-bold">{tr("اعتماد التقرير")}</h3>
+                {!r.period.complete ? <p className="small text-secondary mb-0">{tr("يمكن الاعتماد بعد انتهاء الشهر.")}</p> : (
                   <>
                     <ul className="small mb-2">
-                      <li className={r.pending.pendingCorrections ? "text-danger" : "text-success"}>تصحيحات بانتظار القرار: {r.pending.pendingCorrections}</li>
-                      <li className={r.pending.incompleteDays ? "text-danger" : "text-success"}>أيام بتسجيل ناقص: {r.pending.incompleteDays}</li>
-                      <li className={r.pending.possibleAbsences ? "text-warning" : "text-success"}>أيام غياب محتمل: {r.pending.possibleAbsences}</li>
+                      <li className={r.pending.pendingCorrections ? "text-danger" : "text-success"}>{tr("تصحيحات بانتظار القرار:")} {r.pending.pendingCorrections}</li>
+                      <li className={r.pending.incompleteDays ? "text-danger" : "text-success"}>{tr("أيام بتسجيل ناقص:")} {r.pending.incompleteDays}</li>
+                      <li className={r.pending.possibleAbsences ? "text-warning" : "text-success"}>{tr("أيام غياب محتمل:")} {r.pending.possibleAbsences}</li>
                     </ul>
                     {r.pending.possibleAbsences > 0 && (
                       <div className="form-check mb-2">
                         <input className="form-check-input" type="checkbox" id="ack" checked={ack} onChange={(e) => setAck(e.target.checked)} />
-                        <label className="form-check-label small" htmlFor="ack">راجعت أيام الغياب المحتمل وأوافق على اعتبارها كما هي</label>
+                        <label className="form-check-label small" htmlFor="ack">{tr("راجعت أيام الغياب المحتمل وأوافق على اعتبارها كما هي")}</label>
                       </div>
                     )}
                     <div className="d-flex flex-wrap gap-2">
-                      <input className="form-control" style={{ maxWidth: 360 }} placeholder="ملاحظات (اختياري)" value={notes} onChange={(e) => setNotes(e.target.value)} />
-                      <button className="btn btn-success" disabled={r.pending.pendingCorrections > 0 || r.pending.incompleteDays > 0 || (r.pending.possibleAbsences > 0 && !ack)} onClick={approve}>اعتماد التقرير</button>
+                      <input className="form-control" style={{ maxWidth: 360 }} placeholder={tr("ملاحظات (اختياري)")} value={notes} onChange={(e) => setNotes(e.target.value)} />
+                      <button className="btn btn-success" disabled={r.pending.pendingCorrections > 0 || r.pending.incompleteDays > 0 || (r.pending.possibleAbsences > 0 && !ack)} onClick={approve}>{tr("اعتماد التقرير")}</button>
                     </div>
-                    {(r.pending.pendingCorrections > 0 || r.pending.incompleteDays > 0) && <div className="small text-danger mt-1">عالج الحالات المعلّقة من صفحة الحضور أولاً.</div>}
+                    {(r.pending.pendingCorrections > 0 || r.pending.incompleteDays > 0) && <div className="small text-danger mt-1">{tr("عالج الحالات المعلّقة من صفحة الحضور أولاً.")}</div>}
                   </>
                 )}
               </div>
             </div>
           )}
 
-          <Card title="الحضور اليومي">
+          <Card title={tr("الحضور اليومي")}>
             <div className="table-responsive">
               <table className="table table-sm align-middle mb-0">
-                <thead className="table-light"><tr><th>التاريخ</th><th>الحالة</th><th>الدوام المتوقع</th><th>الدخول</th><th>الخروج</th><th>التعليل</th></tr></thead>
+                <thead className="table-light"><tr><th>{tr("التاريخ")}</th><th>{tr("الحالة")}</th><th>{tr("الدوام المتوقع")}</th><th>{tr("الدخول")}</th><th>{tr("الخروج")}</th><th>{tr("التعليل")}</th></tr></thead>
                 <tbody>
                   {r.days.filter((d) => d.status !== "NO_DUTY").map((d) => {
                     const st = DAY_STATUS[d.status];
                     return (
                       <tr key={d.date}>
                         <td className="text-nowrap">{d.date}</td>
-                        <td><span className={`badge ${st?.cls ?? "text-bg-light"}`}>{st?.label ?? d.status}{d.correctedStatus && ` ← ${CORRECTED_STATUS[d.correctedStatus] ?? d.correctedStatus}`}</span>{d.pendingCorrection && <span className="badge text-bg-warning me-1">تصحيح معلّق</span>}</td>
+                        <td><span className={`badge ${st?.cls ?? "text-bg-light"}`}>{st?.label ?? d.status}{d.correctedStatus && ` ← ${CORRECTED_STATUS[d.correctedStatus] ?? d.correctedStatus}`}</span>{d.pendingCorrection && <span className="badge text-bg-warning me-1">{tr("تصحيح معلّق")}</span>}</td>
                         <td className="text-nowrap small">{d.expectedStart ? `${d.expectedStart}–${d.expectedEnd}` : "—"}</td>
                         <td>{d.firstIn ?? "—"}</td>
                         <td>{d.lastOut ?? "—"}</td>
-                        <td className="small text-secondary">{d.reasons.join("، ")}</td>
+                        <td className="small text-secondary">{d.reasons.join(tr("، "))}</td>
                       </tr>
                     );
                   })}
@@ -223,15 +224,15 @@ function TeacherTab({ initial, onError }: { initial: number | null; onError: (m:
 
           <div className="row g-3">
             <div className="col-lg-6">
-              <Card title="الإجازات">
-                {r.leaves.length === 0 ? <p className="small text-secondary mb-0">لا توجد إجازات.</p> : (
+              <Card title={tr("الإجازات")}>
+                {r.leaves.length === 0 ? <p className="small text-secondary mb-0">{tr("لا توجد إجازات.")}</p> : (
                   <ul className="small mb-0">{r.leaves.map((l, i) => <li key={i}>{LEAVE_LABELS[l.leave_type] ?? l.leave_type}: {l.start_date} → {l.end_date}{l.notes && ` · ${l.notes}`}</li>)}</ul>
                 )}
               </Card>
             </div>
             <div className="col-lg-6">
-              <Card title="تصحيحات الحضور">
-                {r.corrections.length === 0 ? <p className="small text-secondary mb-0">لا توجد تصحيحات.</p> : (
+              <Card title={tr("تصحيحات الحضور")}>
+                {r.corrections.length === 0 ? <p className="small text-secondary mb-0">{tr("لا توجد تصحيحات.")}</p> : (
                   <ul className="small mb-0">{r.corrections.map((c, i) => (
                     <li key={i}>{c.work_date}: {CORRECTED_STATUS[c.corrected_status] ?? c.corrected_status} · {c.reason} · <span className={`badge ${CORRECTION_STATE[c.status]?.cls ?? ""}`}>{CORRECTION_STATE[c.status]?.label ?? c.status}</span></li>
                   ))}</ul>
@@ -240,10 +241,10 @@ function TeacherTab({ initial, onError }: { initial: number | null; onError: (m:
             </div>
           </div>
 
-          <Card title={`سجل الحصص (${r.lessons.length})`}>
+          <Card title={tr("سجل الحصص ({{v0}})", { v0: r.lessons.length })}>
             <div className="table-responsive" style={{ maxHeight: 360 }}>
               <table className="table table-sm mb-0">
-                <thead className="table-light sticky-top"><tr><th>التاريخ</th><th>الحصة</th><th>المادة</th><th>الشعبة</th><th>الحالة</th></tr></thead>
+                <thead className="table-light sticky-top"><tr><th>{tr("التاريخ")}</th><th>{tr("الحصة")}</th><th>{tr("المادة")}</th><th>{tr("الشعبة")}</th><th>{tr("الحالة")}</th></tr></thead>
                 <tbody>{r.lessons.map((l, i) => (
                   <tr key={i}><td>{l.lesson_date}</td><td>{l.period_number}</td><td>{l.subject_name}</td><td>{l.class_name} / {l.section_name}</td>
                     <td><span className={`badge ${LESSON_STATUS[l.status]?.cls ?? ""}`}>{LESSON_STATUS[l.status]?.label ?? l.status}</span></td></tr>
@@ -251,7 +252,7 @@ function TeacherTab({ initial, onError }: { initial: number | null; onError: (m:
               </table>
             </div>
           </Card>
-          <Signatures names={["المعلم", "مدير المدرسة"]} />
+          <Signatures names={[tr("المعلم"), tr("مدير المدرسة")]} />
         </div>
       )}
     </>
@@ -280,32 +281,32 @@ function SchoolTab({ onOpenTeacher, onError }: { onOpenTeacher: (ea: number) => 
     <>
       <div className="d-flex flex-wrap gap-2 mb-3 no-print">
         <SchoolPicker value={schoolId} onChange={setSchoolId} />
-        <input type="month" className="form-control" style={{ maxWidth: 170 }} value={month} onChange={(e) => setMonth(e.target.value)} aria-label="الشهر" />
+        <input type="month" className="form-control" style={{ maxWidth: 170 }} value={month} onChange={(e) => setMonth(e.target.value)} aria-label={tr("الشهر")} />
       </div>
       <Alert kind="danger">{rep.error}</Alert>
-      {!schoolId ? <p className="text-secondary">اختر مدرسة.</p> : !r || !t ? <Loading /> : (
+      {!schoolId ? <p className="text-secondary">{tr("اختر مدرسة.")}</p> : !r || !t ? <Loading /> : (
         <div className="report-print-area">
-          <PrintHeader title={`التقرير الشهري المجمّع — ${r.school.name}`} sub={`${month} · ${r.period.from} → ${r.period.to}`} />
+          <PrintHeader title={tr("التقرير الشهري المجمّع — {{v0}}", { v0: r.school.name })} sub={`${month} · ${r.period.from} → ${r.period.to}`} />
           <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
             <div>
               <h2 className="h5 fw-bold mb-1">{r.school.name}</h2>
-              <div className="small text-secondary">الفترة {r.period.from} → {r.period.to}{!r.period.complete && " (حتى اليوم)"} · {r.workingDays} يوم عمل · {t.people} موظف</div>
+              <div className="small text-secondary">{tr("الفترة")} {r.period.from} → {r.period.to}{!r.period.complete && tr(" (حتى اليوم)")} · {r.workingDays} {tr("يوم عمل ·")} {t.people} {tr("موظف")}</div>
             </div>
-            <ExportButtons path={`/reports/school?schoolId=${schoolId}&month=${month}&format=xlsx`} fileName={`تقرير ${r.school.name} ${month}.xlsx`} onError={onError} />
+            <ExportButtons path={`/reports/school?schoolId=${schoolId}&month=${month}&format=xlsx`} fileName={tr("تقرير {{v0}} {{v1}}.xlsx", { v0: r.school.name, v1: month })} onError={onError} />
           </div>
           <div className="row g-2 mb-3">
-            <Stat label="نسبة الحضور" value={pct(t.attendanceRate)} hint={`${t.dutyDays} يوم-موظف`} tone="success" />
-            <Stat label="تأخر" value={t.late} hint={`${t.lateMinutes} دقيقة`} tone="warning" />
-            <Stat label="غياب محتمل" value={t.possibleAbsence} tone="danger" />
-            <Stat label="تسجيل ناقص" value={t.incomplete} tone="danger" />
-            <Stat label="إنجاز النصاب" value={pct(t.quotaCompletion)} hint={`${t.lessonsExecuted} من ${t.lessonsDue}`} />
-            <Stat label="تقارير معتمدة" value={`${t.reportsApproved}/${t.teachers}`} tone="secondary" />
+            <Stat label={tr("نسبة الحضور")} value={pct(t.attendanceRate)} hint={tr("{{v0}} يوم-موظف", { v0: t.dutyDays })} tone="success" />
+            <Stat label={tr("تأخر")} value={t.late} hint={tr("{{v0}} دقيقة", { v0: t.lateMinutes })} tone="warning" />
+            <Stat label={tr("غياب محتمل")} value={t.possibleAbsence} tone="danger" />
+            <Stat label={tr("تسجيل ناقص")} value={t.incomplete} tone="danger" />
+            <Stat label={tr("إنجاز النصاب")} value={pct(t.quotaCompletion)} hint={tr("{{v0}} من {{v1}}", { v0: t.lessonsExecuted, v1: t.lessonsDue })} />
+            <Stat label={tr("تقارير معتمدة")} value={`${t.reportsApproved}/${t.teachers}`} tone="secondary" />
           </div>
           <Card>
             <div className="table-responsive">
               <table className="table table-sm table-hover align-middle mb-0">
                 <thead className="table-light"><tr>
-                  <th>الاسم</th><th>الصفة</th><th>دوام</th><th>حضور</th><th>تأخر</th><th>خروج مبكر</th><th>ناقص</th><th>غياب محتمل</th><th>إجازة</th><th>نسبة الحضور</th><th>إنجاز النصاب</th><th>التقرير</th>
+                  <th>{tr("الاسم")}</th><th>{tr("الصفة")}</th><th>{tr("دوام")}</th><th>{tr("حضور")}</th><th>{tr("تأخر")}</th><th>{tr("خروج مبكر")}</th><th>{tr("ناقص")}</th><th>{tr("غياب محتمل")}</th><th>{tr("إجازة")}</th><th>{tr("نسبة الحضور")}</th><th>{tr("إنجاز النصاب")}</th><th>{tr("التقرير")}</th>
                 </tr></thead>
                 <tbody>
                   {r.rows.map((x) => (
@@ -315,15 +316,15 @@ function SchoolTab({ onOpenTeacher, onError }: { onOpenTeacher: (ea: number) => 
                       <td className={x.incomplete ? "text-danger" : ""}>{x.incomplete}</td><td className={x.possibleAbsence ? "text-danger fw-semibold" : ""}>{x.possibleAbsence}</td>
                       <td>{x.excused}</td><td>{pct(x.attendanceRate)}</td>
                       <td>{x.quota ? `${pct(x.quota.completion)} (${x.quota.executed})` : "—"}</td>
-                      <td>{x.reportApproved == null ? "" : x.reportApproved ? <span className="badge text-bg-success">معتمد</span> : <span className="badge text-bg-light">—</span>}</td>
+                      <td>{x.reportApproved == null ? "" : x.reportApproved ? <span className="badge text-bg-success">{tr("معتمد")}</span> : <span className="badge text-bg-light">—</span>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="small text-secondary mt-2 no-print">اضغط على اسم معلم لفتح تقريره التفصيلي.</div>
+            <div className="small text-secondary mt-2 no-print">{tr("اضغط على اسم معلم لفتح تقريره التفصيلي.")}</div>
           </Card>
-          <Signatures names={["مدير المدرسة", "المديرية"]} />
+          <Signatures names={[tr("مدير المدرسة"), tr("المديرية")]} />
         </div>
       )}
     </>
@@ -345,8 +346,8 @@ interface RequestsReport {
 function PeriodPicker({ from, to, setFrom, setTo }: { from: string; to: string; setFrom: (v: string) => void; setTo: (v: string) => void }) {
   return (
     <>
-      <label className="d-flex align-items-center gap-1 small">من<input type="date" className="form-control" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-      <label className="d-flex align-items-center gap-1 small">إلى<input type="date" className="form-control" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+      <label className="d-flex align-items-center gap-1 small">{tr("من")}<input type="date" className="form-control" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+      <label className="d-flex align-items-center gap-1 small">{tr("إلى")}<input type="date" className="form-control" value={to} onChange={(e) => setTo(e.target.value)} /></label>
     </>
   );
 }
@@ -363,26 +364,26 @@ function RequestsTab({ onError }: { onError: (m: string) => void }) {
       <Alert kind="danger">{rep.error}</Alert>
       {!r ? <Loading /> : (
         <div className="report-print-area">
-          <PrintHeader title="تقرير الطلبات" sub={`${r.period.from} → ${r.period.to}`} />
+          <PrintHeader title={tr("تقرير الطلبات")} sub={`${r.period.from} → ${r.period.to}`} />
           <div className="d-flex justify-content-between align-items-start mb-3">
-            <div className="small text-secondary">الفترة {r.period.from} → {r.period.to} · المتأخر = مفتوح منذ أكثر من {r.overdueDays} أيام</div>
-            <ExportButtons path={`/reports/requests?${qs}&format=xlsx`} fileName={`تقرير الطلبات ${from} ${to}.xlsx`} onError={onError} />
+            <div className="small text-secondary">{tr("الفترة")} {r.period.from} → {r.period.to} {tr("· المتأخر = مفتوح منذ أكثر من")} {r.overdueDays} {tr("أيام")}</div>
+            <ExportButtons path={`/reports/requests?${qs}&format=xlsx`} fileName={tr("تقرير الطلبات {{v0}} {{v1}}.xlsx", { v0: from, v1: to })} onError={onError} />
           </div>
           <div className="row g-2 mb-3">
-            <Stat label="إجمالي الطلبات" value={r.totals.total} />
-            <Stat label="مفتوحة" value={r.totals.open} tone="warning" />
-            <Stat label="متأخرة" value={r.totals.overdue} tone="danger" />
-            <Stat label="منجزة" value={r.totals.completed} tone="success" />
-            <Stat label="متوسط أيام القرار" value={r.totals.avgDaysToDecision ?? "—"} tone="secondary" />
-            <Stat label="متوسط أيام الإنجاز" value={r.totals.avgDaysToCompletion ?? "—"} tone="secondary" />
+            <Stat label={tr("إجمالي الطلبات")} value={r.totals.total} />
+            <Stat label={tr("مفتوحة")} value={r.totals.open} tone="warning" />
+            <Stat label={tr("متأخرة")} value={r.totals.overdue} tone="danger" />
+            <Stat label={tr("منجزة")} value={r.totals.completed} tone="success" />
+            <Stat label={tr("متوسط أيام القرار")} value={r.totals.avgDaysToDecision ?? "—"} tone="secondary" />
+            <Stat label={tr("متوسط أيام الإنجاز")} value={r.totals.avgDaysToCompletion ?? "—"} tone="secondary" />
           </div>
           <div className="row g-3">
             <div className="col-lg-8">
               {r.schools.length > 0 && (
-          <Card title="حسب المدرسة">
+          <Card title={tr("حسب المدرسة")}>
                 <div className="table-responsive">
                   <table className="table table-sm mb-0">
-                    <thead className="table-light"><tr><th>المدرسة</th><th>الإجمالي</th><th>مفتوحة</th><th>مقبولة</th><th>مرفوضة</th><th>منجزة</th><th>متأخرة</th><th>أيام القرار</th></tr></thead>
+                    <thead className="table-light"><tr><th>{tr("المدرسة")}</th><th>{tr("الإجمالي")}</th><th>{tr("مفتوحة")}</th><th>{tr("مقبولة")}</th><th>{tr("مرفوضة")}</th><th>{tr("منجزة")}</th><th>{tr("متأخرة")}</th><th>{tr("أيام القرار")}</th></tr></thead>
                     <tbody>{r.schools.map((s) => (
                       <tr key={s.schoolId}><td>{s.schoolName}</td><td>{s.total}</td><td>{s.open}</td><td>{s.approved}</td><td>{s.rejected}</td><td>{s.completed}</td>
                         <td className={s.overdue ? "text-danger fw-semibold" : ""}>{s.overdue}</td><td>{s.avgDaysToDecision ?? "—"}</td></tr>
@@ -393,7 +394,7 @@ function RequestsTab({ onError }: { onError: (m: string) => void }) {
           )}
             </div>
             <div className="col-lg-4">
-              <Card title="حسب النوع">
+              <Card title={tr("حسب النوع")}>
                 <ul className="list-unstyled small mb-0">
                   {Object.entries(r.byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
                     <li key={k} className="d-flex justify-content-between border-bottom py-1"><span>{REQUEST_TYPE[k] ?? k}</span><span className="fw-semibold">{v}</span></li>
@@ -402,11 +403,11 @@ function RequestsTab({ onError }: { onError: (m: string) => void }) {
               </Card>
             </div>
           </div>
-          <Card title={`الطلبات المتأخرة (${r.overdue.length})`}>
-            {r.overdue.length === 0 ? <p className="small text-secondary mb-0">لا توجد طلبات متأخرة.</p> : (
+          <Card title={tr("الطلبات المتأخرة ({{v0}})", { v0: r.overdue.length })}>
+            {r.overdue.length === 0 ? <p className="small text-secondary mb-0">{tr("لا توجد طلبات متأخرة.")}</p> : (
               <div className="table-responsive">
                 <table className="table table-sm mb-0">
-                  <thead className="table-light"><tr><th>الرقم</th><th>المدرسة</th><th>النوع</th><th>العنوان</th><th>الحالة</th><th>أيام الانتظار</th></tr></thead>
+                  <thead className="table-light"><tr><th>{tr("الرقم")}</th><th>{tr("المدرسة")}</th><th>{tr("النوع")}</th><th>{tr("العنوان")}</th><th>{tr("الحالة")}</th><th>{tr("أيام الانتظار")}</th></tr></thead>
                   <tbody>{r.overdue.map((x) => (
                     <tr key={x.id}><td className="small">{x.request_number}</td><td>{x.school_name}</td><td>{REQUEST_TYPE[x.request_type] ?? x.request_type}</td><td>{x.title}</td>
                       <td><span className={`badge ${REQUEST_STATUS[x.status]?.cls ?? ""}`}>{REQUEST_STATUS[x.status]?.label ?? x.status}</span></td><td className="text-danger fw-semibold">{x.waiting_days}</td></tr>
@@ -458,52 +459,52 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
   return (
     <>
       <div className="d-flex flex-wrap gap-2 mb-2 no-print align-items-center">
-        {([["month", "هذا الشهر"], ["last-month", "الشهر الماضي"], ["7d", "آخر 7 أيام"], ["term", "منذ بداية العام"]] as const).map(([k, l]) => (
+        {([["month", tr("هذا الشهر")], ["last-month", tr("الشهر الماضي")], ["7d", tr("آخر 7 أيام")], ["term", tr("منذ بداية العام")]] as const).map(([k, l]) => (
           <button key={k} type="button" className="btn btn-sm btn-outline-secondary" onClick={() => preset(k)}>{l}</button>
         ))}
         <PeriodPicker {...{ from, to, setFrom, setTo }} />
       </div>
       <div className="d-flex flex-wrap gap-2 mb-3 no-print align-items-center small">
         {dirs.data && dirs.data.length > 1 && (<>
-          <span className="text-secondary">المديرية:</span>
+          <span className="text-secondary">{tr("المديرية:")}</span>
           {dirs.data.map((d) => (
             <button key={d.id} type="button" className={`btn btn-sm ${dirIds.includes(d.id) ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setDirIds(toggle(dirIds, d.id))}>{d.name}</button>
           ))}
         </>)}
-        <span className="text-secondary ms-2">الحلقة:</span>
+        <span className="text-secondary ms-2">{tr("الحلقة:")}</span>
         {[1, 2, 3].map((s) => (
           <button key={s} type="button" className={`btn btn-sm ${stages.includes(s) ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setStages(toggle(stages, s))}>{STAGE_LABELS[s]}</button>
         ))}
-        <span className="text-secondary ms-2">عرض فقط الحضور أقل من</span>
+        <span className="text-secondary ms-2">{tr("عرض فقط الحضور أقل من")}</span>
         <input type="number" min={0} max={100} className="form-control form-control-sm" style={{ width: 80 }} value={maxAtt} onChange={(e) => setMaxAtt(e.target.value)} placeholder="%" />
-        <label className="d-flex align-items-center gap-1"><input type="checkbox" className="form-check-input mt-0" checked={onlyOverdue} onChange={(e) => setOnlyOverdue(e.target.checked)} />فيها طلبات متأخرة</label>
+        <label className="d-flex align-items-center gap-1"><input type="checkbox" className="form-check-input mt-0" checked={onlyOverdue} onChange={(e) => setOnlyOverdue(e.target.checked)} />{tr("فيها طلبات متأخرة")}</label>
         {(dirIds.length > 0 || stages.length > 0 || filtered) && (
-          <button type="button" className="btn btn-sm btn-link" onClick={() => { setDirIds([]); setStages([]); setMaxAtt(""); setOnlyOverdue(false); }}>مسح الفلاتر</button>
+          <button type="button" className="btn btn-sm btn-link" onClick={() => { setDirIds([]); setStages([]); setMaxAtt(""); setOnlyOverdue(false); }}>{tr("مسح الفلاتر")}</button>
         )}
       </div>
       <Alert kind="danger">{rep.error}</Alert>
       {!r ? <Loading /> : (
         <div className="report-print-area">
-          <PrintHeader title="التقرير المركزي المجمّع" sub={`${r.period.from} → ${r.period.to}`} />
+          <PrintHeader title={tr("التقرير المركزي المجمّع")} sub={`${r.period.from} → ${r.period.to}`} />
           <div className="d-flex justify-content-between align-items-start mb-3">
-            <div className="small text-secondary">أرقام مجمّعة فقط · الفترة {r.period.from} → {r.period.to}
-              {(dirIds.length > 0 || stages.length > 0) && " · مفلتر حسب المديرية/الحلقة"}
-              {filtered && <span className="no-print"> · تصفية الأرقام تخص الجداول فقط (البطاقات والتصدير بدونها)</span>}
+            <div className="small text-secondary">{tr("أرقام مجمّعة فقط · الفترة")} {r.period.from} → {r.period.to}
+              {(dirIds.length > 0 || stages.length > 0) && tr(" · مفلتر حسب المديرية/الحلقة")}
+              {filtered && <span className="no-print"> {tr("· تصفية الأرقام تخص الجداول فقط (البطاقات والتصدير بدونها)")}</span>}
             </div>
-            <ExportButtons path={`/reports/central?${qs}&format=xlsx`} fileName={`التقرير المركزي ${from} ${to}.xlsx`} onError={onError} />
+            <ExportButtons path={`/reports/central?${qs}&format=xlsx`} fileName={tr("التقرير المركزي {{v0}} {{v1}}.xlsx", { v0: from, v1: to })} onError={onError} />
           </div>
           <div className="row g-2 mb-3">
-            <Stat label="المدارس" value={r.totals.schools} hint={`${r.totals.students} طالب`} />
-            <Stat label="المعلمون" value={r.totals.teachers} hint={`${r.totals.staff} إداري`} tone="secondary" />
-            <Stat label="نسبة الحضور" value={pct(r.totals.attendanceRate)} tone="success" />
-            <Stat label="إنجاز النصاب" value={pct(r.totals.quotaCompletion)} />
-            <Stat label="طلبات مفتوحة" value={r.totals.requestsOpen} hint={`${r.totals.requestsOverdue} متأخرة`} tone="warning" />
-            <Stat label="انقطاعات" value={r.totals.outages} tone="secondary" />
+            <Stat label={tr("المدارس")} value={r.totals.schools} hint={tr("{{v0}} طالب", { v0: r.totals.students })} />
+            <Stat label={tr("المعلمون")} value={r.totals.teachers} hint={tr("{{v0}} إداري", { v0: r.totals.staff })} tone="secondary" />
+            <Stat label={tr("نسبة الحضور")} value={pct(r.totals.attendanceRate)} tone="success" />
+            <Stat label={tr("إنجاز النصاب")} value={pct(r.totals.quotaCompletion)} />
+            <Stat label={tr("طلبات مفتوحة")} value={r.totals.requestsOpen} hint={tr("{{v0}} متأخرة", { v0: r.totals.requestsOverdue })} tone="warning" />
+            <Stat label={tr("انقطاعات")} value={r.totals.outages} tone="secondary" />
           </div>
-          <Card title="حسب المديرية">
+          <Card title={tr("حسب المديرية")}>
             <div className="table-responsive">
               <table className="table table-sm mb-0">
-                <thead className="table-light"><tr><th>المديرية</th><th>مدارس</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>مفتوحة</th><th>متأخرة</th><th>انقطاعات</th></tr></thead>
+                <thead className="table-light"><tr><th>{tr("المديرية")}</th><th>{tr("مدارس")}</th><th>{tr("طلاب")}</th><th>{tr("معلمون")}</th><th>{tr("الحضور")}</th><th>{tr("النصاب")}</th><th>{tr("مفتوحة")}</th><th>{tr("متأخرة")}</th><th>{tr("انقطاعات")}</th></tr></thead>
                 <tbody>{r.directorates.filter(keep).map((d) => (
                   <tr key={d.directorateId}><td>{d.directorateName}</td><td>{d.schools}</td><td>{d.students}</td><td>{d.teachers}</td><td>{pct(d.attendanceRate)}</td>
                     <td>{pct(d.quotaCompletion)}</td><td>{d.requestsOpen}</td><td>{d.requestsOverdue}</td><td>{d.outages}</td></tr>
@@ -511,10 +512,10 @@ function CentralTab({ onError }: { onError: (m: string) => void }) {
               </table>
             </div>
           </Card>
-          {r.schools.length > 0 && <Card title="حسب المدرسة">
+          {r.schools.length > 0 && <Card title={tr("حسب المدرسة")}>
             <div className="table-responsive">
               <table className="table table-sm mb-0">
-                <thead className="table-light"><tr><th>المدرسة</th><th>الحلقة</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>مفتوحة</th><th>متأخرة</th><th>انقطاعات</th><th>متوسط المحصّلات</th></tr></thead>
+                <thead className="table-light"><tr><th>{tr("المدرسة")}</th><th>{tr("الحلقة")}</th><th>{tr("طلاب")}</th><th>{tr("معلمون")}</th><th>{tr("الحضور")}</th><th>{tr("النصاب")}</th><th>{tr("مفتوحة")}</th><th>{tr("متأخرة")}</th><th>{tr("انقطاعات")}</th><th>{tr("متوسط المحصّلات")}</th></tr></thead>
                 <tbody>{r.schools.filter(keep).map((s) => (
                   <tr key={s.schoolId}><td>{s.schoolName}</td><td className="small">{STAGE_LABELS[s.stage] ?? s.stage}</td><td>{s.students}</td><td>{s.teachers}</td>
                     <td>{pct(s.attendanceRate)}</td><td>{pct(s.quotaCompletion)}</td><td>{s.requestsOpen}</td><td className={s.requestsOverdue ? "text-danger" : ""}>{s.requestsOverdue}</td>
@@ -540,7 +541,7 @@ function ReportsPage() {
   const [err, setErr] = useState("");
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <div className="no-print"><PageHeader title="التقارير" subtitle="تقارير شهرية ومجمّعة، تصدير Excel وطباعة/حفظ PDF بالعربية" /></div>
+      <div className="no-print"><PageHeader title={tr("التقارير")} subtitle={tr("تقارير شهرية ومجمّعة، تصدير Excel وطباعة/حفظ PDF بالعربية")} /></div>
       {tabs.length > 1 && (
         <ul className="nav nav-tabs mb-3 no-print">
           {tabs.map((t) => (

@@ -6,6 +6,7 @@ import { Alert, Field, Loading } from "./ui";
 import { REQUEST_STATUS, REQUEST_TYPE } from "../config/labels";
 import { DEPARTMENT_TITLES, directorateTitleLabels, roleLabels, type DirectorateTitle, type Role } from "../types/auth";
 
+import { tr } from "../i18n";
 // suggested department per request type (the director can pick another one)
 const DEFAULT_DEPARTMENT: Record<string, DirectorateTitle> = {
   MAINTENANCE: "BUILDINGS", FURNITURE: "BUILDINGS", TEACHERS: "ADMIN_AFFAIRS", TEACHER_ACCOUNT: "ADMIN_AFFAIRS", TEXTBOOKS: "PLANNING", COMPUTERS: "PLANNING",
@@ -23,15 +24,15 @@ interface Detail {
 
 /** Which action buttons each side sees, per status (mirrors backend TRANSITIONS). */
 const ACTIONS: { action: string; label: string; from: string[]; side: "SCHOOL" | "DIRECTORATE"; note?: string; cls: string }[] = [
-  { action: "submit", label: "تقديم للمديرية", from: ["DRAFT"], side: "SCHOOL", cls: "btn-primary" },
-  { action: "reply", label: "إرسال التوضيح", from: ["RETURNED"], side: "SCHOOL", note: "ردّ المدرسة على طلب التوضيح:", cls: "btn-primary" },
-  { action: "confirm", label: "تأكيد استلام التنفيذ وإغلاق الطلب", from: ["COMPLETED"], side: "SCHOOL", cls: "btn-success" },
-  { action: "review", label: "بدء المراجعة", from: ["SUBMITTED"], side: "DIRECTORATE", cls: "btn-outline-primary" },
-  { action: "approve", label: "قبول", from: ["SUBMITTED", "UNDER_REVIEW"], side: "DIRECTORATE", cls: "btn-success" },
-  { action: "return", label: "إعادة للتوضيح", from: ["SUBMITTED", "UNDER_REVIEW"], side: "DIRECTORATE", note: "ما المطلوب توضيحه من المدرسة؟", cls: "btn-outline-warning" },
-  { action: "reject", label: "رفض", from: ["SUBMITTED", "UNDER_REVIEW"], side: "DIRECTORATE", note: "سبب الرفض (إلزامي):", cls: "btn-outline-danger" },
-  { action: "start", label: "بدء التنفيذ", from: ["APPROVED"], side: "DIRECTORATE", cls: "btn-outline-primary" },
-  { action: "complete", label: "تم التنفيذ", from: ["APPROVED", "IN_PROGRESS"], side: "DIRECTORATE", cls: "btn-success" },
+  { action: "submit", label: tr("تقديم للمديرية"), from: ["DRAFT"], side: "SCHOOL", cls: "btn-primary" },
+  { action: "reply", label: tr("إرسال التوضيح"), from: ["RETURNED"], side: "SCHOOL", note: tr("ردّ المدرسة على طلب التوضيح:"), cls: "btn-primary" },
+  { action: "confirm", label: tr("تأكيد استلام التنفيذ وإغلاق الطلب"), from: ["COMPLETED"], side: "SCHOOL", cls: "btn-success" },
+  { action: "review", label: tr("بدء المراجعة"), from: ["SUBMITTED"], side: "DIRECTORATE", cls: "btn-outline-primary" },
+  { action: "approve", label: tr("قبول"), from: ["SUBMITTED", "UNDER_REVIEW"], side: "DIRECTORATE", cls: "btn-success" },
+  { action: "return", label: tr("إعادة للتوضيح"), from: ["SUBMITTED", "UNDER_REVIEW"], side: "DIRECTORATE", note: tr("ما المطلوب توضيحه من المدرسة؟"), cls: "btn-outline-warning" },
+  { action: "reject", label: tr("رفض"), from: ["SUBMITTED", "UNDER_REVIEW"], side: "DIRECTORATE", note: tr("سبب الرفض (إلزامي):"), cls: "btn-outline-danger" },
+  { action: "start", label: tr("بدء التنفيذ"), from: ["APPROVED"], side: "DIRECTORATE", cls: "btn-outline-primary" },
+  { action: "complete", label: tr("تم التنفيذ"), from: ["APPROVED", "IN_PROGRESS"], side: "DIRECTORATE", cls: "btn-success" },
 ];
 const MIME: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
 
@@ -76,14 +77,14 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
     e.target.value = "";
     if (!file) return;
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-    if (file.size > 4 * 1024 * 1024) return setMsg({ ok: "", err: "حجم الملف أكبر من 4 ميغابايت" });
+    if (file.size > 4 * 1024 * 1024) return setMsg({ ok: "", err: tr("حجم الملف أكبر من 4 ميغابايت") });
     const dataBase64 = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.readAsDataURL(file); });
     void run(() => post(`/requests/${id}/attachments`, { fileName: file.name, mimeType: file.type || MIME[ext] || "", dataBase64 }));
   }
 
   async function download(fileId: number, name: string) {
     const r = await fetch(`${API_BASE}/requests/${id}/attachments/${fileId}`, { headers: { Authorization: `Bearer ${getToken()}` } });
-    if (!r.ok) return setMsg({ ok: "", err: "تعذّر تنزيل المرفق" });
+    if (!r.ok) return setMsg({ ok: "", err: tr("تعذّر تنزيل المرفق") });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(await r.blob());
     a.download = name;
@@ -113,9 +114,9 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
             <h2 className="h5 fw-bold brand-title mb-1">{r.title}</h2>
             <span className={`badge ${REQUEST_STATUS[r.status]?.cls} ms-1`}>{REQUEST_STATUS[r.status]?.label}</span>
             <span className="badge text-bg-light border ms-1">{REQUEST_TYPE[r.request_type]}</span>
-            {r.overdue && <span className="badge text-bg-danger">متأخر</span>}
+            {r.overdue && <span className="badge text-bg-danger">{tr("متأخر")}</span>}
           </div>
-          <button className="btn-close" aria-label="إغلاق" onClick={onClose}></button>
+          <button className="btn-close" aria-label={tr("إغلاق")} onClick={onClose}></button>
         </div>
         <Alert kind="success">{msg.ok}</Alert>
         <Alert kind="danger">{msg.err}</Alert>
@@ -123,22 +124,22 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
         {r.priority !== null && side === "DIRECTORATE" && (
           <div className="p-2 rounded-3 mb-3" style={{ background: "var(--brand-gold-50)" }}>
             <div className="d-flex align-items-center gap-2 mb-1">
-              <span className="fw-bold">الأولوية {r.priority}/100</span>
+              <span className="fw-bold">{tr("الأولوية")} {r.priority}/100</span>
               <div className="progress-brand flex-grow-1"><span style={{ width: `${r.priority}%` }}></span></div>
             </div>
             <div className="small">{r.priority_reason}</div>
-            <div className="small text-secondary">أداة مساعدة للترتيب فقط — القرار للمديرية.</div>
+            <div className="small text-secondary">{tr("أداة مساعدة للترتيب فقط — القرار للمديرية.")}</div>
           </div>
         )}
 
         <p className="mb-2" style={{ whiteSpace: "pre-wrap" }}>{r.description}</p>
         <div className="small text-secondary mb-3 d-flex flex-wrap gap-3">
-          <span>الخطورة: {r.severity}/5</span>
-          <span>طلاب متأثرون: {r.affected_students}</span>
-          {!!r.affected_grades?.length && <span>الصفوف المتأثرة: {[...r.affected_grades].sort((a, b) => a - b).join("، ")}</span>}
-          <span>مقدّم الطلب: {r.created_by_name}</span>
-          {r.target_employee_name && <span>الحساب لـ: {r.target_employee_name}</span>}
-          {(r.assigned_department || r.assigned_to_name) && <span>مُحوّل إلى: {[r.assigned_department ? (directorateTitleLabels[r.assigned_department as DirectorateTitle] ?? r.assigned_department) : null, r.assigned_to_name].filter(Boolean).join(" — ")}</span>}
+          <span>{tr("الخطورة:")} {r.severity}/5</span>
+          <span>{tr("طلاب متأثرون:")} {r.affected_students}</span>
+          {!!r.affected_grades?.length && <span>{tr("الصفوف المتأثرة:")} {[...r.affected_grades].sort((a, b) => a - b).join(tr("، "))}</span>}
+          <span>{tr("مقدّم الطلب:")} {r.created_by_name}</span>
+          {r.target_employee_name && <span>{tr("الحساب لـ:")} {r.target_employee_name}</span>}
+          {(r.assigned_department || r.assigned_to_name) && <span>{tr("مُحوّل إلى:")} {[r.assigned_department ? (directorateTitleLabels[r.assigned_department as DirectorateTitle] ?? r.assigned_department) : null, r.assigned_to_name].filter(Boolean).join(" — ")}</span>}
         </div>
 
         {actions.length > 0 && (
@@ -149,33 +150,33 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
 
         {side === "DIRECTORATE" && r.request_type === "TEACHER_ACCOUNT" && ["APPROVED", "IN_PROGRESS"].includes(r.status) && (
           <form className="row g-2 p-3 mb-3 rounded-3 bg-light" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post(`/requests/${id}/create-account`, account)); }}>
-            <h3 className="h6 fw-bold col-12 mb-0">إنشاء حساب المعلم: {r.target_employee_name}</h3>
-            <Field label="الرقم الوظيفي (التسلسلي) *" col="col-md-5"><input className="form-control form-control-sm" dir="ltr" value={account.employeeNumber} onChange={(e) => setAccount({ ...account, employeeNumber: e.target.value })} required placeholder="EMP-5001" /></Field>
-            <Field label="كلمة المرور الأولية *" col="col-md-5"><input type="text" className="form-control form-control-sm" dir="ltr" minLength={8} value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} required autoComplete="off" /></Field>
-            <div className="col-md-2 d-flex align-items-end"><button className="btn btn-sm btn-success w-100">إنشاء</button></div>
-            <div className="col-12 small text-secondary">اسم المستخدم سيكون t + أرقام الرقم الوظيفي. كلمة المرور لا تُحفظ ولا تُعرض مرة أخرى — سلّمها للمعلم بشكل آمن.</div>
+            <h3 className="h6 fw-bold col-12 mb-0">{tr("إنشاء حساب المعلم:")} {r.target_employee_name}</h3>
+            <Field label={tr("الرقم الوظيفي (التسلسلي) *")} col="col-md-5"><input className="form-control form-control-sm" dir="ltr" value={account.employeeNumber} onChange={(e) => setAccount({ ...account, employeeNumber: e.target.value })} required placeholder="EMP-5001" /></Field>
+            <Field label={tr("كلمة المرور الأولية *")} col="col-md-5"><input type="text" className="form-control form-control-sm" dir="ltr" minLength={8} value={account.password} onChange={(e) => setAccount({ ...account, password: e.target.value })} required autoComplete="off" /></Field>
+            <div className="col-md-2 d-flex align-items-end"><button className="btn btn-sm btn-success w-100">{tr("إنشاء")}</button></div>
+            <div className="col-12 small text-secondary">{tr("اسم المستخدم سيكون t + أرقام الرقم الوظيفي. كلمة المرور لا تُحفظ ولا تُعرض مرة أخرى — سلّمها للمعلم بشكل آمن.")}</div>
           </form>
         )}
 
         {side === "DIRECTORATE" && !isHead && !closed && (
           <form className="row g-2 mb-3" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post(`/requests/${id}/assign`, { department: assign.department || r.assigned_department || DEFAULT_DEPARTMENT[r.request_type] || null, assignedTo: assign.assignedTo || null }, "PUT")); }}>
-            <Field label="تحويل إلى قسم" col="col-md-5">
+            <Field label={tr("تحويل إلى قسم")} col="col-md-5">
               <select className="form-select form-select-sm" value={assign.department || r.assigned_department || DEFAULT_DEPARTMENT[r.request_type] || ""} onChange={(e) => setAssign({ ...assign, department: e.target.value })}>
                 <option value="">—</option>
-                {DEPARTMENT_TITLES.map((t) => <option key={t} value={t}>{directorateTitleLabels[t]}{DEFAULT_DEPARTMENT[r.request_type] === t ? " (مقترح)" : ""}</option>)}
+                {DEPARTMENT_TITLES.map((t) => <option key={t} value={t}>{directorateTitleLabels[t]}{DEFAULT_DEPARTMENT[r.request_type] === t ? tr(" (مقترح)") : ""}</option>)}
               </select>
             </Field>
-            <Field label="أو موظف" col="col-md-5">
+            <Field label={tr("أو موظف")} col="col-md-5">
               <select className="form-select form-select-sm" value={assign.assignedTo} onChange={(e) => setAssign({ ...assign, assignedTo: e.target.value })}>
                 <option value="">—</option>
                 {staff.data?.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
               </select>
             </Field>
-            <div className="col-md-2 d-flex align-items-end"><button className="btn btn-sm btn-outline-primary w-100">تحويل</button></div>
+            <div className="col-md-2 d-flex align-items-end"><button className="btn btn-sm btn-outline-primary w-100">{tr("تحويل")}</button></div>
           </form>
         )}
 
-        <h3 className="h6 fw-bold mt-2">سجل الطلب</h3>
+        <h3 className="h6 fw-bold mt-2">{tr("سجل الطلب")}</h3>
         <ul className="list-unstyled small border-start ps-3 mb-3" style={{ borderColor: "var(--brand-gold-500) !important" }}>
           {timeline.map((t, i) => (
             <li key={i} className="mb-2">
@@ -187,7 +188,7 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
           ))}
         </ul>
 
-        <h3 className="h6 fw-bold">المرفقات</h3>
+        <h3 className="h6 fw-bold">{tr("المرفقات")}</h3>
         <ul className="list-unstyled small mb-2">
           {r.attachments.map((a) => (
             <li key={a.id}>
@@ -195,19 +196,18 @@ export default function RequestDetail({ id, onChanged, onClose }: { id: number; 
               <span className="text-secondary"> · {Math.ceil(a.file_size / 1024)} KB · {a.by_name}</span>
             </li>
           ))}
-          {r.attachments.length === 0 && <li className="text-secondary">لا توجد مرفقات</li>}
+          {r.attachments.length === 0 && <li className="text-secondary">{tr("لا توجد مرفقات")}</li>}
         </ul>
         {!closed && (
           <label className="btn btn-sm btn-outline-secondary mb-3">
-            <i className="bi bi-upload ms-1"></i>إرفاق ملف (PDF، صورة، Word ≤ 4MB)
-            <input type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.docx" onChange={upload} />
+            <i className="bi bi-upload ms-1"></i>{tr("إرفاق ملف (PDF، صورة، Word ≤ 4MB)")}<input type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.docx" onChange={upload} />
           </label>
         )}
 
         {!closed && r.status !== "DRAFT" && (
           <form className="d-flex gap-2" onSubmit={(e: FormEvent) => { e.preventDefault(); void run(() => post(`/requests/${id}/comments`, { body: comment })).then((ok) => ok && setComment("")); }}>
-            <input className="form-control form-control-sm" placeholder="أضف تعليقاً..." value={comment} onChange={(e) => setComment(e.target.value)} required />
-            <button className="btn btn-sm btn-primary text-nowrap">إرسال</button>
+            <input className="form-control form-control-sm" placeholder={tr("أضف تعليقاً...")} value={comment} onChange={(e) => setComment(e.target.value)} required />
+            <button className="btn btn-sm btn-primary text-nowrap">{tr("إرسال")}</button>
           </form>
         )}
       </div>

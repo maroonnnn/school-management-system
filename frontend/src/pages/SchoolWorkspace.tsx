@@ -11,14 +11,15 @@ import TimetablePage from "./TimetablePage";
 import QuotaPage from "./QuotaPage";
 import GradesPage from "./GradesPage";
 
+import { tr } from "../i18n";
 // The directorate works inside one school at a time: the school pages are tabs of that school, not top-level pages.
 const TABS: { key: string; label: string; icon: string; element: () => React.ReactElement }[] = [
-  { key: "staff", label: "الكادر", icon: "bi-people", element: () => <StaffPage /> },
-  { key: "students", label: "الصفوف والطلاب", icon: "bi-mortarboard", element: () => <StudentsPage /> },
-  { key: "attendance", label: "الحضور والدوام", icon: "bi-person-check", element: () => <AttendancePage /> },
-  { key: "timetable", label: "جدول الحصص", icon: "bi-calendar3", element: () => <TimetablePage /> },
-  { key: "quota", label: "النصاب والحصص", icon: "bi-speedometer2", element: () => <QuotaPage /> },
-  { key: "grades", label: "المحصّلات", icon: "bi-journal-check", element: () => <GradesPage /> },
+  { key: "staff", label: tr("الكادر"), icon: "bi-people", element: () => <StaffPage /> },
+  { key: "students", label: tr("الصفوف والطلاب"), icon: "bi-mortarboard", element: () => <StudentsPage /> },
+  { key: "attendance", label: tr("الحضور والدوام"), icon: "bi-person-check", element: () => <AttendancePage /> },
+  { key: "timetable", label: tr("جدول الحصص"), icon: "bi-calendar3", element: () => <TimetablePage /> },
+  { key: "quota", label: tr("النصاب والحصص"), icon: "bi-speedometer2", element: () => <QuotaPage /> },
+  { key: "grades", label: tr("المحصّلات"), icon: "bi-journal-check", element: () => <GradesPage /> },
 ];
 
 interface School { id: number; name: string; stage: number; employees_count: number; students_count: number }
@@ -35,11 +36,11 @@ export default function SchoolWorkspace() {
     <SchoolScopeContext.Provider value={id}>
       <div className="school-workspace-head px-3 px-lg-4 pt-3">
         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <Link to="/schools" className="btn btn-sm btn-outline-secondary"><i className="bi bi-arrow-right ms-1"></i>كل المدارس</Link>
+          <Link to="/schools" className="btn btn-sm btn-outline-secondary"><i className="bi bi-arrow-right back-icon ms-1"></i>{tr("كل المدارس")}</Link>
           {schools.loading && !schools.data ? <Loading /> : (
             <h1 className="h5 fw-bold mb-0">
-              <i className="bi bi-building ms-1"></i>{school ? school.name : "مدرسة غير موجودة ضمن مديريتك"}
-              {school && <span className="small text-secondary fw-normal me-2">{STAGE_LABELS[school.stage]} · {school.employees_count} موظفاً · {school.students_count} طالباً</span>}
+              <i className="bi bi-building ms-1"></i>{school ? school.name : tr("مدرسة غير موجودة ضمن مديريتك")}
+              {school && <span className="small text-secondary fw-normal me-2">{STAGE_LABELS[school.stage]} · {school.employees_count} {tr("موظفاً ·")} {school.students_count} {tr("طالباً")}</span>}
             </h1>
           )}
         </div>

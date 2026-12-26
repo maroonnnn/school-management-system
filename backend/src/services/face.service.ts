@@ -47,6 +47,21 @@ export function euclidean(a: ArrayLike<number>, b: ArrayLike<number>) {
 export const BROWSER_FACE_MODEL = "face-api-resnet34";
 
 /**
+ * Similarity on a common 0–1 scale for both models (higher = more alike), so one threshold and one calibration
+ * logic apply. Browser ResNet-34 uses Euclidean distance (same person < 0.52, different > 0.62) mapped to 1 − d;
+ * SFace (Python) vectors are L2-normalised, so cosine similarity.
+ */
+export function similarity(model: string | null | undefined, a: ArrayLike<number>, b: ArrayLike<number>) {
+  return model === BROWSER_FACE_MODEL ? Math.max(0, Math.min(1, 1 - euclidean(a, b))) : Math.max(0, Math.min(1, cosine(a, b)));
+}
+
+function readVector(raw: unknown): number[] | null {
+  if (!Array.isArray(raw) || raw.length !== 128) return null;
+  const v = raw.map(Number);
+  return v.every(Number.isFinite) ? v : null;
+}
+
+/**
  * Validates a 128-D face descriptor and active liveness summary computed on-device
  * (no raw photos ever leave the browser — NFR-07).
  */
@@ -89,7 +104,9 @@ export function validateClientEmbedding(body: Record<string, unknown>, challenge
       : { confidence: 0.9 };
   const model = typeof body.model === "string" && body.model.trim() ? body.model.trim() : BROWSER_FACE_MODEL;
 
-  return { ok: true, embedding, quality, liveness: liveness as Record<string, unknown>, model };
+  // a second vector from a different frame of the same capture (used only to calibrate the threshold)
+  const embeddingAlt = readVector(body.embeddingAlt) ?? undefined;
+  return { ok: true, embedding, embeddingAlt, quality, liveness: liveness as Record<string, unknown>, model };
 }
 
 export interface FaceResult {
@@ -97,6 +114,8 @@ export interface FaceResult {
   reason?: string;
   message?: string;
   embedding?: number[];
+  /** Vector of another frame of the same capture: a genuine pair for threshold calibration. */
+  embeddingAlt?: number[];
   quality?: Record<string, number>;
   liveness?: Record<string, unknown>;
   model?: string;
@@ -138,7 +157,10 @@ export async function processFrames(frames: unknown, steps: string[]): Promise<F
     throw new HttpError(503, "خدمة التعرّف على الوجه غير متاحة حالياً — استخدم الإدخال اليدوي");
   }
   if (!res.ok) throw new HttpError(502, "خطأ في خدمة التعرّف على الوجه");
-  return (await res.json()) as FaceResult;
+  const out = (await res.json()) as FaceResult & { embedding_alt?: unknown };
+  out.embeddingAlt = readVector(out.embedding_alt) ?? undefined;
+  delete out.embedding_alt;
+  return out;
 }
 
 /** AES-256-GCM for the temporarily stored offline frames (same key as the face vectors). */
@@ -176,10 +198,7 @@ export async function findBestMatch(schoolId: number, probe: number[], probeMode
     if (probeModel && row.model && row.model !== probeModel) continue;
     const v = decryptVector(row.ciphertext, row.iv, row.auth_tag);
     if (v.length !== probe.length) continue;
-    const isBrowserModel = (probeModel ?? row.model) === BROWSER_FACE_MODEL;
-    // Browser ResNet-34 uses Euclidean distance (same person < 0.52, different > 0.62) mapped to 1 - d
-    // so the default 0.42 threshold cleanly separates same person (>= 0.48) from different people (<= 0.38).
-    const score = isBrowserModel ? Math.max(0, Math.min(1, 1 - euclidean(probe, v))) : cosine(probe, v);
+    const score = similarity(probeModel ?? row.model, probe, v);
     if (!best || score > best.score) best = { score, row };
   }
   return { best, candidates: r.rowCount ?? 0, threshold: await matchThreshold() };

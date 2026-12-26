@@ -7,6 +7,7 @@ import { Alert, Loading } from "../components/ui";
 import Indicators from "../components/Indicators";
 import type { QuotaRow } from "./QuotaPage";
 
+import { locale, tr } from "../i18n";
 interface ManagerSummary {
   kind: "manager";
   counts: { schools: number; teachers: number; staff: number; students: number; sections: number };
@@ -21,14 +22,14 @@ interface TeacherSummary {
 }
 
 const ATTENTION: Record<string, { label: string; icon: string; to: string }> = {
-  ministry_requests_pending: { label: "طلبات من المديريات بانتظار قرار الوزارة", icon: "bi-send-check", to: "/ministry-requests" },
-  requests_pending: { label: "طلبات مدارس بانتظار المراجعة", icon: "bi-inbox", to: "/requests/review" },
-  results_not_submitted: { label: "محصّلات الفصل الحالي لم تُرفع بعد", icon: "bi-journal-check", to: "/grades" },
-  results_submitted_recent: { label: "محصّلات رُفعت خلال أسبوعين", icon: "bi-journal-check", to: "/grades" },
-  my_requests_open: { label: "طلبات المدرسة المفتوحة", icon: "bi-send", to: "/requests" },
-  offline_review: { label: "لقطات حضور (دون اتصال) بحاجة مراجعتك", icon: "bi-camera-video", to: "/attendance?tab=offline" },
-  attendance_alerts: { label: "تنبيهات أنماط حضور غير طبيعية", icon: "bi-activity", to: "/insights" },
-  on_leave_today: { label: "موظفون في إجازة اليوم", icon: "bi-calendar-x", to: "/quota" },
+  ministry_requests_pending: { label: tr("طلبات من المديريات بانتظار قرار الوزارة"), icon: "bi-send-check", to: "/ministry-requests" },
+  requests_pending: { label: tr("طلبات مدارس بانتظار المراجعة"), icon: "bi-inbox", to: "/requests/review" },
+  results_not_submitted: { label: tr("محصّلات الفصل الحالي لم تُرفع بعد"), icon: "bi-journal-check", to: "/grades" },
+  results_submitted_recent: { label: tr("محصّلات رُفعت خلال أسبوعين"), icon: "bi-journal-check", to: "/grades" },
+  my_requests_open: { label: tr("طلبات المدرسة المفتوحة"), icon: "bi-send", to: "/requests" },
+  offline_review: { label: tr("لقطات حضور (دون اتصال) بحاجة مراجعتك"), icon: "bi-camera-video", to: "/attendance?tab=offline" },
+  attendance_alerts: { label: tr("تنبيهات أنماط حضور غير طبيعية"), icon: "bi-activity", to: "/insights" },
+  on_leave_today: { label: tr("موظفون في إجازة اليوم"), icon: "bi-calendar-x", to: "/quota" },
 };
 
 
@@ -53,16 +54,16 @@ function HomePage() {
   const { user } = useAuth();
   const summary = useApi<ManagerSummary | TeacherSummary>("/dashboard/summary");
   const services = NAV_ITEMS.filter((item) => item.path !== "/" && canAccess(item, user?.role, user?.directorateTitle));
-  const today = new Intl.DateTimeFormat("ar-SY", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  const today = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const s = summary.data;
 
   return (
     <div className="container-fluid p-3 p-lg-4">
       <section className="hero p-4 p-lg-5 mb-4 shadow-sm">
         <div className="position-relative" style={{ zIndex: 1 }}>
-          <div className="hero-kicker mb-2">الجمهورية العربية السورية · وزارة التربية والتعليم · {today}</div>
-          <h1 className="h2 mb-2">أهلاً، {user?.fullName || user?.username}</h1>
-          <p className="mb-0 opacity-75">{user && userRoleLabel(user)} — هذه نظرة سريعة على ما يخصّك اليوم.</p>
+          <div className="hero-kicker mb-2">{tr("الجمهورية العربية السورية · وزارة التربية والتعليم ·")} {today}</div>
+          <h1 className="h2 mb-2">{tr("أهلاً،")} {user?.fullName || user?.username}</h1>
+          <p className="mb-0 opacity-75">{user && userRoleLabel(user)} {tr("— هذه نظرة سريعة على ما يخصّك اليوم.")}</p>
         </div>
       </section>
 
@@ -74,7 +75,7 @@ function HomePage() {
           {s.attention.some((a) => a.count > 0) && (
             <div className="card border-0 shadow-sm rounded-4 mb-4">
               <div className="card-body">
-                <h2 className="h6 fw-bold brand-title mb-2">يحتاج انتباهك</h2>
+                <h2 className="h6 fw-bold brand-title mb-2">{tr("يحتاج انتباهك")}</h2>
                 <div className="row g-2">
                   {s.attention.filter((a) => a.count > 0).map((a) => {
                     const meta = ATTENTION[a.key];
@@ -93,21 +94,21 @@ function HomePage() {
               </div>
             </div>
           )}
-          <h2 className="h6 fw-bold brand-title mb-3">لوحة المؤشرات</h2>
+          <h2 className="h6 fw-bold brand-title mb-3">{tr("لوحة المؤشرات")}</h2>
           <Indicators />
         </>
       )}
 
       {s?.kind === "teacher" && s.quota.map((q) => (
         <div className="row g-3 mb-4" key={q.employee_assignment_id}>
-          <Kpi icon="bi-bullseye" label="نصابك هذا الأسبوع" value={q.required} hint={q.employment_type === "PERMANENT" ? `مثبّت · ${q.years_of_service} سنة خدمة` : "وكيل"} />
-          <Kpi icon="bi-check2-circle" label="حصص منفّذة" value={q.executed} />
-          <Kpi icon="bi-hourglass-split" gold label="المتبقي" value={q.remaining} />
-          <Kpi icon="bi-calendar-event" label="حصص قادمة هذا الأسبوع" value={q.upcoming} />
+          <Kpi icon="bi-bullseye" label={tr("نصابك هذا الأسبوع")} value={q.required} hint={q.employment_type === "PERMANENT" ? tr("مثبّت · {{v0}} سنة خدمة", { v0: q.years_of_service }) : tr("وكيل")} />
+          <Kpi icon="bi-check2-circle" label={tr("حصص منفّذة")} value={q.executed} />
+          <Kpi icon="bi-hourglass-split" gold label={tr("المتبقي")} value={q.remaining} />
+          <Kpi icon="bi-calendar-event" label={tr("حصص قادمة هذا الأسبوع")} value={q.upcoming} />
         </div>
       ))}
 
-      <h2 className="h6 fw-bold brand-title mb-3">خدمات النظام</h2>
+      <h2 className="h6 fw-bold brand-title mb-3">{tr("خدمات النظام")}</h2>
       <div className="row g-3">
         {services.map((item) => (
           <div className="col-md-6 col-xl-4" key={item.path}>

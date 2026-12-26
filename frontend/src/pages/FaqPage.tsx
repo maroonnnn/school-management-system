@@ -4,6 +4,7 @@ import { PageHeader } from "../components/ui";
 import { faqFor } from "../config/faq";
 import { userRoleLabel } from "../types/auth";
 
+import { tr } from "../i18n";
 /** Frequently asked questions and common problems for the signed-in account (content in config/faq.ts). */
 function FaqPage() {
   const { user } = useAuth();
@@ -18,13 +19,13 @@ function FaqPage() {
   return (
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
-        title="الأسئلة الشائعة"
-        subtitle={user ? `أسئلة ومشاكل متوقعة لحساب «${userRoleLabel(user)}» مع جوابها` : undefined}
+        title={tr("الأسئلة الشائعة")}
+        subtitle={user ? tr("أسئلة ومشاكل متوقعة لحساب «{{v0}}» مع جوابها", { v0: userRoleLabel(user) }) : undefined}
       />
 
       <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">
-        <input className="form-control" style={{ maxWidth: 320 }} placeholder="ابحث بالأسئلة..." value={search} onChange={(e) => setSearch(e.target.value)} />
-        <button type="button" className={`btn btn-sm ${topic === "" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setTopic("")}>الكل ({items.length})</button>
+        <input className="form-control" style={{ maxWidth: 320 }} placeholder={tr("ابحث بالأسئلة...")} value={search} onChange={(e) => setSearch(e.target.value)} />
+        <button type="button" className={`btn btn-sm ${topic === "" ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setTopic("")}>{tr("الكل (")}{items.length})</button>
         {topics.map((t) => (
           <button key={t} type="button" className={`btn btn-sm ${topic === t ? "btn-primary" : "btn-outline-secondary"}`} onClick={() => setTopic(topic === t ? "" : t)}>{t}</button>
         ))}
@@ -32,7 +33,7 @@ function FaqPage() {
 
       <div className="card border-0 shadow-sm rounded-4">
         {shown.length === 0 ? (
-          <div className="p-4 text-center text-secondary">لا توجد نتيجة مطابقة. جرّب كلمة أخرى.</div>
+          <div className="p-4 text-center text-secondary">{tr("لا توجد نتيجة مطابقة. جرّب كلمة أخرى.")}</div>
         ) : (
           <div className="list-group list-group-flush rounded-4">
             {shown.map((f) => {
@@ -53,7 +54,7 @@ function FaqPage() {
           </div>
         )}
       </div>
-      <p className="small text-secondary mt-3 mb-0">لم تجد جوابك؟ تواصل مع الجهة التي أنشأت حسابك: الوزارة لحسابات المديريات، والمديرية لحسابات المدارس.</p>
+      <p className="small text-secondary mt-3 mb-0">{tr("لم تجد جوابك؟ تواصل مع الجهة التي أنشأت حسابك: الوزارة لحسابات المديريات، والمديرية لحسابات المدارس.")}</p>
     </div>
   );
 }

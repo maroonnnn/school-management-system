@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import type { Role } from "../types/auth";
 import { headCanOpen } from "../config/navigation";
 
+import { tr } from "../i18n";
 interface Props {
   children: ReactNode;
   roles?: Role[] | "ALL";
@@ -27,7 +28,7 @@ function RequireAuth({ children, roles = "ALL" }: Props) {
     return (
       <div className="container py-5 text-center">
         <i className="bi bi-shield-lock display-4 text-secondary"></i>
-        <h1 className="h4 fw-bold mt-3">لا تملك صلاحية الوصول إلى هذه الصفحة</h1>
+        <h1 className="h4 fw-bold mt-3">{tr("لا تملك صلاحية الوصول إلى هذه الصفحة")}</h1>
       </div>
     );
   }

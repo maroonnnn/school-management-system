@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { Alert, Field, Loading, PageHeader } from "../components/ui";
 import { STAGE_LABELS } from "../config/labels";
 
+import { tr } from "../i18n";
 interface School {
   id: number;
   name: string;
@@ -73,12 +74,11 @@ function SchoolsPage({ fixedDirectorateId }: { fixedDirectorateId?: number } = {
   return (
     <div className={fixedDirectorateId ? "" : "container-fluid p-3 p-lg-4"}>
       <PageHeader
-        title={fixedDirectorateId ? "إدارة مدارس المديرية" : "المدارس"}
-        subtitle={fixedDirectorateId ? "إضافة المدارس وتعديلها" : "مدارس مديريتك"}
+        title={fixedDirectorateId ? tr("إدارة مدارس المديرية") : tr("المدارس")}
+        subtitle={fixedDirectorateId ? tr("إضافة المدارس وتعديلها") : tr("مدارس مديريتك")}
         actions={
           <button className="btn btn-primary" onClick={() => { setForm(empty); setEditingId(null); setShowForm((s) => !s); }}>
-            <i className="bi bi-plus-lg ms-1"></i>مدرسة جديدة
-          </button>
+            <i className="bi bi-plus-lg ms-1"></i>{tr("مدرسة جديدة")}</button>
         }
       />
       <Alert kind="success">{msg.ok}</Alert>
@@ -87,21 +87,21 @@ function SchoolsPage({ fixedDirectorateId }: { fixedDirectorateId?: number } = {
       {showForm && (
         <form className="card border-0 shadow-sm rounded-4 mb-4" onSubmit={save}>
           <div className="card-body row g-3">
-            <h2 className="h6 fw-bold col-12 mb-0">{editingId ? "تعديل المدرسة" : "إضافة مدرسة"}</h2>
-            <Field label="اسم المدرسة *"><input className="form-control" value={form.name} onChange={set("name")} required /></Field>
-            <Field label="رمز المدرسة" col="col-md-3"><input className="form-control" value={form.schoolCode} onChange={set("schoolCode")} /></Field>
-            <Field label="الهاتف" col="col-md-3"><input className="form-control" value={form.phone} onChange={set("phone")} /></Field>
-            <Field label="العنوان"><input className="form-control" value={form.address} onChange={set("address")} /></Field>
-            <Field label="الحلقة *" col="col-md-3">
+            <h2 className="h6 fw-bold col-12 mb-0">{editingId ? tr("تعديل المدرسة") : tr("إضافة مدرسة")}</h2>
+            <Field label={tr("اسم المدرسة *")}><input className="form-control" value={form.name} onChange={set("name")} required /></Field>
+            <Field label={tr("رمز المدرسة")} col="col-md-3"><input className="form-control" value={form.schoolCode} onChange={set("schoolCode")} /></Field>
+            <Field label={tr("الهاتف")} col="col-md-3"><input className="form-control" value={form.phone} onChange={set("phone")} /></Field>
+            <Field label={tr("العنوان")}><input className="form-control" value={form.address} onChange={set("address")} /></Field>
+            <Field label={tr("الحلقة *")} col="col-md-3">
               <select className="form-select" value={form.stage} onChange={set("stage")} required>
-                <option value="">اختر...</option>
+                <option value="">{tr("اختر...")}</option>
                 {Object.entries(STAGE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </Field>
             {isMinistry && !fixedDirectorateId && (
-              <Field label="المديرية *" col="col-md-3">
+              <Field label={tr("المديرية *")} col="col-md-3">
                 <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
-                  <option value="">اختر...</option>
+                  <option value="">{tr("اختر...")}</option>
                   {directorates.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </Field>
@@ -110,12 +110,12 @@ function SchoolsPage({ fixedDirectorateId }: { fixedDirectorateId?: number } = {
               <div className="col-12 form-check ms-2">
                 <input id="active" type="checkbox" className="form-check-input" checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })} />
-                <label htmlFor="active" className="form-check-label">مدرسة فعّالة</label>
+                <label htmlFor="active" className="form-check-label">{tr("مدرسة فعّالة")}</label>
               </div>
             )}
             <div className="col-12 d-flex gap-2">
-              <button className="btn btn-primary" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ"}</button>
-              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>إلغاء</button>
+              <button className="btn btn-primary" disabled={saving}>{saving ? tr("جارٍ الحفظ...") : tr("حفظ")}</button>
+              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>{tr("إلغاء")}</button>
             </div>
           </div>
         </form>
@@ -126,7 +126,7 @@ function SchoolsPage({ fixedDirectorateId }: { fixedDirectorateId?: number } = {
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
-                <tr><th>المدرسة</th><th>الرمز</th><th>الحلقة</th><th>المديرية</th><th>الموظفون</th><th>الطلاب</th><th>الحالة</th><th></th></tr>
+                <tr><th>{tr("المدرسة")}</th><th>{tr("الرمز")}</th><th>{tr("الحلقة")}</th><th>{tr("المديرية")}</th><th>{tr("الموظفون")}</th><th>{tr("الطلاب")}</th><th>{tr("الحالة")}</th><th></th></tr>
               </thead>
               <tbody>
                 {data?.map((s) => (
@@ -137,10 +137,10 @@ function SchoolsPage({ fixedDirectorateId }: { fixedDirectorateId?: number } = {
                     <td>{s.directorate_name}</td>
                     <td>{s.employees_count}</td>
                     <td>{s.students_count}</td>
-                    <td>{s.is_active ? <span className="badge text-bg-success">فعّالة</span> : <span className="badge text-bg-secondary">موقوفة</span>}</td>
+                    <td>{s.is_active ? <span className="badge text-bg-success">{tr("فعّالة")}</span> : <span className="badge text-bg-secondary">{tr("موقوفة")}</span>}</td>
                     <td className="text-nowrap">
-                      {user?.role === "DIRECTORATE_ADMIN" && <Link className="btn btn-sm btn-primary ms-1" to={`/schools/${s.id}/staff`}>فتح المدرسة</Link>}
-                      <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(s)}>تعديل</button>
+                      {user?.role === "DIRECTORATE_ADMIN" && <Link className="btn btn-sm btn-primary ms-1" to={`/schools/${s.id}/staff`}>{tr("فتح المدرسة")}</Link>}
+                      <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(s)}>{tr("تعديل")}</button>
                     </td>
                   </tr>
                 ))}

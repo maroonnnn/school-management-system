@@ -5,7 +5,7 @@ All test users share the password: Test@1234
 """
 import random
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 random.seed(2026)
@@ -374,13 +374,33 @@ while day <= TODAY:
 
 events = [e for e in events if not (e[1] == "OUT" and (random.random() < 0.015 or (e[0] == ANOM_INC_EA and e[2].date() in ANOM_INC_DAYS)))]
 ev_rows = []
+# Face match scores for the demo (threshold calibration): a separate RNG so the rest of the seed is unchanged.
+# Accepted check-ins score above the 0.42 threshold by definition.
+score_rng = random.Random(2021)
 for ea, typ, t, method in sorted(events, key=lambda e: (e[0], e[2])):
     school = next(a[2] for a in assignments if a[0] == ea)
     principal = school_users[school][0]
     manual = method == "MANUAL"
+    score = None if manual else round(min(0.95, max(0.43, score_rng.gauss(0.63, 0.09))), 4)
     ev_rows.append((ea, typ, t.strftime("%Y-%m-%d %H:%M:%S") + "+03", method,
-                    principal if manual else None, "تعذّر التعرف على الوجه" if manual else None))
-insert("attendance_events", ["employee_assignment_id", "event_type", "event_time", "verification_method", "recorded_by", "manual_reason"], ev_rows)
+                    principal if manual else None, "تعذّر التعرف على الوجه" if manual else None, score))
+insert("attendance_events", ["employee_assignment_id", "event_type", "event_time", "verification_method", "recorded_by", "manual_reason", "match_score"], ev_rows)
+
+# Rejected kiosk attempts already reviewed by the principal (demo data for the Otsu calibration, school 1 and 2):
+# confirmed = genuine scores BELOW the threshold (what accepted check-ins can never show), denied = impostors.
+att_rows = []
+for school in (1, 2):
+    principal = school_users[school][0]
+    staff = [a for a in assignments if a[2] == school]
+    for k in range(40):
+        ea_row = staff[score_rng.randrange(len(staff))]
+        when = (datetime.combine(TODAY, time(7, 40)) - timedelta(days=score_rng.randrange(1, 40), minutes=score_rng.randrange(60))).strftime("%Y-%m-%d %H:%M:%S") + "+03"
+        genuine = k < 22
+        score = round(min(0.419, max(0.2, score_rng.gauss(0.36, 0.05))), 4) if genuine else round(min(0.41, max(0.0, score_rng.gauss(0.17, 0.08))), 4)
+        att_rows.append((school, when, principal, "sface-2021dec", ea_row[1], ea_row[0], score,
+                         "CONFIRMED" if genuine else "DENIED", principal, when, "بيانات تجريبية للعرض"))
+insert("face_rejected_attempts", ["school_id", "created_at", "created_by", "model", "claimed_employee_id", "claimed_assignment_id",
+                                  "score", "status", "reviewed_by", "reviewed_at", "review_note"], att_rows)
 
 # ---------------- school requests ----------------
 REQ_SAMPLES = [

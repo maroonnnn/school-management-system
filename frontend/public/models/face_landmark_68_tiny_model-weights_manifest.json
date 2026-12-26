@@ -33,7 +33,7 @@
       ],
       "paths":
       [
-          "face_landmark_68_tiny_model.bin"
+          "face_landmark_68_tiny_model.shard"
       ]
   }
 ]

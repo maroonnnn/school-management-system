@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useApi } from "../hooks/useApi";
 import { apiFetch } from "../services/api";
 
+import { tr } from "../i18n";
 interface Item { id: number; title: string; body: string | null; link: string | null; at: string; read: boolean }
 
 // FR-REQ-14: inbox notifications for school managers and the directorate (refreshes every minute)
@@ -35,15 +36,15 @@ export default function NotificationBell() {
   const unread = n.data?.unread ?? 0;
   return (
     <div className="position-relative" ref={ref}>
-      <button type="button" className="btn btn-link text-white p-1 position-relative" aria-label={`الإشعارات (${unread} غير مقروء)`} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn btn-link text-white p-1 position-relative" aria-label={tr("الإشعارات ({{v0}} غير مقروء)", { v0: unread })} onClick={() => setOpen((o) => !o)}>
         <i className="bi bi-bell fs-5"></i>
         {unread > 0 && <span className="position-absolute top-0 start-0 badge rounded-pill text-bg-warning" style={{ fontSize: ".65rem" }}>{unread > 99 ? "99+" : unread}</span>}
       </button>
       {open && (
         <div className="notif-panel shadow rounded-3">
           <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
-            <span className="fw-bold">الإشعارات</span>
-            {unread > 0 && <button className="btn btn-link btn-sm p-0" onClick={async () => { await apiFetch("/notifications/read-all", { method: "POST" }); reload(); }}>تعليم الكل كمقروء</button>}
+            <span className="fw-bold">{tr("الإشعارات")}</span>
+            {unread > 0 && <button className="btn btn-link btn-sm p-0" onClick={async () => { await apiFetch("/notifications/read-all", { method: "POST" }); reload(); }}>{tr("تعليم الكل كمقروء")}</button>}
           </div>
           <div style={{ maxHeight: 380, overflowY: "auto" }}>
             {n.data?.items.map((i) => (
@@ -53,7 +54,7 @@ export default function NotificationBell() {
                 <div className="text-secondary" style={{ fontSize: ".7rem" }}>{i.at}</div>
               </button>
             ))}
-            {n.data?.items.length === 0 && <div className="p-3 small text-secondary">لا توجد إشعارات</div>}
+            {n.data?.items.length === 0 && <div className="p-3 small text-secondary">{tr("لا توجد إشعارات")}</div>}
           </div>
         </div>
       )}

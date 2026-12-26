@@ -5,6 +5,7 @@ import { apiFetch } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { Alert, Loading, PageHeader, SchoolPicker } from "../components/ui";
 
+import { tr } from "../i18n";
 type Status = "DRAFT" | "SUBMITTED";
 interface Section { id: number; name: string }
 interface Structure { classes: { id: number; name: string; sections: Section[] }[] }
@@ -31,10 +32,10 @@ interface Detail {
 }
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
-  DRAFT: { label: "لم تُرفع", cls: "text-bg-secondary" },
-  SUBMITTED: { label: "مرفوعة", cls: "text-bg-success" },
+  DRAFT: { label: tr("لم تُرفع"), cls: "text-bg-secondary" },
+  SUBMITTED: { label: tr("مرفوعة"), cls: "text-bg-success" },
 };
-const TERMS = { 1: "الفصل الأول", 2: "الفصل الثاني" } as const;
+const TERMS = { 1: tr("الفصل الأول"), 2: tr("الفصل الثاني") } as const;
 const defaultTerm = () => { const m = new Date().getMonth() + 1; return m >= 9 || m === 1 ? 1 : 2; };
 
 // FR-DATA-07 (user change 2026-11-20): teacher enters term totals → submits → supervisor reviews/corrects (reason + teacher notified)
@@ -83,13 +84,13 @@ function GradesPage() {
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="المحصّلات"
-        subtitle={isTeacher ? "أدخل محصّلة كل طالب (من 100) لكل مادة ثم ارفعها للموجّه" : isSupervisor ? "مراجعة المحصّلات المرفوعة وتصحيحها عند الخطأ" : "عرض محصّلات الطلاب"} />
+      <PageHeader title={tr("المحصّلات")}
+        subtitle={isTeacher ? tr("أدخل محصّلة كل طالب (من 100) لكل مادة ثم ارفعها للموجّه") : isSupervisor ? tr("مراجعة المحصّلات المرفوعة وتصحيحها عند الخطأ") : tr("عرض محصّلات الطلاب")} />
       <Alert kind="success">{msg.ok}</Alert>
       <Alert kind="danger">{msg.err || structure.error || list.error || detail.error}</Alert>
 
       <div className="d-flex flex-wrap gap-2 mb-3">
-        <div className="btn-group" role="group" aria-label="الفصل">
+        <div className="btn-group" role="group" aria-label={tr("الفصل")}>
           {([1, 2] as const).map((t) => (
             <button key={t} type="button" className={`btn ${term === t ? "btn-primary" : "btn-outline-primary"}`} onClick={() => { setTerm(t); setOpenId(null); }}>{TERMS[t]}</button>
           ))}
@@ -97,13 +98,13 @@ function GradesPage() {
         {!isTeacher && (
           <>
             <SchoolPicker value={schoolId} onChange={(id) => { setSchoolId(id); setFilter(""); setOpenId(null); }} />
-            <select className="form-select" style={{ maxWidth: 280 }} value={filter} onChange={(e) => { setFilter(e.target.value); setOpenId(null); }} aria-label="تصفية">
-              <option value="">كل المواد</option>
-              <option value="SUBMITTED">✓ المرفوعة فقط</option>
-              <option value="PENDING">⏳ لم تُرفع بعد</option>
+            <select className="form-select" style={{ maxWidth: 280 }} value={filter} onChange={(e) => { setFilter(e.target.value); setOpenId(null); }} aria-label={tr("تصفية")}>
+              <option value="">{tr("كل المواد")}</option>
+              <option value="SUBMITTED">{tr("✓ المرفوعة فقط")}</option>
+              <option value="PENDING">{tr("⏳ لم تُرفع بعد")}</option>
               {structure.data?.classes.map((c) => (
                 <optgroup key={c.id} label={c.name}>
-                  {c.sections.map((sec) => <option key={sec.id} value={sec.id}>{c.name} — شعبة {sec.name}</option>)}
+                  {c.sections.map((sec) => <option key={sec.id} value={sec.id}>{c.name} {tr("— شعبة")} {sec.name}</option>)}
                 </optgroup>
               ))}
             </select>
@@ -124,14 +125,14 @@ function GradesPage() {
                       <span className={`badge ${STATUS[r.status].cls}`}>{STATUS[r.status].label}</span>
                     </div>
                     <div className={`small ${r.teaching_assignment_id === openId ? "" : "text-secondary"}`}>
-                      {isTeacher ? r.school_name : `المعلم: ${r.teacher_name}`}
-                      {(isTeacher || r.status === "SUBMITTED") && ` · ${r.entered}/${r.students} طالب`}
-                      {r.average && r.status === "SUBMITTED" && ` · المتوسط ${Number(r.average)}`}
-                      {r.corrections > 0 && ` · ${r.corrections} تصحيح`}
+                      {isTeacher ? r.school_name : tr("المعلم: {{v0}}", { v0: r.teacher_name })}
+                      {(isTeacher || r.status === "SUBMITTED") && tr(" · {{v0}}/{{v1}} طالب", { v0: r.entered, v1: r.students })}
+                      {r.average && r.status === "SUBMITTED" && tr(" · المتوسط {{v0}}", { v0: Number(r.average) })}
+                      {r.corrections > 0 && tr(" · {{v0}} تصحيح", { v0: r.corrections })}
                     </div>
                   </button>
                 ))}
-                {list.data?.length === 0 && <p className="text-secondary p-4 mb-0">لا توجد مواد.</p>}
+                {list.data?.length === 0 && <p className="text-secondary p-4 mb-0">{tr("لا توجد مواد.")}</p>}
               </div>
             )}
           </div>
@@ -146,17 +147,17 @@ function GradesPage() {
                     <div className="d-flex justify-content-between align-items-start mb-2">
                       <div>
                         <h2 className="h6 fw-bold mb-1">{s.subject_name} — {TERMS[term as 1 | 2]}</h2>
-                        <div className="small text-secondary">{s.class_name} / شعبة {s.section_name} · المعلم: {s.teacher_name}{s.submitted_at && ` · رُفعت ${s.submitted_at}`}</div>
+                        <div className="small text-secondary">{s.class_name} {tr("/ شعبة")} {s.section_name} {tr("· المعلم:")} {s.teacher_name}{s.submitted_at && tr(" · رُفعت {{v0}}", { v0: s.submitted_at })}</div>
                       </div>
                       <span className={`badge ${STATUS[s.status].cls}`}>{STATUS[s.status].label}</span>
                     </div>
-                    {!isTeacher && s.status === "DRAFT" && <Alert kind="info">لم يرفع المعلم محصّلات هذه المادة بعد.</Alert>}
-                    {isTeacher && s.status === "SUBMITTED" && <div className="small text-secondary mb-2"><i className="bi bi-lock ms-1"></i>المحصّلة مرفوعة — أي تصحيح يتم عن طريق الموجّه فقط.</div>}
+                    {!isTeacher && s.status === "DRAFT" && <Alert kind="info">{tr("لم يرفع المعلم محصّلات هذه المادة بعد.")}</Alert>}
+                    {isTeacher && s.status === "SUBMITTED" && <div className="small text-secondary mb-2"><i className="bi bi-lock ms-1"></i>{tr("المحصّلة مرفوعة — أي تصحيح يتم عن طريق الموجّه فقط.")}</div>}
 
                     {(isTeacher || s.status === "SUBMITTED") && (
                       <div className="table-responsive" style={{ maxHeight: 440 }}>
                         <table className="table table-sm align-middle mb-2">
-                          <thead className="table-light sticky-top"><tr><th>#</th><th>الطالب</th><th style={{ width: 120 }}>المحصّلة</th>{canCorrect && <th></th>}</tr></thead>
+                          <thead className="table-light sticky-top"><tr><th>#</th><th>{tr("الطالب")}</th><th style={{ width: 120 }}>{tr("المحصّلة")}</th>{canCorrect && <th></th>}</tr></thead>
                           <tbody>
                             {detail.data?.students.map((st, i) => (
                               <Fragment key={st.enrollment_id}>
@@ -166,15 +167,15 @@ function GradesPage() {
                                 <td>
                                   {editable ? (
                                     <input type="number" min={0} max={100} step="0.5" className="form-control form-control-sm"
-                                      value={valueOf(st)} aria-label={`محصّلة ${st.full_name}`}
+                                      value={valueOf(st)} aria-label={tr("محصّلة {{v0}}", { v0: st.full_name })}
                                       onChange={(e) => setScores({ ...scores, [st.enrollment_id]: e.target.value })} />
                                   ) : st.score != null ? (
-                                    <span>{Number(st.score)}{st.corrections > 0 && <i className="bi bi-pencil-fill text-warning me-1 small" title="صُحّحت من الموجّه"></i>}</span>
+                                    <span>{Number(st.score)}{st.corrections > 0 && <i className="bi bi-pencil-fill text-warning me-1 small" title={tr("صُحّحت من الموجّه")}></i>}</span>
                                   ) : <span className="text-secondary">—</span>}
                                 </td>
                                 {canCorrect && (
                                   <td>{st.result_id && (
-                                    <button className="btn btn-link btn-sm p-0" onClick={() => setFix({ resultId: st.result_id!, name: st.full_name, old: String(Number(st.score)), score: String(Number(st.score)), reason: "" })}>تصحيح</button>
+                                    <button className="btn btn-link btn-sm p-0" onClick={() => setFix({ resultId: st.result_id!, name: st.full_name, old: String(Number(st.score)), score: String(Number(st.score)), reason: "" })}>{tr("تصحيح")}</button>
                                   )}</td>
                                 )}
                               </tr>
@@ -182,18 +183,16 @@ function GradesPage() {
                                 <tr className="table-warning">
                                   <td colSpan={4}>
                                     <div className="d-flex flex-wrap gap-2 align-items-center py-1">
-                                      <span className="small">المحصّلة الصحيحة (الحالية {fix.old}):</span>
-                                      <input type="number" min={0} max={100} step="0.5" className="form-control form-control-sm" style={{ maxWidth: 100 }} aria-label="المحصّلة الصحيحة" autoFocus
+                                      <span className="small">{tr("المحصّلة الصحيحة (الحالية")} {fix.old}):</span>
+                                      <input type="number" min={0} max={100} step="0.5" className="form-control form-control-sm" style={{ maxWidth: 100 }} aria-label={tr("المحصّلة الصحيحة")} autoFocus
                                         value={fix.score} onChange={(e) => setFix({ ...fix, score: e.target.value })} />
-                                      <input className="form-control form-control-sm" style={{ maxWidth: 260 }} placeholder="سبب التصحيح (إلزامي)" value={fix.reason}
+                                      <input className="form-control form-control-sm" style={{ maxWidth: 260 }} placeholder={tr("سبب التصحيح (إلزامي)")} value={fix.reason}
                                         onChange={(e) => setFix({ ...fix, reason: e.target.value })} />
                                       <button className="btn btn-warning btn-sm" disabled={!fix.reason.trim() || fix.score === "" || fix.score === fix.old}
-                                        onClick={() => act(`/grades/results/${fix.resultId}/correct`, "POST", { score: Number(fix.score), reason: fix.reason }, () => setFix(null))}>
-                                        حفظ التصحيح
-                                      </button>
-                                      <button className="btn btn-outline-secondary btn-sm" onClick={() => setFix(null)}>إلغاء</button>
+                                        onClick={() => act(`/grades/results/${fix.resultId}/correct`, "POST", { score: Number(fix.score), reason: fix.reason }, () => setFix(null))}>{tr("حفظ التصحيح")}</button>
+                                      <button className="btn btn-outline-secondary btn-sm" onClick={() => setFix(null)}>{tr("إلغاء")}</button>
                                     </div>
-                                    <div className="small text-secondary">سيصل إشعار للمعلم بالتصحيح والسبب.</div>
+                                    <div className="small text-secondary">{tr("سيصل إشعار للمعلم بالتصحيح والسبب.")}</div>
                                   </td>
                                 </tr>
                               )}
@@ -209,26 +208,22 @@ function GradesPage() {
                         <button className="btn btn-primary" disabled={!dirty}
                           onClick={() => act(`/grades/sheets/${s.teaching_assignment_id}/${term}/scores`, "PUT",
                             { scores: Object.entries(scores).map(([enrollmentId, score]) => ({ enrollmentId: Number(enrollmentId), score: score === "" ? null : Number(score) })) },
-                            () => setScores({}))}>
-                          حفظ
-                        </button>
+                            () => setScores({}))}>{tr("حفظ")}</button>
                         <button className="btn btn-success" disabled={dirty || missing > 0}
-                          onClick={() => { if (confirm("بعد الرفع لا يمكنك التعديل، والتصحيح يتم عن طريق الموجّه فقط. متابعة؟")) act(`/grades/sheets/${s.teaching_assignment_id}/${term}/submit`, "POST"); }}>
-                          رفع للموجّه
-                        </button>
-                        {missing > 0 && <span className="small text-secondary">{missing} طالب بدون محصّلة</span>}
-                        {dirty && <span className="small text-secondary">احفظ قبل الرفع</span>}
+                          onClick={() => { if (confirm(tr("بعد الرفع لا يمكنك التعديل، والتصحيح يتم عن طريق الموجّه فقط. متابعة؟"))) act(`/grades/sheets/${s.teaching_assignment_id}/${term}/submit`, "POST"); }}>{tr("رفع للموجّه")}</button>
+                        {missing > 0 && <span className="small text-secondary">{missing} {tr("طالب بدون محصّلة")}</span>}
+                        {dirty && <span className="small text-secondary">{tr("احفظ قبل الرفع")}</span>}
                       </div>
                     )}
 
                     {detail.data && detail.data.corrections.length > 0 && (
                       <div className="mt-3">
-                        <h3 className="h6 fw-bold">سجل التصحيحات</h3>
+                        <h3 className="h6 fw-bold">{tr("سجل التصحيحات")}</h3>
                         <ul className="list-unstyled small mb-0">
                           {detail.data.corrections.map((c) => (
                             <li key={c.id} className="border-bottom py-1">
                               <span className="fw-semibold">{c.student_name}</span>: {Number(c.old_score)} ← {Number(c.new_score)} · {c.reason}
-                              <span className="text-secondary"> — {c.corrected_by_name}، {c.corrected_at}</span>
+                              <span className="text-secondary"> — {c.corrected_by_name}{tr("،")} {c.corrected_at}</span>
                             </li>
                           ))}
                         </ul>

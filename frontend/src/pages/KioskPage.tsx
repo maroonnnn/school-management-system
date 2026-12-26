@@ -8,6 +8,7 @@ import {
   type ChallengeInfo, type SyncSummary,
 } from "../services/offlineQueue";
 
+import { locale, tr } from "../i18n";
 interface CheckResult {
   fullName: string;
   employeeNumber: string;
@@ -17,7 +18,8 @@ interface CheckResult {
   score: number;
   duplicate: boolean;
 }
-type Result = { kind: "ok"; data: CheckResult; message: string } | { kind: "fail"; message: string } | { kind: "queued" };
+type Result = { kind: "ok"; data: CheckResult; message: string } | { kind: "fail"; message: string; attemptId?: number } | { kind: "queued" };
+interface StaffOption { assignment_id: number; full_name: string; employee_number: string; enrolled_at: string | null }
 
 interface InstallEvent extends Event { prompt: () => Promise<void> }
 
@@ -35,6 +37,8 @@ function KioskPage() {
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState("");
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
+  const [staff, setStaff] = useState<StaffOption[] | null>(null);
+  const [claimAssignment, setClaimAssignment] = useState("");
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -62,9 +66,9 @@ function KioskPage() {
     try {
       const s: SyncSummary = await syncQueue(user);
       if (s.sent > 0) {
-        setSyncMsg(`تمت مزامنة ${s.sent} لقطة: ${s.accepted} سُجّلت حركتها${s.review ? ` · ${s.review} بانتظار مراجعة المدير` : ""}${s.rejected ? ` · ${s.rejected} مرفوضة` : ""}`);
+        setSyncMsg(tr("تمت مزامنة {{v0}} لقطة: {{v1}} سُجّلت حركتها{{v2}}{{v3}}", { v0: s.sent, v1: s.accepted, v2: s.review ? ` · ${s.review} بانتظار مراجعة المدير` : "", v3: s.rejected ? ` · ${s.rejected} مرفوضة` : "" }));
       } else if (s.error && s.error !== "BUSY" && s.remaining > 0) {
-        setSyncMsg(s.error === "401" ? "انتهت الجلسة — سجّل الدخول من جديد لإكمال المزامنة" : `تعذّرت المزامنة حالياً${s.detail ? ` (${s.detail})` : ""} — ستُعاد المحاولة تلقائياً`);
+        setSyncMsg(s.error === "401" ? tr("انتهت الجلسة — سجّل الدخول من جديد لإكمال المزامنة") : tr("تعذّرت المزامنة حالياً{{v0}} — ستُعاد المحاولة تلقائياً", { v0: s.detail ? ` (${s.detail})` : "" }));
       }
     } finally {
       setSyncing(false);
@@ -113,7 +117,7 @@ function KioskPage() {
     }
     setOnline(false);
     const c = user ? await popChallenge(user) : null;
-    if (!c) throw new Error("لا يوجد اتصال ولا تحديات مخزّنة على الجهاز — اتصل بالإنترنت مرة واحدة ثم أعد المحاولة");
+    if (!c) throw new Error(tr("لا يوجد اتصال ولا تحديات مخزّنة على الجهاز — اتصل بالإنترنت مرة واحدة ثم أعد المحاولة"));
     return c;
   }
 
@@ -135,34 +139,51 @@ function KioskPage() {
     } catch (err) {
       // the connection dropped between the challenge and the check → keep the capture for the sync
       if (err instanceof ApiError && err.status === 0) { setOnline(false); return queue(c); }
-      setResult({ kind: "fail", message: err instanceof ApiError ? err.message : "حدث خطأ" });
+      const attemptId = err instanceof ApiError && typeof err.body?.attemptId === "number" ? err.body.attemptId : undefined;
+      setResult({ kind: "fail", message: err instanceof ApiError ? err.message : tr("حدث خطأ"), attemptId });
+      if (attemptId && !staff) {
+        apiFetch<{ data: StaffOption[] }>("/face/enrollments").then((r) => setStaff(r.data)).catch(() => setStaff([]));
+      }
     }
+  }
+
+  /** Not recognised: the person names themselves; the principal confirms or denies later (no image is kept). */
+  async function claim(attemptId: number) {
+    if (!claimAssignment) return;
+    try {
+      const r = await apiFetch<{ message: string }>(`/face/attempts/${attemptId}/claim`, {
+        method: "POST", body: JSON.stringify({ employeeAssignmentId: Number(claimAssignment) }),
+      });
+      setResult({ kind: "fail", message: r.message });
+    } catch (err) {
+      setResult({ kind: "fail", message: err instanceof ApiError ? err.message : tr("حدث خطأ") });
+    }
+    setClaimAssignment("");
   }
 
   return (
     <div className="container py-3 py-md-4 kiosk-wrap">
       <div className="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
         <span className={`badge rounded-pill ${online ? "text-bg-success" : "text-bg-warning"}`}>
-          <i className={`bi ${online ? "bi-wifi" : "bi-wifi-off"} ms-1`}></i>{online ? "متصل" : "دون اتصال — تُحفظ اللقطات على الجهاز"}
+          <i className={`bi ${online ? "bi-wifi" : "bi-wifi-off"} ms-1`}></i>{online ? tr("متصل") : tr("دون اتصال — تُحفظ اللقطات على الجهاز")}
         </span>
         {installEvent && (
           <button className="btn btn-sm btn-outline-primary" onClick={() => { void installEvent.prompt(); setInstallEvent(null); }}>
-            <i className="bi bi-download ms-1"></i>تثبيت كتطبيق
-          </button>
+            <i className="bi bi-download ms-1"></i>{tr("تثبيت كتطبيق")}</button>
         )}
       </div>
 
       <div className="text-center mb-3">
-        <h1 className="h4 page-title mb-1">تسجيل الحضور بالوجه</h1>
-        <div className="display-6 fw-bold brand-title">{now.toLocaleTimeString("ar-SY", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>
-        <div className="text-secondary">{now.toLocaleDateString("ar-SY", { weekday: "long", day: "numeric", month: "long" })}</div>
+        <h1 className="h4 page-title mb-1">{tr("تسجيل الحضور بالوجه")}</h1>
+        <div className="display-6 fw-bold brand-title">{now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>
+        <div className="text-secondary">{now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}</div>
       </div>
 
       {pending > 0 && (
         <div className="alert alert-warning d-flex flex-wrap gap-2 justify-content-between align-items-center py-2" role="status">
-          <span><i className="bi bi-hourglass-split ms-1"></i>{pending} لقطة بانتظار المزامنة</span>
+          <span><i className="bi bi-hourglass-split ms-1"></i>{pending} {tr("لقطة بانتظار المزامنة")}</span>
           <button className="btn btn-sm btn-warning" disabled={!online || syncing} onClick={() => void sync()}>
-            {syncing ? "جارٍ المزامنة..." : "مزامنة الآن"}
+            {syncing ? tr("جارٍ المزامنة...") : tr("مزامنة الآن")}
           </button>
         </div>
       )}
@@ -176,36 +197,45 @@ function KioskPage() {
               <h2 className="h3 fw-bold mt-2 mb-1">{result.data.fullName}</h2>
               <div className="text-secondary mb-2">{POSITION_LABELS[result.data.positionType]} · {result.data.employeeNumber}</div>
               <div className="fs-4 fw-bold">{result.message}{result.data.at && ` — ${result.data.at}`}</div>
-              <div className="small text-secondary mt-2">درجة التطابق {Math.round(result.data.score * 100)}%</div>
+              <div className="small text-secondary mt-2">{tr("درجة التطابق")} {Math.round(result.data.score * 100)}%</div>
             </>
           )}
           {result.kind === "queued" && (
             <>
               <i className="bi bi-cloud-arrow-up display-4 text-warning"></i>
-              <div className="fs-4 fw-bold mt-2">تم حفظ لقطتك على الجهاز</div>
-              <div className="text-secondary mt-1">لا يوجد اتصال حالياً. ستُتحقَّق من هويتك وتُسجَّل حركتك بوقتها الحقيقي تلقائياً عند عودة الإنترنت.</div>
+              <div className="fs-4 fw-bold mt-2">{tr("تم حفظ لقطتك على الجهاز")}</div>
+              <div className="text-secondary mt-1">{tr("لا يوجد اتصال حالياً. ستُتحقَّق من هويتك وتُسجَّل حركتك بوقتها الحقيقي تلقائياً عند عودة الإنترنت.")}</div>
             </>
           )}
           {result.kind === "fail" && (
             <>
               <i className="bi bi-x-octagon display-4 text-danger"></i>
               <div className="fs-5 fw-bold mt-2">{result.message}</div>
+              {result.attemptId && (
+                <div className="d-flex flex-wrap gap-2 justify-content-center mt-3">
+                  <select className="form-select w-auto" aria-label={tr("اختر اسمك")} value={claimAssignment} onChange={(e) => setClaimAssignment(e.target.value)}>
+                    <option value="">{tr("— اختر اسمك —")}</option>
+                    {(staff ?? []).filter((s) => s.enrolled_at).map((s) => (
+                      <option key={s.assignment_id} value={s.assignment_id}>{s.full_name} · {s.employee_number}</option>
+                    ))}
+                  </select>
+                  <button className="btn btn-primary" disabled={!claimAssignment} onClick={() => void claim(result.attemptId!)}>{tr("إرسال للمدير للتأكيد")}</button>
+                </div>
+              )}
             </>
           )}
-          <button className="btn btn-outline-secondary mt-3" onClick={() => { setResult(null); setRound((r) => r + 1); }}>التالي</button>
+          <button className="btn btn-outline-secondary mt-3" onClick={() => { setResult(null); setRound((r) => r + 1); }}>{tr("التالي")}</button>
         </div>
       ) : (
         <FaceCapture
           key={round}
           onCapture={check}
           getChallenge={getChallenge}
-          actionLabel="تسجيل الحضور / الانصراف"
-          note={online ? undefined : `دون اتصال: تُحفظ اللقطة مشفّرة على هذا الجهاز وتُحذف بعد المزامنة (${pool} تحدٍّ مخزّن)`}
+          actionLabel={tr("تسجيل الحضور / الانصراف")}
+          note={online ? undefined : tr("دون اتصال: تُحفظ اللقطة مشفّرة على هذا الجهاز وتُحذف بعد المزامنة ({{v0}} تحدٍّ مخزّن)", { v0: pool })}
         />
       )}
-      <p className="small text-secondary text-center mt-3 mb-0">
-        يُقارن الوجه بموظفي هذه المدرسة فقط. عند تعذّر التعرّف راجع الإدارة للإدخال اليدوي.
-      </p>
+      <p className="small text-secondary text-center mt-3 mb-0">{tr("يُقارن الوجه بموظفي هذه المدرسة فقط. عند تعذّر التعرّف راجع الإدارة للإدخال اليدوي.")}</p>
     </div>
   );
 }

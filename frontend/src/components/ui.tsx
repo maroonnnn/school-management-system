@@ -3,6 +3,7 @@ import { useScopedSchool } from "../context/SchoolScope";
 import { useApi } from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
 
+import { tr } from "../i18n";
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
     <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
@@ -24,8 +25,7 @@ export function Alert({ kind, children }: { kind: "danger" | "success" | "warnin
 export function Loading() {
   return (
     <div className="text-center text-secondary py-4">
-      <span className="spinner-border spinner-border-sm ms-2"></span>جارٍ التحميل...
-    </div>
+      <span className="spinner-border spinner-border-sm ms-2"></span>{tr("جارٍ التحميل...")}</div>
   );
 }
 
@@ -56,9 +56,9 @@ export function SchoolPicker({ value, onChange }: { value: number | null; onChan
       style={{ maxWidth: 320 }}
       value={value ?? ""}
       onChange={(e) => onChange(Number(e.target.value))}
-      aria-label="المدرسة"
+      aria-label={tr("المدرسة")}
     >
-      <option value="" disabled>اختر المدرسة...</option>
+      <option value="" disabled>{tr("اختر المدرسة...")}</option>
       {data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
     </select>
   );
@@ -74,14 +74,14 @@ export function DuplicateWarning({
 }) {
   return (
     <div className="alert alert-warning">
-      <div className="fw-semibold mb-2"><i className="bi bi-exclamation-triangle ms-1"></i>يوجد سجل مشابه — قد يكون مكرراً:</div>
+      <div className="fw-semibold mb-2"><i className="bi bi-exclamation-triangle ms-1"></i>{tr("يوجد سجل مشابه — قد يكون مكرراً:")}</div>
       <ul className="mb-2">
         {duplicates.map((d) => (
           <li key={d.id}>{d.full_name} ({d.employee_number ?? d.student_number})</li>
         ))}
       </ul>
-      <button type="button" className="btn btn-sm btn-warning ms-2" onClick={onConfirm}>متابعة الحفظ رغم ذلك</button>
-      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onCancel}>إلغاء</button>
+      <button type="button" className="btn btn-sm btn-warning ms-2" onClick={onConfirm}>{tr("متابعة الحفظ رغم ذلك")}</button>
+      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onCancel}>{tr("إلغاء")}</button>
     </div>
   );
 }

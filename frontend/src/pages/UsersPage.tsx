@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { Alert, Field, Loading, PageHeader } from "../components/ui";
 import { directorateTitleLabels, roleLabels, type DirectorateTitle, type Role } from "../types/auth";
 
+import { locale, tr } from "../i18n";
 interface Account {
   id: number;
   full_name: string;
@@ -85,11 +86,11 @@ function UsersPage() {
   return (
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
-        title="حسابات المستخدمين"
+        title={tr("حسابات المستخدمين")}
         subtitle={isMinistry
-          ? "حسابات مسؤولي المديريات — تُنشأ من الوزارة فقط"
-          : "حسابات مدراء المدارس ونوّابهم والموجّهين والمعلمين — تُنشأ من المديرية فقط"}
-        actions={<button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}><i className="bi bi-person-plus ms-1"></i>حساب جديد</button>}
+          ? tr("حسابات مسؤولي المديريات — تُنشأ من الوزارة فقط")
+          : tr("حسابات مدراء المدارس ونوّابهم والموجّهين والمعلمين — تُنشأ من المديرية فقط")}
+        actions={<button className="btn btn-primary" onClick={() => setShowForm((s) => !s)}><i className="bi bi-person-plus ms-1"></i>{tr("حساب جديد")}</button>}
       />
       <Alert kind="success">{msg.ok}</Alert>
       <Alert kind="danger">{msg.err || list.error}</Alert>
@@ -97,41 +98,41 @@ function UsersPage() {
       {showForm && (
         <form className="card border-0 shadow-sm rounded-4 mb-4" onSubmit={create}>
           <div className="card-body row g-3">
-            <Field label="الدور *" col="col-md-3">
+            <Field label={tr("الدور *")} col="col-md-3">
               <select className="form-select" value={form.role} onChange={set("role")} required>
-                <option value="">اختر...</option>
+                <option value="">{tr("اختر...")}</option>
                 {creatable.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
               </select>
             </Field>
             {isMinistry ? (
               <>
-                <Field label="المديرية *" col="col-md-4">
+                <Field label={tr("المديرية *")} col="col-md-4">
                   <select className="form-select" value={form.directorateId} onChange={set("directorateId")} required>
-                    <option value="">اختر...</option>
+                    <option value="">{tr("اختر...")}</option>
                     {directorates.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </Field>
-                <Field label="المسمّى الوظيفي *" col="col-md-5">
+                <Field label={tr("المسمّى الوظيفي *")} col="col-md-5">
                   <select className="form-select" value={form.directorateTitle} onChange={set("directorateTitle")} required>
-                    <option value="">اختر...</option>
+                    <option value="">{tr("اختر...")}</option>
                     {(Object.keys(directorateTitleLabels) as DirectorateTitle[]).map((t) => <option key={t} value={t}>{directorateTitleLabels[t]}</option>)}
                   </select>
                   <div className="form-text">
-                    {form.directorateTitle === "DIRECTOR" || form.directorateTitle === "DEPUTY_DIRECTOR" ? "صلاحيات كاملة على المديرية: قرارات الطلبات وتحويلها للأقسام والمدارس والتقارير والمراسلات."
-                      : form.directorateTitle === "PLANNING" ? "المؤشرات والتقرير المركزي والتحليلات الذكية، والطلبات المحوّلة لدائرته فقط."
-                      : form.directorateTitle === "ADMIN_AFFAIRS" ? "تقارير المعلمين (الساعات) وتقارير المدارس، والطلبات المحوّلة لدائرته فقط."
-                      : form.directorateTitle === "BUILDINGS" ? "الطلبات المحوّلة لدائرته فقط (الصيانة والأثاث وغيرها)." : ""}
+                    {form.directorateTitle === "DIRECTOR" || form.directorateTitle === "DEPUTY_DIRECTOR" ? tr("صلاحيات كاملة على المديرية: قرارات الطلبات وتحويلها للأقسام والمدارس والتقارير والمراسلات.")
+                      : form.directorateTitle === "PLANNING" ? tr("المؤشرات والتقرير المركزي والتحليلات الذكية، والطلبات المحوّلة لدائرته فقط.")
+                      : form.directorateTitle === "ADMIN_AFFAIRS" ? tr("تقارير المعلمين (الساعات) وتقارير المدارس، والطلبات المحوّلة لدائرته فقط.")
+                      : form.directorateTitle === "BUILDINGS" ? tr("الطلبات المحوّلة لدائرته فقط (الصيانة والأثاث وغيرها).") : ""}
                   </div>
                 </Field>
               </>
             ) : (<>
-              <Field label="المدرسة *" col="col-md-4">
+              <Field label={tr("المدرسة *")} col="col-md-4">
                 <select className="form-select" value={form.schoolId} onChange={set("schoolId")} required>
-                  <option value="">اختر...</option>
+                  <option value="">{tr("اختر...")}</option>
                   {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </Field>
-              <Field label={form.role === "TEACHER" ? "ملف المعلم *" : "ربط بملف موظف"} col="col-md-5">
+              <Field label={form.role === "TEACHER" ? tr("ملف المعلم *") : tr("ربط بملف موظف")} col="col-md-5">
                 <select className="form-select" value={form.employeeId} onChange={set("employeeId")} required={form.role === "TEACHER"} disabled={!form.schoolId}>
                   <option value="">—</option>
                   {linkable.data
@@ -140,24 +141,24 @@ function UsersPage() {
                 </select>
               </Field>
             </>)}
-            <Field label="الاسم الكامل *" col="col-md-4"><input className="form-control" value={form.fullName} onChange={set("fullName")} required /></Field>
-            <Field label="اسم المستخدم *" col="col-md-3"><input className="form-control" dir="ltr" value={form.username} onChange={set("username")} required pattern="[a-zA-Z0-9._\-]{3,100}" /></Field>
-            <Field label="كلمة المرور الأولية *" col="col-md-3"><input type="password" className="form-control" dir="ltr" value={form.password} onChange={set("password")} required minLength={8} autoComplete="new-password" /></Field>
-            <Field label="البريد الإلكتروني" col="col-md-3"><input type="email" className="form-control" dir="ltr" value={form.email} onChange={set("email")} /></Field>
+            <Field label={tr("الاسم الكامل *")} col="col-md-4"><input className="form-control" value={form.fullName} onChange={set("fullName")} required /></Field>
+            <Field label={tr("اسم المستخدم *")} col="col-md-3"><input className="form-control" dir="ltr" value={form.username} onChange={set("username")} required pattern="[a-zA-Z0-9._\-]{3,100}" /></Field>
+            <Field label={tr("كلمة المرور الأولية *")} col="col-md-3"><input type="password" className="form-control" dir="ltr" value={form.password} onChange={set("password")} required minLength={8} autoComplete="new-password" /></Field>
+            <Field label={tr("البريد الإلكتروني")} col="col-md-3"><input type="email" className="form-control" dir="ltr" value={form.email} onChange={set("email")} /></Field>
             <div className="col-12 d-flex gap-2">
-              <button className="btn btn-primary">إنشاء الحساب</button>
-              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>إلغاء</button>
+              <button className="btn btn-primary">{tr("إنشاء الحساب")}</button>
+              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>{tr("إلغاء")}</button>
             </div>
           </div>
         </form>
       )}
 
-      <input className="form-control mb-3" style={{ maxWidth: 300 }} placeholder="بحث..." value={search} onChange={(e) => setSearch(e.target.value)} />
+      <input className="form-control mb-3" style={{ maxWidth: 300 }} placeholder={tr("بحث...")} value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="card border-0 shadow-sm rounded-4">
         {list.loading && !list.data ? <Loading /> : (
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
-              <thead className="table-light"><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>{isMinistry ? "المديرية" : "المدرسة"}</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead>
+              <thead className="table-light"><tr><th>{tr("الاسم")}</th><th>{tr("اسم المستخدم")}</th><th>{tr("الدور")}</th><th>{isMinistry ? tr("المديرية") : tr("المدرسة")}</th><th>{tr("آخر دخول")}</th><th>{tr("الحالة")}</th><th></th></tr></thead>
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id} className={a.is_active ? "" : "text-secondary"}>
@@ -165,12 +166,12 @@ function UsersPage() {
                     <td dir="ltr" className="text-end">{a.username}</td>
                     <td>{a.role === "DIRECTORATE_ADMIN" && a.directorate_title ? directorateTitleLabels[a.directorate_title] : (roleLabels[a.role] ?? a.role)}</td>
                     <td>{(isMinistry ? a.directorate_name : a.school_name) ?? "—"}</td>
-                    <td className="small">{a.last_login_at ? new Date(a.last_login_at).toLocaleString("ar-SY") : "—"}</td>
-                    <td>{a.is_active ? <span className="badge text-bg-success">فعّال</span> : <span className="badge text-bg-secondary">معطّل</span>}</td>
+                    <td className="small">{a.last_login_at ? new Date(a.last_login_at).toLocaleString(locale) : "—"}</td>
+                    <td>{a.is_active ? <span className="badge text-bg-success">{tr("فعّال")}</span> : <span className="badge text-bg-secondary">{tr("معطّل")}</span>}</td>
                     <td>
                       {a.id !== user?.id && creatable.includes(a.role) && (
                         <button className={`btn btn-sm ${a.is_active ? "btn-outline-danger" : "btn-outline-success"}`} onClick={() => toggle(a)}>
-                          {a.is_active ? "تعطيل" : "تفعيل"}
+                          {a.is_active ? tr("تعطيل") : tr("تفعيل")}
                         </button>
                       )}
                     </td>

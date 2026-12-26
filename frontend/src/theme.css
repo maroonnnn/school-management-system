@@ -401,3 +401,7 @@ body { font-family: var(--bs-body-font-family); background: var(--brand-surface)
   .report-print-area .sticky-top { position: static !important; }
   .badge { border: 1px solid #999; }
 }
+
+/* English (LTR): icons placed before their text carry .ms-1 for the Arabic layout; keep the gap on the text side */
+html[dir="ltr"] .bi.ms-1, html[dir="ltr"] .bi.ms-2 { margin-left: 0 !important; margin-right: .35rem !important; }
+html[dir="ltr"] .bi-arrow-right.back-icon::before { transform: scaleX(-1); }

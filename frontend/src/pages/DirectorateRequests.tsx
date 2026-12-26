@@ -7,6 +7,7 @@ import { REQUEST_STATUS, REQUEST_TYPE } from "../config/labels";
 import type { RequestRow } from "./SchoolRequestsPage";
 import { directorateTitleLabels, type DirectorateTitle } from "../types/auth";
 
+import { tr } from "../i18n";
 type Sort = "priority" | "waiting" | "updated";
 
 // FR-REQ-05..10, 15..18 — the directorate reviews its schools' requests
@@ -28,36 +29,36 @@ function DirectorateRequests() {
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="طلبات المدارس" subtitle="مراجعة طلبات مدارس المديرية — الأولوية أداة مساعدة للترتيب ولا تتخذ قراراً" />
+      <PageHeader title={tr("طلبات المدارس")} subtitle={tr("مراجعة طلبات مدارس المديرية — الأولوية أداة مساعدة للترتيب ولا تتخذ قراراً")} />
       {list.data && (
         <div className="d-flex flex-wrap gap-2 mb-3 small">
-          <span className="badge text-bg-light border p-2">مفتوحة: {open.length}</span>
-          <span className="badge text-bg-danger p-2">متأخرة: {open.filter((r) => r.overdue).length}</span>
-          <span className="badge text-bg-warning p-2">بانتظار المدرسة: {(list.data ?? []).filter((r) => r.status === "RETURNED").length}</span>
+          <span className="badge text-bg-light border p-2">{tr("مفتوحة:")} {open.length}</span>
+          <span className="badge text-bg-danger p-2">{tr("متأخرة:")} {open.filter((r) => r.overdue).length}</span>
+          <span className="badge text-bg-warning p-2">{tr("بانتظار المدرسة:")} {(list.data ?? []).filter((r) => r.status === "RETURNED").length}</span>
         </div>
       )}
       <div className="d-flex flex-wrap gap-2 mb-3 align-items-center">
-        <select className="form-select form-select-sm" style={{ maxWidth: 160 }} value={filters.status} onChange={(e) => set("status")(e.target.value)} aria-label="الحالة">
-          <option value="">كل الحالات</option>
+        <select className="form-select form-select-sm" style={{ maxWidth: 160 }} value={filters.status} onChange={(e) => set("status")(e.target.value)} aria-label={tr("الحالة")}>
+          <option value="">{tr("كل الحالات")}</option>
           {Object.entries(REQUEST_STATUS).filter(([k]) => k !== "DRAFT").map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
-        <select className="form-select form-select-sm" style={{ maxWidth: 160 }} value={filters.type} onChange={(e) => set("type")(e.target.value)} aria-label="النوع">
-          <option value="">كل الأنواع</option>
+        <select className="form-select form-select-sm" style={{ maxWidth: 160 }} value={filters.type} onChange={(e) => set("type")(e.target.value)} aria-label={tr("النوع")}>
+          <option value="">{tr("كل الأنواع")}</option>
           {Object.entries(REQUEST_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select className="form-select form-select-sm" style={{ maxWidth: 200 }} value={filters.schoolId} onChange={(e) => set("schoolId")(e.target.value)} aria-label="المدرسة">
-          <option value="">كل المدارس</option>
+        <select className="form-select form-select-sm" style={{ maxWidth: 200 }} value={filters.schoolId} onChange={(e) => set("schoolId")(e.target.value)} aria-label={tr("المدرسة")}>
+          <option value="">{tr("كل المدارس")}</option>
           {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <div className="form-check">
           <input id="overdue" type="checkbox" className="form-check-input" checked={filters.overdue} onChange={(e) => set("overdue")(e.target.checked)} />
-          <label htmlFor="overdue" className="form-check-label small">المتأخرة فقط</label>
+          <label htmlFor="overdue" className="form-check-label small">{tr("المتأخرة فقط")}</label>
         </div>
-        <input className="form-control form-control-sm" style={{ maxWidth: 200 }} placeholder="رقم أو عنوان..." value={filters.q} onChange={(e) => set("q")(e.target.value)} />
-        <select className="form-select form-select-sm" style={{ maxWidth: 170 }} value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="الترتيب">
-          <option value="priority">ترتيب: الأولوية</option>
-          <option value="waiting">ترتيب: مدة الانتظار</option>
-          <option value="updated">ترتيب: آخر تحديث</option>
+        <input className="form-control form-control-sm" style={{ maxWidth: 200 }} placeholder={tr("رقم أو عنوان...")} value={filters.q} onChange={(e) => set("q")(e.target.value)} />
+        <select className="form-select form-select-sm" style={{ maxWidth: 170 }} value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={tr("الترتيب")}>
+          <option value="priority">{tr("ترتيب: الأولوية")}</option>
+          <option value="waiting">{tr("ترتيب: مدة الانتظار")}</option>
+          <option value="updated">{tr("ترتيب: آخر تحديث")}</option>
         </select>
       </div>
       <Alert kind="danger">{list.error}</Alert>
@@ -68,7 +69,7 @@ function DirectorateRequests() {
             {list.loading && !list.data ? <Loading /> : (
               <div className="table-responsive">
                 <table className="table table-hover align-middle small mb-0">
-                  <thead className="table-light"><tr><th>الأولوية</th><th>الطلب</th><th>المدرسة</th><th>الحالة</th><th>ينتظر</th></tr></thead>
+                  <thead className="table-light"><tr><th>{tr("الأولوية")}</th><th>{tr("الطلب")}</th><th>{tr("المدرسة")}</th><th>{tr("الحالة")}</th><th>{tr("ينتظر")}</th></tr></thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.id} role="button" onClick={() => setParams({ open: String(r.id) })} className={Number(r.id) === openId ? "table-primary" : ""}>
@@ -87,12 +88,12 @@ function DirectorateRequests() {
                         <td>{r.school_name}</td>
                         <td>
                           <span className={`badge ${REQUEST_STATUS[r.status]?.cls}`}>{REQUEST_STATUS[r.status]?.label}</span>
-                          {r.overdue && <span className="badge text-bg-danger ms-1">متأخر</span>}
+                          {r.overdue && <span className="badge text-bg-danger ms-1">{tr("متأخر")}</span>}
                         </td>
-                        <td>{r.priority !== null ? `${r.waiting_days} يوم` : "—"}</td>
+                        <td>{r.priority !== null ? tr("{{v0}} يوم", { v0: r.waiting_days }) : "—"}</td>
                       </tr>
                     ))}
-                    {rows.length === 0 && <tr><td colSpan={5} className="text-center text-secondary py-4">لا توجد طلبات</td></tr>}
+                    {rows.length === 0 && <tr><td colSpan={5} className="text-center text-secondary py-4">{tr("لا توجد طلبات")}</td></tr>}
                   </tbody>
                 </table>
               </div>

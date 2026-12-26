@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict WU1egUQncY9dIf8T9LQOa2uRkDWXYbxrsMaMX1S6cJlhkJpJLdv7eFnc03VxkKa
+\restrict lOmuyFFhgMXyCrtmgoEyVWEVy0Z0WLp9xNbr2NDybKUHNFXISaaNlpd8c7sREj9
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -833,8 +833,59 @@ CREATE TABLE public.face_embeddings (
     model character varying(40) NOT NULL,
     quality jsonb,
     enrolled_by bigint NOT NULL,
-    enrolled_at timestamp with time zone DEFAULT now() NOT NULL
+    enrolled_at timestamp with time zone DEFAULT now() NOT NULL,
+    alt_ciphertext bytea,
+    alt_iv bytea,
+    alt_auth_tag bytea
 );
+
+
+--
+-- Name: face_rejected_attempts; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.face_rejected_attempts (
+    id bigint NOT NULL,
+    school_id bigint NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    created_by bigint,
+    model character varying(40) NOT NULL,
+    probe_ciphertext bytea,
+    probe_iv bytea,
+    probe_auth_tag bytea,
+    claimed_employee_id bigint,
+    claimed_assignment_id bigint,
+    score numeric(5,4),
+    status character varying(12) DEFAULT 'UNCLAIMED'::character varying NOT NULL,
+    reviewed_by bigint,
+    reviewed_at timestamp with time zone,
+    review_note text,
+    attendance_event_id bigint,
+    CONSTRAINT face_attempt_claimed CHECK ((((status)::text = 'UNCLAIMED'::text) OR ((claimed_assignment_id IS NOT NULL) AND (score IS NOT NULL)))),
+    CONSTRAINT face_attempt_probe_dropped CHECK ((((status)::text = 'UNCLAIMED'::text) OR (probe_ciphertext IS NULL))),
+    CONSTRAINT face_attempt_reviewed CHECK ((((status)::text <> ALL ((ARRAY['CONFIRMED'::character varying, 'DENIED'::character varying])::text[])) OR ((reviewed_by IS NOT NULL) AND (reviewed_at IS NOT NULL)))),
+    CONSTRAINT face_rejected_attempts_score_check CHECK (((score IS NULL) OR ((score >= (0)::numeric) AND (score <= (1)::numeric)))),
+    CONSTRAINT face_rejected_attempts_status_check CHECK (((status)::text = ANY ((ARRAY['UNCLAIMED'::character varying, 'PENDING'::character varying, 'CONFIRMED'::character varying, 'DENIED'::character varying])::text[])))
+);
+
+
+--
+-- Name: face_rejected_attempts_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.face_rejected_attempts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: face_rejected_attempts_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.face_rejected_attempts_id_seq OWNED BY public.face_rejected_attempts.id;
 
 
 --
@@ -1228,7 +1279,7 @@ CREATE TABLE public.promotion_batches (
     executed_at timestamp with time zone,
     to_year_id bigint,
     CONSTRAINT chk_return_note CHECK ((((status)::text <> 'RETURNED'::text) OR (length(TRIM(BOTH FROM COALESCE(review_note, ''::text))) >= 3))),
-    CONSTRAINT promotion_batches_status_check CHECK (((status)::text = ANY ((ARRAY['SUBMITTED'::character varying, 'APPROVED'::character varying, 'RETURNED'::character varying, 'EXECUTED'::character varying])::text[])))
+    CONSTRAINT promotion_batches_status_check CHECK (((status)::text = ANY (ARRAY[('SUBMITTED'::character varying)::text, ('APPROVED'::character varying)::text, ('RETURNED'::character varying)::text, ('EXECUTED'::character varying)::text])))
 );
 
 
@@ -1270,7 +1321,7 @@ CREATE TABLE public.promotion_decisions (
     new_enrollment_id bigint,
     resolved_by bigint,
     resolved_at timestamp with time zone,
-    CONSTRAINT promotion_decisions_outcome_check CHECK (((outcome)::text = ANY ((ARRAY['PROMOTED'::character varying, 'REPEAT'::character varying, 'TRANSFERRED'::character varying, 'GRADUATED'::character varying, 'PENDING'::character varying])::text[])))
+    CONSTRAINT promotion_decisions_outcome_check CHECK (((outcome)::text = ANY (ARRAY[('PROMOTED'::character varying)::text, ('REPEAT'::character varying)::text, ('TRANSFERRED'::character varying)::text, ('GRADUATED'::character varying)::text, ('PENDING'::character varying)::text])))
 );
 
 
@@ -1302,9 +1353,9 @@ CREATE TABLE public.promotion_inputs (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT chk_override_reason CHECK (((outcome_override IS NULL) OR (length(TRIM(BOTH FROM COALESCE(override_reason, ''::text))) >= 3))),
     CONSTRAINT chk_supplementary CHECK (((supplementary_result IS NULL) OR ((bacc_result)::text = 'SUPPLEMENTARY'::text))),
-    CONSTRAINT promotion_inputs_bacc_result_check CHECK (((bacc_result)::text = ANY ((ARRAY['PASSED'::character varying, 'SUPPLEMENTARY'::character varying, 'FAILED'::character varying])::text[]))),
-    CONSTRAINT promotion_inputs_outcome_override_check CHECK (((outcome_override)::text = ANY ((ARRAY['PROMOTED'::character varying, 'REPEAT'::character varying, 'TRANSFERRED'::character varying, 'PENDING'::character varying])::text[]))),
-    CONSTRAINT promotion_inputs_supplementary_result_check CHECK (((supplementary_result)::text = ANY ((ARRAY['PASSED'::character varying, 'FAILED'::character varying])::text[])))
+    CONSTRAINT promotion_inputs_bacc_result_check CHECK (((bacc_result)::text = ANY (ARRAY[('PASSED'::character varying)::text, ('SUPPLEMENTARY'::character varying)::text, ('FAILED'::character varying)::text]))),
+    CONSTRAINT promotion_inputs_outcome_override_check CHECK (((outcome_override)::text = ANY (ARRAY[('PROMOTED'::character varying)::text, ('REPEAT'::character varying)::text, ('TRANSFERRED'::character varying)::text, ('PENDING'::character varying)::text]))),
+    CONSTRAINT promotion_inputs_supplementary_result_check CHECK (((supplementary_result)::text = ANY (ARRAY[('PASSED'::character varying)::text, ('FAILED'::character varying)::text])))
 );
 
 
@@ -1692,7 +1743,7 @@ CREATE TABLE public.student_enrollments (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     is_repeat boolean DEFAULT false NOT NULL,
     CONSTRAINT chk_enrollment_dates CHECK (((withdrawal_date IS NULL) OR (withdrawal_date >= enrollment_date))),
-    CONSTRAINT chk_enrollment_status CHECK (((status)::text = ANY ((ARRAY['ACTIVE'::character varying, 'TRANSFERRED'::character varying, 'WITHDRAWN'::character varying, 'GRADUATED'::character varying, 'UPCOMING'::character varying])::text[])))
+    CONSTRAINT chk_enrollment_status CHECK (((status)::text = ANY (ARRAY[('ACTIVE'::character varying)::text, ('TRANSFERRED'::character varying)::text, ('WITHDRAWN'::character varying)::text, ('GRADUATED'::character varying)::text, ('UPCOMING'::character varying)::text])))
 );
 
 
@@ -1998,6 +2049,13 @@ ALTER TABLE ONLY public.exam_papers ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: face_rejected_attempts id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts ALTER COLUMN id SET DEFAULT nextval('public.face_rejected_attempts_id_seq'::regclass);
+
+
+--
 -- Name: ministry_request_comments id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -2128,6 +2186,14 @@ ALTER TABLE ONLY public.exam_papers
 
 ALTER TABLE ONLY public.face_embeddings
     ADD CONSTRAINT face_embeddings_pkey PRIMARY KEY (employee_id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_pkey PRIMARY KEY (id);
 
 
 --
@@ -2624,6 +2690,13 @@ ALTER TABLE ONLY public.users
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_username_key UNIQUE (username);
+
+
+--
+-- Name: face_rejected_attempts_school_status; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX face_rejected_attempts_school_status ON public.face_rejected_attempts USING btree (school_id, status);
 
 
 --
@@ -3196,6 +3269,54 @@ ALTER TABLE ONLY public.face_embeddings
 
 ALTER TABLE ONLY public.face_embeddings
     ADD CONSTRAINT face_embeddings_enrolled_by_fkey FOREIGN KEY (enrolled_by) REFERENCES public.users(id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_attendance_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_attendance_event_id_fkey FOREIGN KEY (attendance_event_id) REFERENCES public.attendance_events(id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_claimed_assignment_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_claimed_assignment_id_fkey FOREIGN KEY (claimed_assignment_id) REFERENCES public.employee_assignments(id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_claimed_employee_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_claimed_employee_id_fkey FOREIGN KEY (claimed_employee_id) REFERENCES public.employees(id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_reviewed_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_reviewed_by_fkey FOREIGN KEY (reviewed_by) REFERENCES public.users(id);
+
+
+--
+-- Name: face_rejected_attempts face_rejected_attempts_school_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.face_rejected_attempts
+    ADD CONSTRAINT face_rejected_attempts_school_id_fkey FOREIGN KEY (school_id) REFERENCES public.schools(id);
 
 
 --
@@ -3882,5 +4003,5 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict WU1egUQncY9dIf8T9LQOa2uRkDWXYbxrsMaMX1S6cJlhkJpJLdv7eFnc03VxkKa
+\unrestrict lOmuyFFhgMXyCrtmgoEyVWEVy0Z0WLp9xNbr2NDybKUHNFXISaaNlpd8c7sREj9
 

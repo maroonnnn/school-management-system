@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 export type Role =
   | "MINISTRY_ADMIN"
   | "DIRECTORATE_ADMIN"
@@ -9,11 +10,11 @@ export type Role =
 export type DirectorateTitle = "DIRECTOR" | "DEPUTY_DIRECTOR" | "PLANNING" | "ADMIN_AFFAIRS" | "BUILDINGS";
 
 export const directorateTitleLabels: Record<DirectorateTitle, string> = {
-  DIRECTOR: "مدير التربية",
-  DEPUTY_DIRECTOR: "معاون مدير التربية",
-  PLANNING: "رئيس دائرة التخطيط والإحصاء",
-  ADMIN_AFFAIRS: "رئيس دائرة الشؤون الإدارية والكوادر",
-  BUILDINGS: "رئيس دائرة الأبنية والصيانة",
+  DIRECTOR: tr("مدير التربية"),
+  DEPUTY_DIRECTOR: tr("معاون مدير التربية"),
+  PLANNING: tr("رئيس دائرة التخطيط والإحصاء"),
+  ADMIN_AFFAIRS: tr("رئيس دائرة الشؤون الإدارية والكوادر"),
+  BUILDINGS: tr("رئيس دائرة الأبنية والصيانة"),
 };
 
 /** Departments a request can be referred to. */
@@ -37,10 +38,10 @@ export interface AuthUser {
 }
 
 export const roleLabels: Record<Role, string> = {
-  MINISTRY_ADMIN: "مسؤول الوزارة",
-  DIRECTORATE_ADMIN: "مسؤول مديرية التربية",
-  SCHOOL_PRINCIPAL: "مدير المدرسة",
-  SCHOOL_DEPUTY: "نائب مدير المدرسة",
-  TEACHER: "معلم",
-  SUPERVISOR: "موجّه",
+  MINISTRY_ADMIN: tr("مسؤول الوزارة"),
+  DIRECTORATE_ADMIN: tr("مسؤول مديرية التربية"),
+  SCHOOL_PRINCIPAL: tr("مدير المدرسة"),
+  SCHOOL_DEPUTY: tr("نائب مدير المدرسة"),
+  TEACHER: tr("معلم"),
+  SUPERVISOR: tr("موجّه"),
 };

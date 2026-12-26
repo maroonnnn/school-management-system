@@ -5,6 +5,7 @@ import { useApi } from "../hooks/useApi";
 import { Alert, Loading, type SchoolOption } from "./ui";
 import { REQUEST_TYPE, STAGE_LABELS } from "../config/labels";
 
+import { tr } from "../i18n";
 // FR-DASH-01..06: role-scoped indicators with period + school filters.
 // Same backend function as the exported central report → identical figures for the same period (FR-DASH-04).
 
@@ -38,7 +39,7 @@ function preset(p: string): { from: string; to: string } {
   if (p === "term") return { from: `${now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1}-09-01`, to: iso(now) };
   return { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(now) };
 }
-const PRESETS = [["month", "هذا الشهر"], ["last-month", "الشهر الماضي"], ["7d", "آخر 7 أيام"], ["term", "منذ بداية العام"], ["custom", "مخصّص"]] as const;
+const PRESETS = [["month", tr("هذا الشهر")], ["last-month", tr("الشهر الماضي")], ["7d", tr("آخر 7 أيام")], ["term", tr("منذ بداية العام")], ["custom", tr("مخصّص")]] as const;
 const pct = (x: number | null | undefined) => (x == null ? "—" : `${x}%`);
 const ratio = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 
@@ -104,7 +105,7 @@ export default function Indicators() {
   return (
     <>
       <div className="d-flex flex-wrap gap-2 align-items-center mb-3">
-        <div className="btn-group btn-group-sm flex-wrap" role="group" aria-label="الفترة">
+        <div className="btn-group btn-group-sm flex-wrap" role="group" aria-label={tr("الفترة")}>
           {PRESETS.map(([k, label]) => (
             <button key={k} type="button" className={`btn ${p === k ? "btn-primary" : "btn-outline-primary"}`}
               onClick={() => { setP(k); if (k !== "custom") setRange(preset(k)); }}>{label}</button>
@@ -112,41 +113,41 @@ export default function Indicators() {
         </div>
         {p === "custom" && (
           <>
-            <input type="date" className="form-control form-control-sm" style={{ maxWidth: 150 }} value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} aria-label="من" />
-            <input type="date" className="form-control form-control-sm" style={{ maxWidth: 150 }} value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} aria-label="إلى" />
+            <input type="date" className="form-control form-control-sm" style={{ maxWidth: 150 }} value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} aria-label={tr("من")} />
+            <input type="date" className="form-control form-control-sm" style={{ maxWidth: 150 }} value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} aria-label={tr("إلى")} />
           </>
         )}
         {multi && !isMinistry && (
-          <select className="form-select form-select-sm" style={{ maxWidth: 260 }} value={schoolId} onChange={(e) => setSchoolId(e.target.value)} aria-label="المدرسة">
-            <option value="">كل المدارس</option>
+          <select className="form-select form-select-sm" style={{ maxWidth: 260 }} value={schoolId} onChange={(e) => setSchoolId(e.target.value)} aria-label={tr("المدرسة")}>
+            <option value="">{tr("كل المدارس")}</option>
             {schools.data?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         )}
-        {d && <span className="small text-secondary">{d.period.from} → {d.period.to} · <Link to="/reports">التقرير المصدَّر بنفس الأرقام</Link></span>}
+        {d && <span className="small text-secondary">{d.period.from} → {d.period.to} · <Link to="/reports">{tr("التقرير المصدَّر بنفس الأرقام")}</Link></span>}
       </div>
 
       <Alert kind="danger">{ind.error}</Alert>
       {!d || !t ? <Loading /> : (
         <>
           <div className="row g-3 mb-3">
-            {!single && <Kpi icon="bi-building" label="مدرسة" value={t.schools} hint={user?.role === "MINISTRY_ADMIN" ? `${d.directorates.length} مديرية` : undefined} />}
-            <Kpi icon="bi-person-workspace" label="معلم" value={t.teachers} hint={`+ ${t.staff} من الكادر الإداري`} />
-            <Kpi icon="bi-people" label="طالب" value={t.students} />
-            <Kpi icon="bi-person-check" label="نسبة الحضور" value={pct(t.attendanceRate)} hint="أيام الحضور ÷ أيام الدوام المطلوبة" />
-            <Kpi icon="bi-speedometer2" gold label="إنجاز النصاب" value={pct(t.quotaCompletion)} hint="الحصص المنفّذة ÷ المطلوبة للفترة" />
-            <Kpi icon="bi-inbox" label="طلبات مفتوحة" value={t.requestsOpen} hint={`${t.requestsOverdue} متأخرة · متوسط القرار ${d.requestsAvgDaysToDecision ?? "—"} يوم`} to={multi ? "/requests/review" : "/requests"} />
-            <Kpi icon="bi-person-dash" label="نقص الكادر" value={t.staffShortage} hint="طلبات نقص مدرّسين مفتوحة" />
-            <Kpi icon="bi-journal-check" label={`المحصّلات المرفوعة (الفصل ${d.term === 1 ? "الأول" : "الثاني"})`} value={`${ratio(t.resultsSubmitted, t.resultsDue)}%`}
-              hint={`${t.resultsSubmitted} من ${t.resultsDue} كشف`} to="/grades" />
+            {!single && <Kpi icon="bi-building" label={tr("مدرسة")} value={t.schools} hint={user?.role === "MINISTRY_ADMIN" ? tr("{{v0}} مديرية", { v0: d.directorates.length }) : undefined} />}
+            <Kpi icon="bi-person-workspace" label={tr("معلم")} value={t.teachers} hint={tr("+ {{v0}} من الكادر الإداري", { v0: t.staff })} />
+            <Kpi icon="bi-people" label={tr("طالب")} value={t.students} />
+            <Kpi icon="bi-person-check" label={tr("نسبة الحضور")} value={pct(t.attendanceRate)} hint={tr("أيام الحضور ÷ أيام الدوام المطلوبة")} />
+            <Kpi icon="bi-speedometer2" gold label={tr("إنجاز النصاب")} value={pct(t.quotaCompletion)} hint={tr("الحصص المنفّذة ÷ المطلوبة للفترة")} />
+            <Kpi icon="bi-inbox" label={tr("طلبات مفتوحة")} value={t.requestsOpen} hint={tr("{{v0}} متأخرة · متوسط القرار {{v1}} يوم", { v0: t.requestsOverdue, v1: d.requestsAvgDaysToDecision ?? "—" })} to={multi ? "/requests/review" : "/requests"} />
+            <Kpi icon="bi-person-dash" label={tr("نقص الكادر")} value={t.staffShortage} hint={tr("طلبات نقص مدرّسين مفتوحة")} />
+            <Kpi icon="bi-journal-check" label={tr("المحصّلات المرفوعة (الفصل {{v0}})", { v0: d.term === 1 ? "الأول" : "الثاني" })} value={`${ratio(t.resultsSubmitted, t.resultsDue)}%`}
+              hint={tr("{{v0}} من {{v1}} كشف", { v0: t.resultsSubmitted, v1: t.resultsDue })} to="/grades" />
           </div>
 
           <div className="row g-3 mb-3">
             <div className="col-lg-7">
-              <Panel title="نسبة الحضور اليومية" note={`${d.daily.length} يوم عمل`}>
-                {d.daily.length === 0 ? <p className="text-secondary mb-0">لا توجد أيام دوام في الفترة.</p> : (
-                  <div className="bars" role="img" aria-label="مخطط نسبة الحضور اليومية">
+              <Panel title={tr("نسبة الحضور اليومية")} note={tr("{{v0}} يوم عمل", { v0: d.daily.length })}>
+                {d.daily.length === 0 ? <p className="text-secondary mb-0">{tr("لا توجد أيام دوام في الفترة.")}</p> : (
+                  <div className="bars" role="img" aria-label={tr("مخطط نسبة الحضور اليومية")}>
                     {d.daily.map((x, i) => (
-                      <div className="bar" key={x.date} title={`${x.date}: ${pct(x.rate)} من ${x.duty} يوم-موظف`}>
+                      <div className="bar" key={x.date} title={tr("{{v0}}: {{v1}} من {{v2}} يوم-موظف", { v0: x.date, v1: pct(x.rate), v2: x.duty })}>
                         {d.daily.length <= 12 && <small className="fw-semibold text-body">{x.rate != null ? Math.round(x.rate) : "—"}</small>}
                         <span className={`fill ${(x.rate ?? 0) < 85 ? "low" : ""}`} style={{ height: `${Math.max(x.rate ?? 0, 3) * 0.8}px` }}></span>
                         <small>{i % step === 0 ? x.date.slice(5) : " "}</small>
@@ -154,12 +155,12 @@ export default function Indicators() {
                     ))}
                   </div>
                 )}
-                <div className="small text-secondary mt-2"><span className="d-inline-block rounded-1 ms-1" style={{ width: 10, height: 10, background: "var(--brand-gold-500)" }}></span>يوم بنسبة أقل من 85% · مرّر على العمود للتفاصيل</div>
+                <div className="small text-secondary mt-2"><span className="d-inline-block rounded-1 ms-1" style={{ width: 10, height: 10, background: "var(--brand-gold-500)" }}></span>{tr("يوم بنسبة أقل من 85% · مرّر على العمود للتفاصيل")}</div>
               </Panel>
             </div>
             <div className="col-lg-5">
-              <Panel title="أكثر الاحتياجات تكراراً" note="حسب نوع الطلب">
-                {Object.keys(d.requestsByType).length === 0 ? <p className="text-secondary mb-0">لا طلبات في الفترة.</p> : (
+              <Panel title={tr("أكثر الاحتياجات تكراراً")} note={tr("حسب نوع الطلب")}>
+                {Object.keys(d.requestsByType).length === 0 ? <p className="text-secondary mb-0">{tr("لا طلبات في الفترة.")}</p> : (
                   <HBars items={Object.entries(d.requestsByType).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: REQUEST_TYPE[k] ?? k, value: v }))} />
                 )}
               </Panel>
@@ -168,20 +169,20 @@ export default function Indicators() {
 
           {d.decisions && (
             <div className="mb-3">
-              <Panel title="وصول القرارات والتعاميم" note={`متأخر = لم يُفتح/يُؤكَّد بعد ${d.decisions.lateDays} أيام`}>
-                {d.decisions.messages.length === 0 ? <p className="text-secondary mb-0">لم تُرسل تعاميم في هذه الفترة.</p> : (
+              <Panel title={tr("وصول القرارات والتعاميم")} note={tr("متأخر = لم يُفتح/يُؤكَّد بعد {{v0}} أيام", { v0: d.decisions.lateDays })}>
+                {d.decisions.messages.length === 0 ? <p className="text-secondary mb-0">{tr("لم تُرسل تعاميم في هذه الفترة.")}</p> : (
                   <div className="table-responsive">
                     <table className="table table-sm align-middle mb-0">
-                      <thead className="table-light"><tr><th>الموضوع</th><th>الإرسال</th><th>المستلمون</th><th style={{ minWidth: 140 }}>فُتح</th><th style={{ minWidth: 140 }}>أُكّد</th><th>متأخرون</th></tr></thead>
+                      <thead className="table-light"><tr><th>{tr("الموضوع")}</th><th>{tr("الإرسال")}</th><th>{tr("المستلمون")}</th><th style={{ minWidth: 140 }}>{tr("فُتح")}</th><th style={{ minWidth: 140 }}>{tr("أُكّد")}</th><th>{tr("متأخرون")}</th></tr></thead>
                       <tbody>{d.decisions.messages.map((m) => (
                         <tr key={m.id}>
                           <td><Link to="/messages">{m.subject}</Link></td>
                           <td className="small text-nowrap">{m.sent_date}</td>
                           <td>{m.recipients}</td>
                           <td><div className="small">{m.opened}/{m.recipients}</div><div className="progress-brand"><span style={{ width: `${ratio(m.opened, m.recipients)}%` }}></span></div></td>
-                          <td>{m.requires_ack ? <><div className="small">{m.acknowledged}/{m.recipients}</div><div className="progress-brand"><span style={{ width: `${ratio(m.acknowledged, m.recipients)}%` }}></span></div></> : <span className="small text-secondary">غير مطلوب</span>}</td>
+                          <td>{m.requires_ack ? <><div className="small">{m.acknowledged}/{m.recipients}</div><div className="progress-brand"><span style={{ width: `${ratio(m.acknowledged, m.recipients)}%` }}></span></div></> : <span className="small text-secondary">{tr("غير مطلوب")}</span>}</td>
                           <td className={m.late_unopened + m.late_unacknowledged ? "text-danger fw-semibold" : ""}>
-                            {m.late_unopened + m.late_unacknowledged ? <><i className="bi bi-exclamation-triangle ms-1"></i>{m.late_unopened} لم يفتح{m.requires_ack ? ` · ${m.late_unacknowledged} لم يؤكّد` : ""}</> : "—"}
+                            {m.late_unopened + m.late_unacknowledged ? <><i className="bi bi-exclamation-triangle ms-1"></i>{m.late_unopened} {tr("لم يفتح")}{m.requires_ack ? tr(" · {{v0}} لم يؤكّد", { v0: m.late_unacknowledged }) : ""}</> : "—"}
                           </td>
                         </tr>
                       ))}</tbody>
@@ -194,10 +195,10 @@ export default function Indicators() {
 
           {isMinistry && (
             <div className="mb-3">
-              <Panel title="مقارنة المديريات" note="أرقام مجمّعة لكل مديرية — الوزارة لا ترى مستوى المدرسة">
+              <Panel title={tr("مقارنة المديريات")} note={tr("أرقام مجمّعة لكل مديرية — الوزارة لا ترى مستوى المدرسة")}>
                 <div className="table-responsive">
                   <table className="table table-sm table-hover align-middle mb-0">
-                    <thead className="table-light"><tr><th>المديرية</th><th>مدارس</th><th>طلاب</th><th>معلمون</th><th>الحضور</th><th>النصاب</th><th>طلبات مفتوحة</th><th>متأخرة</th><th>نقص كادر</th></tr></thead>
+                    <thead className="table-light"><tr><th>{tr("المديرية")}</th><th>{tr("مدارس")}</th><th>{tr("طلاب")}</th><th>{tr("معلمون")}</th><th>{tr("الحضور")}</th><th>{tr("النصاب")}</th><th>{tr("طلبات مفتوحة")}</th><th>{tr("متأخرة")}</th><th>{tr("نقص كادر")}</th></tr></thead>
                     <tbody>{d.directorates.map((x) => (
                       <tr key={x.directorateId}>
                         <td className="fw-semibold"><Link to={`/directorates/${x.directorateId}`}>{x.directorateName}</Link></td><td>{x.schools}</td><td>{x.students}</td><td>{x.teachers}</td>
@@ -213,15 +214,15 @@ export default function Indicators() {
 
           {!single && !isMinistry && (
             <div className="mb-3">
-              <Panel title="مقارنة المدارس" note="الانقطاعات = حوادث انقطاع الكهرباء في الفترة">
+              <Panel title={tr("مقارنة المدارس")} note={tr("الانقطاعات = حوادث انقطاع الكهرباء في الفترة")}>
                 <div className="table-responsive">
                   <table className="table table-sm table-hover align-middle mb-0">
                     <thead className="table-light"><tr>
-                      <th>المدرسة</th><th>الحلقة</th><th>طلاب</th><th style={{ minWidth: 110 }}>الحضور</th><th style={{ minWidth: 110 }}>النصاب</th>
-                      <th>طلبات مفتوحة</th><th>متأخرة</th><th>نقص كادر</th><th>انقطاعات</th><th>متوسط المحصّلات</th>
+                      <th>{tr("المدرسة")}</th><th>{tr("الحلقة")}</th><th>{tr("طلاب")}</th><th style={{ minWidth: 110 }}>{tr("الحضور")}</th><th style={{ minWidth: 110 }}>{tr("النصاب")}</th>
+                      <th>{tr("طلبات مفتوحة")}</th><th>{tr("متأخرة")}</th><th>{tr("نقص كادر")}</th><th>{tr("انقطاعات")}</th><th>{tr("متوسط المحصّلات")}</th>
                     </tr></thead>
                     <tbody>{d.schools.map((s) => (
-                      <tr key={s.schoolId} style={{ cursor: "pointer" }} onClick={() => setSchoolId(String(s.schoolId))} title="اعرض لوحة هذه المدرسة">
+                      <tr key={s.schoolId} style={{ cursor: "pointer" }} onClick={() => setSchoolId(String(s.schoolId))} title={tr("اعرض لوحة هذه المدرسة")}>
                         <td>{s.schoolName}{user?.role === "MINISTRY_ADMIN" && <div className="small text-secondary">{s.directorateName}</div>}</td>
                         <td className="small">{STAGE_LABELS[s.stage] ?? s.stage}</td>
                         <td>{s.students}</td>
@@ -236,7 +237,7 @@ export default function Indicators() {
                     ))}</tbody>
                   </table>
                 </div>
-                <div className="small text-secondary mt-2">اضغط على مدرسة لعرض لوحتها.</div>
+                <div className="small text-secondary mt-2">{tr("اضغط على مدرسة لعرض لوحتها.")}</div>
               </Panel>
             </div>
           )}

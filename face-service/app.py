@@ -120,9 +120,15 @@ def process(req: ProcessRequest):
     if min(sims) < SAME_PERSON_MIN:
         return {"ok": False, "reason": "INCONSISTENT", "message": "تغيّر الوجه أثناء الالتقاط — أعد المحاولة"}
 
+    # A second vector from the most different frame of the same person (e.g. a turned head): the backend keeps it
+    # only to have one genuine score per enrolment when calibrating the match threshold (Otsu).
+    others = [(s, r) for s, r in zip(sims, good) if r is not best]
+    alt = min(others, key=lambda x: x[0])[1]["embedding"].round(6).tolist() if others else None
+
     return {
         "ok": True,
         "embedding": best["embedding"].round(6).tolist(),
+        "embedding_alt": alt,
         "quality": {"detection": round(best["score"], 3), "faceSize": round(best["size"], 3), "frames": len(good)},
         "liveness": liveness,
         "model": "sface-2021dec",

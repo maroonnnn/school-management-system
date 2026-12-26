@@ -6,6 +6,7 @@ import { minutesLabel, todayIso, useScheduleConfig } from "../utils/schedule";
 import { EMPLOYMENT_LABELS, LESSON_STATUS } from "../config/labels";
 import type { Lesson, QuotaRow } from "./QuotaPage";
 
+import { tr } from "../i18n";
 // FR-SCH-11: the teacher sees their weekly timetable + required/executed quota, read-only
 function MySchedulePage() {
   const config = useScheduleConfig();
@@ -22,10 +23,10 @@ function MySchedulePage() {
 
   return (
     <div className="container-fluid p-3 p-lg-4">
-      <PageHeader title="جدولي ونصابي" subtitle="للاطلاع فقط — لأي خطأ راجع إدارة المدرسة" />
+      <PageHeader title={tr("جدولي ونصابي")} subtitle={tr("للاطلاع فقط — لأي خطأ راجع إدارة المدرسة")} />
       <div className="d-flex flex-wrap gap-3 mb-3 align-items-center">
         {mine.data && mine.data.length > 1 && (
-          <select className="form-select" style={{ maxWidth: 260 }} value={assignmentId ?? ""} onChange={(e) => setPicked(Number(e.target.value))} aria-label="المدرسة">
+          <select className="form-select" style={{ maxWidth: 260 }} value={assignmentId ?? ""} onChange={(e) => setPicked(Number(e.target.value))} aria-label={tr("المدرسة")}>
             {mine.data.map((a) => <option key={a.id} value={a.id}>{a.school_name}</option>)}
           </select>
         )}
@@ -33,16 +34,16 @@ function MySchedulePage() {
         <WeekPicker date={date} onChange={setDate} range={week.data?.week} />
       </div>
       <Alert kind="danger">{mine.error || week.error}</Alert>
-      {mine.data?.length === 0 && <Alert kind="info">لا يوجد تكليف تدريسي فعّال مرتبط بحسابك.</Alert>}
+      {mine.data?.length === 0 && <Alert kind="info">{tr("لا يوجد تكليف تدريسي فعّال مرتبط بحسابك.")}</Alert>}
 
       {s && (
         <div className="row g-3 mb-3">
-          <Stat label="النصاب المطلوب" value={s.required} hint={s.employment_type === "PERMANENT" ? `${EMPLOYMENT_LABELS.PERMANENT} · ${s.years_of_service} سنة خدمة` : EMPLOYMENT_LABELS.CONTRACT} />
-          <Stat label="المنفّذ" value={s.executed} tone="success" hint={s.compensated ? `منها ${s.compensated} تعويض` : undefined} />
-          <Stat label="لم يُنفّذ" value={s.not_executed} tone={s.not_executed ? "danger" : "secondary"} />
-          <Stat label="المتبقي" value={s.remaining} tone={s.remaining ? "warning" : "success"} hint={s.excused ? `بعد خصم ${s.excused} حصة إجازة` : undefined} />
-          <Stat label="وقت التدريس" value={minutesLabel(s.teaching_minutes)} tone="dark" />
-          <Stat label="مدة الوجود" value={minutesLabel(s.presence_minutes)} tone="dark" />
+          <Stat label={tr("النصاب المطلوب")} value={s.required} hint={s.employment_type === "PERMANENT" ? tr("{{v0}} · {{v1}} سنة خدمة", { v0: EMPLOYMENT_LABELS.PERMANENT, v1: s.years_of_service }) : EMPLOYMENT_LABELS.CONTRACT} />
+          <Stat label={tr("المنفّذ")} value={s.executed} tone="success" hint={s.compensated ? tr("منها {{v0}} تعويض", { v0: s.compensated }) : undefined} />
+          <Stat label={tr("لم يُنفّذ")} value={s.not_executed} tone={s.not_executed ? "danger" : "secondary"} />
+          <Stat label={tr("المتبقي")} value={s.remaining} tone={s.remaining ? "warning" : "success"} hint={s.excused ? tr("بعد خصم {{v0}} حصة إجازة", { v0: s.excused }) : undefined} />
+          <Stat label={tr("وقت التدريس")} value={minutesLabel(s.teaching_minutes)} tone="dark" />
+          <Stat label={tr("مدة الوجود")} value={minutesLabel(s.presence_minutes)} tone="dark" />
         </div>
       )}
 

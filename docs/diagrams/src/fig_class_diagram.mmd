@@ -1,0 +1,112 @@
+classDiagram
+direction LR
+class Directorate {
+  +id
+  +name
+  +ministryId
+}
+class School {
+  +id
+  +name
+  +stage 1..3
+}
+class User {
+  +username
+  +role
+  +directorateTitle
+  +isActive
+  +login()
+}
+class Employee {
+  +employeeNumber
+  +fullName
+  +jobType
+}
+class EmployeeAssignment {
+  +schoolId
+  +employeeId
+  +isActive
+}
+class TeacherProfile {
+  +employmentType 
+  +contractWeeklyHours
+  +requiredQuota()
+}
+class Section {
+  +grade
+  +letter
+  +track
+}
+class Student {
+  +studentNumber
+  +fullName
+}
+class Subject {
+  +name
+}
+class TeachingAssignment {
+  +sectionId
+  +subjectId
+}
+class TimetablePeriod {
+  +day
+  +period
+  +startTime
+  +endTime
+}
+class AttendanceEvent {
+  +type 
+  +time
+  +source 
+  +matchScore
+}
+class FaceEmbedding {
+  +vector AES-256-GCM
+  +model
+}
+class AttendanceCorrection {
+  +reason
+  +status
+  +approve()
+}
+class SchoolRequest {
+  +type
+  +severity
+  +status
+  +priority()
+}
+class Message {
+  +kind
+  +status
+  +send()
+  +forward()
+}
+class ResultSheet {
+  +term
+  +status
+  +submit()
+  +correct(reason)
+}
+class PromotionDecision {
+  +outcome
+  +exception
+  +approve()
+}
+Directorate "1" --> "*" School
+School "1" --> "*" EmployeeAssignment
+Employee "1" --> "*" EmployeeAssignment
+User "0..1" --> "1" Employee
+Employee "1" --> "0..1" TeacherProfile
+EmployeeAssignment "1" --> "*" TeachingAssignment
+Section "1" --> "*" TeachingAssignment
+Subject "1" --> "*" TeachingAssignment
+TeachingAssignment "1" --> "*" TimetablePeriod
+School "1" --> "*" Section
+Section "1" --> "*" Student
+EmployeeAssignment "1" --> "*" AttendanceEvent
+Employee "1" --> "0..1" FaceEmbedding
+AttendanceEvent "1" --> "*" AttendanceCorrection
+School "1" --> "*" SchoolRequest
+Directorate "1" --> "*" Message
+TeachingAssignment "1" --> "*" ResultSheet
+Student "1" --> "*" PromotionDecision

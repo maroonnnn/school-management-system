@@ -15,6 +15,7 @@ INSERT INTO settings (key, value, description) VALUES
   ('staff_work_hours', '{"start":"08:00","end":"13:30"}', 'دوام الكادر الإداري (غير المعلمين)'),
   ('duplicate_event_window_minutes', '2', 'تجاهل حدث مكرر لنفس الموظف والنوع خلال هذه المدة (FR-ATT-08)'),
   ('face_match_threshold', '0.42', 'حد التطابق الوحيد (تشابه جيب التمام) لقبول التعرّف على الوجه (FR-ATT-05)'),
+  ('face_calibration_min_samples', '30', 'أقل عدد عينات من كل نوع (نفس الشخص / شخص مختلف) لحساب عتبة أوتسو'),
   ('request_priority_weights', '{"severity":0.30,"affected":0.20,"waiting":0.20,"fragility":0.15,"repetition":0.15,"level":0.25}',
    'أوزان عوامل أولوية الطلب (FR-REQ-16, FR-ALG-02)'),
   ('grade_importance', '{"1":0.10,"2":0.10,"3":0.10,"4":0.15,"5":0.20,"6":0.25,"7":0.30,"8":0.35,"9":0.40,"10":0.45,"11":0.50,"12":1.00}',

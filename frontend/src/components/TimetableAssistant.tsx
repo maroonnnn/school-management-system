@@ -6,6 +6,7 @@ import { Stat, TimetableGrid } from "./schedule";
 import { useScheduleConfig } from "../utils/schedule";
 import { DAY_LABELS } from "../config/labels";
 
+import { tr } from "../i18n";
 type Mode = "ALL" | "MISSING" | "TEACHER";
 interface Lesson { assignmentId: number; sectionId: number; sectionName: string; day: number; period: number; subject: string; teacher: string }
 interface Unplaced { assignmentId: number; sectionName: string; subject: string; teacher: string; missing: number; reason: string }
@@ -16,9 +17,9 @@ interface Draft {
 interface Availability { employee_assignment_id: string; teacher_name: string; days: number[] }
 
 const MODES: { id: Mode; title: string; hint: string }[] = [
-  { id: "ALL", title: "برنامج جديد لكل المدرسة", hint: "يعيد توزيع كل الحصص (ما عدا الحصص المسجّل تنفيذها)" },
-  { id: "MISSING", title: "إكمال الحصص الناقصة فقط", hint: "يبقي كل شيء كما هو ويضيف الحصص غير الموزّعة (معلم أو مادة جديدة)" },
-  { id: "TEACHER", title: "إعادة توزيع حصص معلمين محددين", hint: "للغياب أو تغيّر أيام الدوام: تتحرك حصصهم فقط وكل الباقي ثابت" },
+  { id: "ALL", title: tr("برنامج جديد لكل المدرسة"), hint: tr("يعيد توزيع كل الحصص (ما عدا الحصص المسجّل تنفيذها)") },
+  { id: "MISSING", title: tr("إكمال الحصص الناقصة فقط"), hint: tr("يبقي كل شيء كما هو ويضيف الحصص غير الموزّعة (معلم أو مادة جديدة)") },
+  { id: "TEACHER", title: tr("إعادة توزيع حصص معلمين محددين"), hint: tr("للغياب أو تغيّر أيام الدوام: تتحرك حصصهم فقط وكل الباقي ثابت") },
 ];
 
 /** The principal's assistant: builds a DRAFT timetable; nothing changes for teachers until "اعتماد". */
@@ -47,7 +48,7 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
 
   async function apply() {
     if (!draft) return;
-    if (!window.confirm(`سيتم اعتماد البرنامج وتحديث جداول المعلمين مباشرة (${draft.lessons.length} حصة). متابعة؟`)) return;
+    if (!window.confirm(tr("سيتم اعتماد البرنامج وتحديث جداول المعلمين مباشرة ({{v0}} حصة). متابعة؟", { v0: draft.lessons.length }))) return;
     setBusy(true); setMsg({ ok: "", err: "" });
     try {
       const placements = draft.lessons.map(({ assignmentId, sectionId, day, period }) => ({ assignmentId, sectionId, day, period }));
@@ -74,8 +75,8 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
   return (
     <div className="card border-0 shadow-sm rounded-4 mb-3">
       <div className="card-body">
-        <h2 className="h6 fw-bold mb-1">المساعد الآلي للبرنامج الدراسي</h2>
-        <p className="small text-secondary">يقترح البرنامج مع مراعاة تفرّغ المعلمين وعدم تعارض الحصص (حتى بين المدارس). الناتج مسودة، ولا يتغيّر شيء عند المعلمين قبل اعتمادك.</p>
+        <h2 className="h6 fw-bold mb-1">{tr("المساعد الآلي للبرنامج الدراسي")}</h2>
+        <p className="small text-secondary">{tr("يقترح البرنامج مع مراعاة تفرّغ المعلمين وعدم تعارض الحصص (حتى بين المدارس). الناتج مسودة، ولا يتغيّر شيء عند المعلمين قبل اعتمادك.")}</p>
         <Alert kind="success">{msg.ok}</Alert>
         <Alert kind="danger">{msg.err}</Alert>
 
@@ -93,7 +94,7 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
 
         {mode === "TEACHER" && (
           <div className="mb-3">
-            <div className="small fw-semibold mb-1">المعلمون المطلوب إعادة توزيع حصصهم</div>
+            <div className="small fw-semibold mb-1">{tr("المعلمون المطلوب إعادة توزيع حصصهم")}</div>
             <div className="d-flex flex-wrap gap-2">
               {avail.data?.map((t) => (
                 <label key={t.employee_assignment_id} className="form-check-label border rounded-pill px-3 py-1 small" style={{ cursor: "pointer" }}>
@@ -107,20 +108,19 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
         )}
 
         <div className="mb-3">
-          <button className="btn btn-sm btn-outline-secondary" onClick={() => setShowAvail((s) => !s)}>
-            أيام عدم توفر المعلمين {showAvail ? "▲" : "▼"}
+          <button className="btn btn-sm btn-outline-secondary" onClick={() => setShowAvail((s) => !s)}>{tr("أيام عدم توفر المعلمين")} {showAvail ? "▲" : "▼"}
           </button>
           {showAvail && (
             <div className="table-responsive mt-2">
               <table className="table table-sm align-middle mb-0">
-                <thead><tr><th>المعلم</th>{workDays.map((d) => <th key={d} className="text-center">{DAY_LABELS[d]}</th>)}</tr></thead>
+                <thead><tr><th>{tr("المعلم")}</th>{workDays.map((d) => <th key={d} className="text-center">{DAY_LABELS[d]}</th>)}</tr></thead>
                 <tbody>
                   {avail.data?.map((t) => (
                     <tr key={t.employee_assignment_id}>
                       <td>{t.teacher_name}</td>
                       {workDays.map((d) => (
                         <td key={d} className="text-center">
-                          <input type="checkbox" className="form-check-input" title="لا يداوم هذا اليوم" checked={t.days.includes(d)}
+                          <input type="checkbox" className="form-check-input" title={tr("لا يداوم هذا اليوم")} checked={t.days.includes(d)}
                             onChange={(e) => saveDays(t.employee_assignment_id, e.target.checked ? [...t.days, d] : t.days.filter((x) => x !== d))} />
                         </td>
                       ))}
@@ -128,13 +128,13 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
                   ))}
                 </tbody>
               </table>
-              <div className="small text-secondary mt-1">العلامة = المعلم لا يداوم هذا اليوم، ولن توضع له حصة فيه.</div>
+              <div className="small text-secondary mt-1">{tr("العلامة = المعلم لا يداوم هذا اليوم، ولن توضع له حصة فيه.")}</div>
             </div>
           )}
         </div>
 
         <button className="btn btn-primary" disabled={busy || (mode === "TEACHER" && picked.length === 0)} onClick={generate}>
-          {busy ? "جارٍ التوليد..." : "توليد برنامج مقترح"}
+          {busy ? tr("جارٍ التوليد...") : tr("توليد برنامج مقترح")}
         </button>
 
         {busy && !draft && <Loading />}
@@ -142,25 +142,25 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
         {draft && (
           <div className="mt-4">
             <div className="row g-2 mb-3">
-              <Stat label="حصص موزّعة" value={`${draft.stats.placed}/${draft.stats.requested}`} tone={draft.unplaced.length ? "warning" : "success"} />
-              <Stat label="حصص ثابتة بقيت" value={draft.stats.kept} />
-              <Stat label="فجوات المعلمين" value={draft.stats.teacherGaps} hint="حصص فارغة بين حصصهم" />
-              <Stat label="مادة ثقيلة متأخرة" value={draft.stats.heavyLate} hint="رياضيات/عربي بعد الحصة 3" />
+              <Stat label={tr("حصص موزّعة")} value={`${draft.stats.placed}/${draft.stats.requested}`} tone={draft.unplaced.length ? "warning" : "success"} />
+              <Stat label={tr("حصص ثابتة بقيت")} value={draft.stats.kept} />
+              <Stat label={tr("فجوات المعلمين")} value={draft.stats.teacherGaps} hint={tr("حصص فارغة بين حصصهم")} />
+              <Stat label={tr("مادة ثقيلة متأخرة")} value={draft.stats.heavyLate} hint={tr("رياضيات/عربي بعد الحصة 3")} />
             </div>
 
             {draft.unplaced.length > 0 && (
               <div className="alert alert-warning">
-                <div className="fw-bold mb-1">تعذّر توزيع {draft.unplaced.reduce((n, u) => n + u.missing, 0)} حصة:</div>
+                <div className="fw-bold mb-1">{tr("تعذّر توزيع")} {draft.unplaced.reduce((n, u) => n + u.missing, 0)} {tr("حصة:")}</div>
                 <ul className="mb-0 small">
-                  {draft.unplaced.map((u) => <li key={u.assignmentId}>{u.sectionName} — {u.subject} ({u.teacher}) ناقص {u.missing}: {u.reason}</li>)}
+                  {draft.unplaced.map((u) => <li key={u.assignmentId}>{u.sectionName} — {u.subject} ({u.teacher}{tr(") ناقص")} {u.missing}: {u.reason}</li>)}
                 </ul>
               </div>
             )}
 
             {sections.length > 0 && (
               <>
-                <select className="form-select mb-2" style={{ maxWidth: 280 }} value={previewSection} onChange={(e) => setPreviewSection(e.target.value)} aria-label="معاينة شعبة">
-                  <option value="">معاينة شعبة من المسودة...</option>
+                <select className="form-select mb-2" style={{ maxWidth: 280 }} value={previewSection} onChange={(e) => setPreviewSection(e.target.value)} aria-label={tr("معاينة شعبة")}>
+                  <option value="">{tr("معاينة شعبة من المسودة...")}</option>
                   {sections.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
                 {previewSection && config.data && (
@@ -173,9 +173,9 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
             )}
 
             <div className="d-flex gap-2 mt-3 align-items-center">
-              <button className="btn btn-success" disabled={busy || draft.lessons.length === 0} onClick={apply}>اعتماد البرنامج</button>
-              <button className="btn btn-outline-secondary" onClick={() => setDraft(null)}>تجاهل المسودة</button>
-              <span className="small text-secondary">سيُحذف {draft.stats.removed} حصة من البرنامج الحالي وتُستبدل بالمقترح.</span>
+              <button className="btn btn-success" disabled={busy || draft.lessons.length === 0} onClick={apply}>{tr("اعتماد البرنامج")}</button>
+              <button className="btn btn-outline-secondary" onClick={() => setDraft(null)}>{tr("تجاهل المسودة")}</button>
+              <span className="small text-secondary">{tr("سيُحذف")} {draft.stats.removed} {tr("حصة من البرنامج الحالي وتُستبدل بالمقترح.")}</span>
             </div>
           </div>
         )}

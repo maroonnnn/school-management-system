@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { Alert, DuplicateWarning, Field, Loading, PageHeader, SchoolPicker } from "../components/ui";
 import { EMPLOYMENT_LABELS } from "../config/labels";
 
+import { tr } from "../i18n";
 interface Employee {
   id: number;
   employee_number: string;
@@ -27,7 +28,7 @@ interface Employee {
 }
 
 const POSITION_LABELS: Record<string, string> = {
-  TEACHER: "معلم", PRINCIPAL: "مدير", DEPUTY: "نائب مدير", ADMINISTRATIVE: "إداري", SUPERVISOR: "موجّه",
+  TEACHER: tr("معلم"), PRINCIPAL: tr("مدير"), DEPUTY: tr("نائب مدير"), ADMINISTRATIVE: tr("إداري"), SUPERVISOR: tr("موجّه"),
 };
 
 const empty = {
@@ -102,12 +103,11 @@ function StaffPage() {
   return (
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
-        title="الكادر التدريسي والإداري"
-        subtitle={canEdit ? "إدارة ملفات معلمي وموظفي مدرستك" : "عرض فقط"}
+        title={tr("الكادر التدريسي والإداري")}
+        subtitle={canEdit ? tr("إدارة ملفات معلمي وموظفي مدرستك") : tr("عرض فقط")}
         actions={canEdit && (
           <button className="btn btn-primary" onClick={() => { setForm(empty); setEditingId(null); setShowForm((s) => !s); setDuplicates(null); }}>
-            <i className="bi bi-person-plus ms-1"></i>موظف جديد
-          </button>
+            <i className="bi bi-person-plus ms-1"></i>{tr("موظف جديد")}</button>
         )}
       />
       <Alert kind="success">{msg.ok}</Alert>
@@ -116,40 +116,40 @@ function StaffPage() {
       {showForm && canEdit && (
         <form className="card border-0 shadow-sm rounded-4 mb-4" onSubmit={(e: FormEvent) => { e.preventDefault(); save(); }}>
           <div className="card-body row g-3">
-            <h2 className="h6 fw-bold col-12 mb-0">{editingId ? "تعديل الملف" : "إضافة موظف"}</h2>
-            <Field label="الاسم الكامل *"><input className="form-control" value={form.fullName} onChange={set("fullName")} required /></Field>
-            <Field label="نوع الوظيفة *" col="col-md-3">
+            <h2 className="h6 fw-bold col-12 mb-0">{editingId ? tr("تعديل الملف") : tr("إضافة موظف")}</h2>
+            <Field label={tr("الاسم الكامل *")}><input className="form-control" value={form.fullName} onChange={set("fullName")} required /></Field>
+            <Field label={tr("نوع الوظيفة *")} col="col-md-3">
               <select className="form-select" value={form.position} onChange={set("position")} disabled={!!editingId}>
-                <option value="TEACHER">معلم</option>
-                <option value="ADMINISTRATIVE">إداري</option>
-                <option value="DEPUTY">نائب مدير</option>
-                <option value="SUPERVISOR">موجّه</option>
+                <option value="TEACHER">{tr("معلم")}</option>
+                <option value="ADMINISTRATIVE">{tr("إداري")}</option>
+                <option value="DEPUTY">{tr("نائب مدير")}</option>
+                <option value="SUPERVISOR">{tr("موجّه")}</option>
               </select>
             </Field>
-            <Field label="الرقم الوظيفي" col="col-md-3">
-              <input className="form-control" value={form.employeeNumber} onChange={set("employeeNumber")} placeholder="يُولّد تلقائياً" />
+            <Field label={tr("الرقم الوظيفي")} col="col-md-3">
+              <input className="form-control" value={form.employeeNumber} onChange={set("employeeNumber")} placeholder={tr("يُولّد تلقائياً")} />
             </Field>
-            <Field label="الهاتف" col="col-md-3"><input className="form-control" value={form.phone} onChange={set("phone")} /></Field>
-            <Field label="البريد الإلكتروني" col="col-md-3"><input type="email" className="form-control" value={form.email} onChange={set("email")} /></Field>
-            <Field label="تاريخ التعيين" col="col-md-3"><input type="date" className="form-control" value={form.hireDate} onChange={set("hireDate")} /></Field>
+            <Field label={tr("الهاتف")} col="col-md-3"><input className="form-control" value={form.phone} onChange={set("phone")} /></Field>
+            <Field label={tr("البريد الإلكتروني")} col="col-md-3"><input type="email" className="form-control" value={form.email} onChange={set("email")} /></Field>
+            <Field label={tr("تاريخ التعيين")} col="col-md-3"><input type="date" className="form-control" value={form.hireDate} onChange={set("hireDate")} /></Field>
             {form.position === "TEACHER" && (
               <>
-                <Field label="التخصص" col="col-md-3"><input className="form-control" value={form.specialization} onChange={set("specialization")} /></Field>
-                <Field label="المؤهل العلمي" col="col-md-4"><input className="form-control" value={form.qualification} onChange={set("qualification")} /></Field>
-                <Field label="سنوات الخبرة" col="col-md-2"><input type="number" min={0} max={60} className="form-control" value={form.yearsOfExperience} onChange={set("yearsOfExperience")} /></Field>
-                <Field label="نوع التعيين *" col="col-md-3">
+                <Field label={tr("التخصص")} col="col-md-3"><input className="form-control" value={form.specialization} onChange={set("specialization")} /></Field>
+                <Field label={tr("المؤهل العلمي")} col="col-md-4"><input className="form-control" value={form.qualification} onChange={set("qualification")} /></Field>
+                <Field label={tr("سنوات الخبرة")} col="col-md-2"><input type="number" min={0} max={60} className="form-control" value={form.yearsOfExperience} onChange={set("yearsOfExperience")} /></Field>
+                <Field label={tr("نوع التعيين *")} col="col-md-3">
                   <select className="form-select" value={form.employmentType} onChange={set("employmentType")}>
-                    <option value="PERMANENT">مثبّت — النصاب حسب سنين الخدمة</option>
-                    <option value="CONTRACT">وكيل — ساعات تكليف</option>
+                    <option value="PERMANENT">{tr("مثبّت — النصاب حسب سنين الخدمة")}</option>
+                    <option value="CONTRACT">{tr("وكيل — ساعات تكليف")}</option>
                   </select>
                 </Field>
                 {form.employmentType === "CONTRACT" && (
                   <>
-                    <Field label="ساعات التكليف الأسبوعية (كل المدارس) *" col="col-md-3">
+                    <Field label={tr("ساعات التكليف الأسبوعية (كل المدارس) *")} col="col-md-3">
                       <input type="number" min={1} max={40} className="form-control" value={form.contractWeeklyHours} onChange={set("contractWeeklyHours")} required />
                     </Field>
-                    <Field label="منها في هذه المدرسة" col="col-md-3">
-                      <input type="number" min={1} max={40} className="form-control" value={form.hoursAtSchool} onChange={set("hoursAtSchool")} placeholder="كلها" />
+                    <Field label={tr("منها في هذه المدرسة")} col="col-md-3">
+                      <input type="number" min={1} max={40} className="form-control" value={form.hoursAtSchool} onChange={set("hoursAtSchool")} placeholder={tr("كلها")} />
                     </Field>
                   </>
                 )}
@@ -161,8 +161,8 @@ function StaffPage() {
               </div>
             )}
             <div className="col-12 d-flex gap-2">
-              <button className="btn btn-primary">حفظ</button>
-              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>إلغاء</button>
+              <button className="btn btn-primary">{tr("حفظ")}</button>
+              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowForm(false)}>{tr("إلغاء")}</button>
             </div>
           </div>
         </form>
@@ -170,19 +170,19 @@ function StaffPage() {
 
       <div className="d-flex flex-wrap gap-2 mb-3">
         <SchoolPicker value={schoolId} onChange={setSchoolId} />
-        <select className="form-select" style={{ maxWidth: 180 }} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="نوع الوظيفة">
-          <option value="ALL">كل الوظائف</option>
+        <select className="form-select" style={{ maxWidth: 180 }} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label={tr("نوع الوظيفة")}>
+          <option value="ALL">{tr("كل الوظائف")}</option>
           {Object.entries(POSITION_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <input className="form-control" style={{ maxWidth: 260 }} placeholder="بحث بالاسم أو الرقم..." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="form-control" style={{ maxWidth: 260 }} placeholder={tr("بحث بالاسم أو الرقم...")} value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       <div className="card border-0 shadow-sm rounded-4">
-        {!schoolId ? <p className="text-secondary p-4 mb-0">اختر مدرسة لعرض كادرها.</p> : loading ? <Loading /> : (
+        {!schoolId ? <p className="text-secondary p-4 mb-0">{tr("اختر مدرسة لعرض كادرها.")}</p> : loading ? <Loading /> : (
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
-                <tr><th>الرقم</th><th>الاسم</th><th>الوظيفة</th><th>التعيين</th><th>التخصص</th><th>النصاب المطلوب</th><th>الهاتف</th><th>الحساب</th>{canEdit && <th></th>}</tr>
+                <tr><th>{tr("الرقم")}</th><th>{tr("الاسم")}</th><th>{tr("الوظيفة")}</th><th>{tr("التعيين")}</th><th>{tr("التخصص")}</th><th>{tr("النصاب المطلوب")}</th><th>{tr("الهاتف")}</th><th>{tr("الحساب")}</th>{canEdit && <th></th>}</tr>
               </thead>
               <tbody>
                 {rows.map((e) => (
@@ -193,22 +193,22 @@ function StaffPage() {
                     <td>
                       {e.employment_type ? (
                         <span className={`badge ${e.employment_type === "CONTRACT" ? "text-bg-info" : "text-bg-light border"}`}>
-                          {EMPLOYMENT_LABELS[e.employment_type]}{e.schools_count > 1 && ` · ${e.schools_count} مدارس`}
+                          {EMPLOYMENT_LABELS[e.employment_type]}{e.schools_count > 1 && tr(" · {{v0}} مدارس", { v0: e.schools_count })}
                         </span>
                       ) : "—"}
                     </td>
                     <td>{e.specialization ?? "—"}</td>
-                    <td title={e.employment_type === "PERMANENT" ? `${e.years_of_service} سنة خدمة` : e.contract_weekly_hours ? `تكليف كلي ${Number(e.contract_weekly_hours)} ساعة` : ""}>
+                    <td title={e.employment_type === "PERMANENT" ? tr("{{v0}} سنة خدمة", { v0: e.years_of_service }) : e.contract_weekly_hours ? tr("تكليف كلي {{v0}} ساعة", { v0: Number(e.contract_weekly_hours) }) : ""}>
                       {e.required_weekly_quota ? Number(e.required_weekly_quota) : "—"}
                     </td>
                     <td dir="ltr" className="text-end">{e.phone}</td>
-                    <td>{e.username ? <span className="badge text-bg-light border">{e.username}</span> : <span className="text-secondary small">لا يوجد</span>}</td>
+                    <td>{e.username ? <span className="badge text-bg-light border">{e.username}</span> : <span className="text-secondary small">{tr("لا يوجد")}</span>}</td>
                     {canEdit && (
-                      <td>{e.position_type !== "PRINCIPAL" && <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(e)}>تعديل</button>}</td>
+                      <td>{e.position_type !== "PRINCIPAL" && <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(e)}>{tr("تعديل")}</button>}</td>
                     )}
                   </tr>
                 ))}
-                {rows.length === 0 && <tr><td colSpan={9} className="text-center text-secondary py-4">لا توجد نتائج</td></tr>}
+                {rows.length === 0 && <tr><td colSpan={9} className="text-center text-secondary py-4">{tr("لا توجد نتائج")}</td></tr>}
               </tbody>
             </table>
           </div>
