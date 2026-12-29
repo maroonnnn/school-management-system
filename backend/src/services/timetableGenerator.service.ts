@@ -84,6 +84,7 @@ async function buildInput(ctx: Ctx) {
   };
 
   const fixed: FixedLesson[] = [];
+  const executed = new Set<string>(); // fixed lessons that stay because an execution is recorded for them
   const removable: { id: number; assignmentId: number }[] = [];
   const keepCount = new Map<number, number>();
   for (const p of scope.periods) {
@@ -91,6 +92,7 @@ async function buildInput(ctx: Ctx) {
     if (!a) continue; // an old, inactive assignment: leave it alone
     if (!isFreed(Number(p.assignment_id)) || p.has_history) {
       fixed.push({ sectionId: Number(p.section_id), day: p.day, period: p.period, teacherKey: Number(a.employee_id), subject: a.subject, assignmentId: Number(p.assignment_id) });
+      if (p.has_history) executed.add(`${p.section_id}|${p.day}|${p.period}`);
       keepCount.set(Number(p.assignment_id), (keepCount.get(Number(p.assignment_id)) ?? 0) + 1);
     } else {
       removable.push({ id: Number(p.id), assignmentId: Number(p.assignment_id) });
@@ -109,17 +111,26 @@ async function buildInput(ctx: Ctx) {
     teacherBusy: scope.busy.map((b) => ({ teacherKey: Number(b.employee_id), day: b.day, period: b.period })),
     unavailable: scope.unav.map((u) => ({ teacherKey: Number(u.employee_id), day: u.day })),
   };
-  return { input, scope, removable, asnById };
+  return { input, scope, removable, asnById, executed };
 }
 
 export async function generateDraft(ctx: Ctx) {
-  const { input, scope, removable, asnById } = await buildInput(ctx);
+  const { input, scope, removable, asnById, executed } = await buildInput(ctx);
   const result = generateTimetable(input);
   const sec = new Map(scope.sections.map((s) => [Number(s.section_id), s]));
   const lessons = result.placements.map((p) => {
     const a = asnById.get(p.assignmentId)!;
     const s = sec.get(p.sectionId)!;
     return { assignmentId: p.assignmentId, sectionId: p.sectionId, sectionName: `${s.class_name} ${s.section_name}`, day: p.day, period: p.period, subject: a.subject, teacher: a.teacher };
+  });
+  // The lessons that stay where they are, so the preview shows a section's whole week and not only what moves
+  const fixedLessons = input.fixed.map((f) => {
+    const a = asnById.get(f.assignmentId)!;
+    const s = sec.get(f.sectionId);
+    return {
+      assignmentId: f.assignmentId, sectionId: f.sectionId, sectionName: s ? `${s.class_name} ${s.section_name}` : "",
+      day: f.day, period: f.period, subject: a.subject, teacher: a.teacher, executed: executed.has(`${f.sectionId}|${f.day}|${f.period}`),
+    };
   });
   const unplaced = result.unplaced.map((u) => {
     const a = asnById.get(u.assignmentId)!;
@@ -129,6 +140,7 @@ export async function generateDraft(ctx: Ctx) {
   return {
     mode: ctx.mode,
     lessons,
+    fixed: fixedLessons,
     unplaced,
     stats: { ...result.stats, removed: removable.length, kept: input.fixed.length },
     freedAssignmentIds: [...new Set(removable.map((r) => r.assignmentId))],

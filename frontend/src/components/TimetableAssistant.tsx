@@ -9,9 +9,10 @@ import { DAY_LABELS } from "../config/labels";
 import { tr } from "../i18n";
 type Mode = "ALL" | "MISSING" | "TEACHER";
 interface Lesson { assignmentId: number; sectionId: number; sectionName: string; day: number; period: number; subject: string; teacher: string }
+interface FixedLesson extends Lesson { executed: boolean }
 interface Unplaced { assignmentId: number; sectionName: string; subject: string; teacher: string; missing: number; reason: string }
 interface Draft {
-  mode: Mode; lessons: Lesson[]; unplaced: Unplaced[];
+  mode: Mode; lessons: Lesson[]; fixed?: FixedLesson[]; unplaced: Unplaced[];
   stats: { requested: number; placed: number; teacherGaps: number; heavyLate: number; repeatedInDay: number; cost: number; removed: number; kept: number };
 }
 interface Availability { employee_assignment_id: string; teacher_name: string; days: number[] }
@@ -68,8 +69,10 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
     } catch (e) { setMsg({ ok: "", err: (e as Error).message }); }
   }
 
-  const sections = draft ? [...new Map(draft.lessons.map((l) => [l.sectionId, l.sectionName])).entries()] : [];
+  const sections = draft ? [...new Map([...draft.lessons, ...(draft.fixed ?? [])].map((l) => [l.sectionId, l.sectionName])).entries()] : [];
   const shown = draft?.lessons.filter((l) => String(l.sectionId) === previewSection) ?? [];
+  // lessons that keep their place (an execution is recorded, or the mode does not move them): drawn too, so the week is complete
+  const shownFixed = draft?.fixed?.filter((l) => String(l.sectionId) === previewSection) ?? [];
   const workDays = config.data?.workDays ?? [];
 
   return (
@@ -164,10 +167,25 @@ export default function TimetableAssistant({ onApplied }: { onApplied: () => voi
                   {sections.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
                 {previewSection && config.data && (
-                  <TimetableGrid config={config.data} cell={(d, p) => {
-                    const l = shown.find((x) => x.day === d && x.period === p);
-                    return <div className={`timetable-cell ${l ? "bg-warning-subtle" : "empty"}`}>{l ? (<><div className="fw-semibold">{l.subject}</div><div className="small text-secondary">{l.teacher}</div></>) : "—"}</div>;
-                  }} />
+                  <>
+                    <TimetableGrid config={config.data} cell={(d, p) => {
+                      const l = shown.find((x) => x.day === d && x.period === p);
+                      if (l) return <div className="timetable-cell bg-warning-subtle"><div className="fw-semibold">{l.subject}</div><div className="small text-secondary">{l.teacher}</div></div>;
+                      const f = shownFixed.find((x) => x.day === d && x.period === p);
+                      if (f) return (
+                        <div className="timetable-cell bg-body-secondary" title={f.executed ? tr("حصة مسجّل تنفيذها: لا يحرّكها المساعد") : tr("حصة لا تشملها إعادة التوزيع")}>
+                          <div className="fw-semibold">{f.subject}</div>
+                          <div className="small text-secondary">{f.teacher}</div>
+                          <div className="small text-secondary"><i className="bi bi-lock-fill ms-1" aria-hidden="true"></i>{f.executed ? tr("منفّذة — ثابتة") : tr("بلا تغيير")}</div>
+                        </div>
+                      );
+                      return <div className="timetable-cell empty">—</div>;
+                    }} />
+                    <div className="small text-secondary mt-1">
+                      <span className="badge bg-warning-subtle text-body border ms-1">&nbsp;</span>{tr("حصة يضعها المساعد")}
+                      <span className="badge bg-body-secondary text-body border ms-1 me-3">&nbsp;</span>{tr("حصة باقية بمكانها")}
+                    </div>
+                  </>
                 )}
               </>
             )}

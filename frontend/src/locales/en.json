@@ -1641,5 +1641,11 @@
   "كيف أعيّن معلماً أو إدارياً في مدرسة؟": "How do I appoint a teacher or an administrative employee to a school?",
   "لأن تعيين الكادر (المعلمين والإداريين) يتم من المديرية فقط. تستطيع تعديل بيانات الموظفين الموجودين في مدرستك.": "Because appointing staff (teachers and administrative staff) is done by the directorate only. You can edit the details of the employees already in your school.",
   "لماذا لا أرى زر «موظف جديد»؟": "Why don't I see the «New employee» button?",
-  "من يظهر في قائمة الأوائل؟": "Who appears in the top-students list?"
+  "من يظهر في قائمة الأوائل؟": "Who appears in the top-students list?",
+  "بلا تغيير": "Unchanged",
+  "حصة باقية بمكانها": "Lesson that stays in place",
+  "حصة لا تشملها إعادة التوزيع": "Lesson outside this redistribution",
+  "حصة مسجّل تنفيذها: لا يحرّكها المساعد": "An execution is recorded for this lesson: the assistant does not move it",
+  "حصة يضعها المساعد": "Lesson placed by the assistant",
+  "منفّذة — ثابتة": "Executed — fixed"
 }

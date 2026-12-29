@@ -486,7 +486,9 @@ def h3b_principal(h):
     step("whole school", lambda: h.click(h.p.get_by_text("برنامج جديد لكل المدرسة").first, 1.4))
     step("generate", lambda: (h.btn("توليد برنامج مقترح", after=0.3), h.p.get_by_text("حصص موزّعة").first.wait_for(timeout=40000), h.wait(2.0),
                               h.hover(h.p.get_by_text("حصص موزّعة").first, 2.2)))
-    step("preview", lambda: (h.select(h.p.locator("select[aria-label='معاينة شعبة']"), index=1, after=2.0), h.read(500, 2, back=False)))
+    step("preview", lambda: (h.select(h.p.locator("select[aria-label='معاينة شعبة']"), index=1, after=1.6),
+                             h.hover(h.p.locator(".timetable-cell.bg-body-secondary").first, 2.2),   # the executed lesson the assistant keeps
+                             h.read(420, 2, back=False)))
     step("approve", lambda: h.btn("اعتماد البرنامج", after=3.0))
     h.nav("نماذج الأسئلة", 2.0)
     step("receive the exam paper", lambda: (h.hover(h.p.locator("tbody tr").first, 1.2), h.btn("تم الاستلام", after=2.2)))
@@ -748,6 +750,7 @@ def main():
                         principal_unread(2)   # the forwarded circular + the exam paper the teacher sent
                     if n == "h3b_principal":
                         clear_unavailability()
+                        principal_unread(2)   # same bell as in the first principal scene
                     record(n, fn, p)
                     if FAILED:
                         print("    failed steps:", *FAILED, sep="\n      ", flush=True)
