@@ -10,3 +10,14 @@ docs/demo/demo.mp4
 
 # generated bundle of files for the project partner
 docs/for_partner/
+
+# demo recordings and decks with the demo video embedded: large, and the face clips show a real person (public repo)
+docs/demo/v2/
+docs/demo/*.mp4
+docs/defense/*.mp4
+docs/defense/*.pptx
+docs/defense/نسخ احتياطية/
+docs/*.pptx
+frontend/scripts/i18n-missing.json
+docs/defense/en_assets/demo_poster.jpg
+docs/defense/script_shots/s25.png

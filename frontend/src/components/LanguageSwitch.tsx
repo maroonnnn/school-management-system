@@ -8,7 +8,7 @@ export default function LanguageSwitch({ className = "btn btn-sm btn-outline-lig
   return (
     <button type="button" className={className} onClick={() => setLanguage(isEnglish ? "ar" : "en")}
       lang={isEnglish ? "ar" : "en"} title={isEnglish ? "التبديل إلى العربية" : "Switch to English"}>
-      <i className="bi bi-translate me-1 ms-1" aria-hidden="true"></i>{isEnglish ? "العربية" : "English"}
+      <i className="bi bi-translate me-1 ms-1" aria-hidden="true"></i><span className="lang-label">{isEnglish ? "العربية" : "English"}</span>
     </button>
   );
 }

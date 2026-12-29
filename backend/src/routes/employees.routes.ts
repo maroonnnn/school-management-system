@@ -6,7 +6,9 @@ import { resolveReadableSchool } from "../services/scope.service.js";
 import { audit } from "../services/audit.service.js";
 import { HttpError, handle, optionalDate, optionalString, requireId, requireString } from "../utils/http.js";
 
-// FR-DATA-02 (teachers), FR-DATA-03 (admin staff, principal only), FR-DATA-06 (unique id + duplicate warning)
+// FR-DATA-02 (teachers), FR-DATA-03 (admin staff, principal only), FR-DATA-06 (unique id + duplicate warning).
+// All staff are appointed by the directorate (user decision 2026-12-30): only the directorate adds teachers and
+// administrative staff to a school; the principal keeps editing the details of his school's staff.
 const router = Router();
 router.use(authenticateToken);
 
@@ -84,6 +86,18 @@ function parseBody(body: Record<string, unknown> = {}): EmployeeInput {
   };
 }
 
+/** Which school the request acts on, and who may do it. Every member of a school's staff is appointed by the directorate
+ * (user decision 2026-12-30): only the directorate adds staff, to its own schools. The principal edits the details of his
+ * school's staff (phone, qualification...) but adds no one. */
+async function targetSchool(req: AuthRequest, creating: boolean): Promise<number> {
+  const u = req.user!;
+  if (u.role === "SCHOOL_PRINCIPAL") {
+    if (creating) throw new HttpError(403, "إضافة الكادر (المعلمين والإداريين) من صلاحيات المديرية");
+    return u.schoolId!;
+  }
+  return resolveReadableSchool(u, req.body?.schoolId ?? req.query.schoolId);
+}
+
 /** FR-DATA-06: warn when a similar person already exists (same name + phone, or same name in school). */
 async function findDuplicates(input: EmployeeInput, schoolId: number, excludeId?: number) {
   const result = await pool.query(
@@ -115,10 +129,10 @@ async function upsertTeacherProfile(client: PoolClient, employeeId: number, inpu
 
 router.post(
   "/",
-  requireRole("SCHOOL_PRINCIPAL"),
+  requireRole("SCHOOL_PRINCIPAL", "DIRECTORATE_ADMIN"),
   handle<AuthRequest>(async (req, res) => {
-    const schoolId = req.user!.schoolId!;
     const input = parseBody(req.body);
+    const schoolId = await targetSchool(req, true);
 
     if (req.body?.confirmDuplicate !== true) {
       const duplicates = await findDuplicates(input, schoolId);
@@ -162,11 +176,11 @@ router.post(
 
 router.put(
   "/:id",
-  requireRole("SCHOOL_PRINCIPAL"),
+  requireRole("SCHOOL_PRINCIPAL", "DIRECTORATE_ADMIN"),
   handle<AuthRequest>(async (req, res) => {
     const id = requireId(req.params.id);
-    const schoolId = req.user!.schoolId!;
     const input = parseBody(req.body);
+    const schoolId = await targetSchool(req, false);
 
     const current = await pool.query(
       `SELECT ea.position_type FROM employee_assignments ea

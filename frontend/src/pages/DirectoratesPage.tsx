@@ -43,7 +43,9 @@ function useCentral() {
       .catch((e) => { if (alive) setError((e as Error).message); });
     return () => { alive = false; };
   }, [key, fresh]);
-  return { data, loading: !data && !error, error };
+  // `fresh` covers the race where the cache fills (and the effect is re-run and cancelled) before this fetch answers
+  const value = data ?? fresh;
+  return { data: value, loading: !value && !error, error };
 }
 
 function useDirectorates() {

@@ -228,7 +228,7 @@ body { font-family: var(--bs-body-font-family); background: var(--brand-surface)
 }
 
 /* ---------- landing page ---------- */
-.landing { background: var(--brand-surface); min-height: 100vh; }
+.landing { background: var(--brand-surface); min-height: 100vh; overflow-x: hidden; overflow-x: clip; } /* no sideways scroll on phones (row gutters, long titles) */
 .landing-nav {
   position: sticky; top: 0; z-index: 10;
   background: linear-gradient(90deg, var(--brand-green-950) 0%, var(--brand-green-800) 100%);
@@ -405,3 +405,15 @@ body { font-family: var(--bs-body-font-family); background: var(--brand-surface)
 /* English (LTR): icons placed before their text carry .ms-1 for the Arabic layout; keep the gap on the text side */
 html[dir="ltr"] .bi.ms-1, html[dir="ltr"] .bi.ms-2 { margin-left: 0 !important; margin-right: .35rem !important; }
 html[dir="ltr"] .bi-arrow-right.back-icon::before { transform: scaleX(-1); }
+
+/* Phones: the top bar keeps only icons for language and sign-out, so it never gets wider than the screen */
+@media (max-width: 575.98px) {
+  .topbar-actions .lang-label, .topbar-actions .topbar-logout span { display: none; }
+  .topbar-actions .btn { padding-inline: .45rem; }
+  .topbar-actions { gap: .4rem !important; }
+}
+
+/* used by the top bars so a long title truncates instead of pushing the bar wider than a phone screen (Bootstrap has no such class) */
+.min-w-0 { min-width: 0 !important; }
+/* no sideways page scroll on phones; wide tables keep their own horizontal scroll (.table-responsive) */
+.app-shell { overflow-x: clip; }

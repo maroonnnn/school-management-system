@@ -148,8 +148,8 @@ export const NAV_ITEMS: NavItem[] = [
     path: "/scholarships",
     label: tr("منح الأوائل"),
     icon: "bi-award",
-    description: tr("الطالب الأول بكل مدرسة فيها بكالوريا، تسجّله المديرية كمرشّح للمنحة."),
-    roles: ["DIRECTORATE_ADMIN"],
+    description: tr("علامات فحص البكالوريا العام: الطلاب الأوائل فوق الحد، والأول بكل مدرسة."),
+    roles: ["DIRECTORATE_ADMIN", "MINISTRY_ADMIN"],
     group: "followup",
   },
   {

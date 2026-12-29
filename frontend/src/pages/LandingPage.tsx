@@ -63,7 +63,8 @@ function LandingPage() {
           </div>
           <div className="d-flex gap-2 flex-shrink-0">
           <LanguageSwitch />
-          <Link to="/login" className="btn btn-gold btn-sm px-3 flex-shrink-0 landing-btn-glow">
+          {/* on phones the hero's big sign-in button is enough; this one made the header wider than the screen */}
+          <Link to="/login" className="btn btn-gold btn-sm px-3 flex-shrink-0 landing-btn-glow d-none d-sm-inline-block">
             <i className="bi bi-box-arrow-in-left ms-1"></i>{tr("تسجيل الدخول")}</Link>
           </div>
         </div>

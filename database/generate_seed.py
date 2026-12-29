@@ -653,19 +653,17 @@ BEGIN
   END LOOP;
 END $$;
 """
-# ---------------- baccalaureate: the first student of every school with a baccalaureate class (recorded by the directorate) ----------------
-# Deterministic pseudo-random totals (out of 2400); only the top student of each school is stored.
+# ---------------- baccalaureate: the national exam marks of every grade-12 student, uploaded by the directorate ----------------
+# Deterministic pseudo-random totals (out of 2400, 1250..2399): a few per school reach 95% (2280) and appear among the top students.
 sql.append(f"""INSERT INTO baccalaureate_results (student_id, exam_year, total_score, max_score, imported_by)
-SELECT t.student_id, 2026, t.total, 2400, (SELECT u.id FROM users u WHERE u.directorate_id = t.directorate_id ORDER BY u.id LIMIT 1)
-  FROM (SELECT DISTINCT ON (c.school_id) se.student_id, sch.directorate_id,
-               round((1250 + (abs(hashtext(st.student_number)) % 1100))::numeric, 1) AS total
-          FROM student_enrollments se
-          JOIN sections sc ON sc.id = se.section_id
-          JOIN classes c ON c.id = sc.class_id AND c.grade_level = 12
-          JOIN schools sch ON sch.id = c.school_id
-          JOIN students st ON st.id = se.student_id
-         WHERE se.status = 'ACTIVE'
-         ORDER BY c.school_id, round((1250 + (abs(hashtext(st.student_number)) % 1100))::numeric, 1) DESC) t;""")
+SELECT DISTINCT se.student_id, 2026, round((1250 + (abs(hashtext(st.student_number)) % 1150))::numeric, 1), 2400,
+       (SELECT u.id FROM users u WHERE u.directorate_id = sch.directorate_id ORDER BY u.id LIMIT 1)
+  FROM student_enrollments se
+  JOIN sections sc ON sc.id = se.section_id
+  JOIN classes c ON c.id = sc.class_id AND c.grade_level = 12
+  JOIN schools sch ON sch.id = c.school_id
+  JOIN students st ON st.id = se.student_id
+ WHERE se.status = 'ACTIVE';""")
 
 # ---------------- requests from the directorates to the ministry ----------------
 MIN_REQ = [  # (directorate id, type, title, description, severity, status)

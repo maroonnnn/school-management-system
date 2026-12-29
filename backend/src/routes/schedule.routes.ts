@@ -356,7 +356,7 @@ router.delete(
 
 // ---------------------------------------------------------------- FR-SCH-04/05: settings (directorate / ministry)
 const EDITABLE_SETTINGS = ["promotion_rules", "permanent_quota_rules", "contract_lesson_rate", "lesson_duration_minutes", "late_tolerance_minutes", "period_times",
-  "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights", "grade_importance", "scholarship_top_count"];
+  "request_priority_weights", "request_overdue_days", "face_match_threshold", "school_performance_weights", "school_need_weights", "grade_importance", "scholarship_top_count", "scholarship_min_percent"];
 
 const WEIGHT_KEYS: Record<string, string[]> = {
   request_priority_weights: ["severity", "affected", "waiting", "fragility", "repetition", "level"],
@@ -423,6 +423,8 @@ function validateSetting(key: string, value: unknown) {
     const w = v.term_weights;
     if (!Array.isArray(w) || w.length !== 2 || w.some((x) => typeof x !== "number" || x < 0) || (w[0] as number) + (w[1] as number) <= 0) bad();
     if (!Array.isArray(v.auto_promote_grades) || (v.auto_promote_grades as unknown[]).some((g) => !Number.isInteger(g) || (g as number) < 1 || (g as number) > 11)) bad();
+  } else if (key === "scholarship_min_percent") {
+    if (typeof value !== "number" || value < 50 || value > 100) throw new HttpError(400, "النسبة بين 50 و 100");
   } else if (key === "face_match_threshold") {
     if (typeof value !== "number" || value < 0.2 || value > 0.9) throw new HttpError(400, "حد التطابق بين 0.2 و 0.9");
   } else if (key === "period_times") {

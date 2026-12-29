@@ -37,16 +37,22 @@ const empty = {
   employmentType: "PERMANENT", contractWeeklyHours: "", hoursAtSchool: "",
 };
 
-// FR-DATA-02 (teachers), FR-DATA-03 (admin staff — principal only), FR-DATA-06, FR-DATA-11 (directorate read-only)
+// FR-DATA-02 (teachers), FR-DATA-03 (admin staff — principal only), FR-DATA-06, FR-DATA-11.
+// All staff are appointed by the directorate: it adds them here (school workspace); the principal edits his staff's
+// details but adds no one. The deputy only reads.
 function StaffPage() {
   const { user } = useAuth();
-  const canEdit = user?.role === "SCHOOL_PRINCIPAL";
+  const isPrincipal = user?.role === "SCHOOL_PRINCIPAL";
+  const isDirectorate = user?.role === "DIRECTORATE_ADMIN";
+  const canEdit = isPrincipal || isDirectorate;
+  const blank = empty;
+  const canEditRow = (e: Employee) => canEdit && e.position_type !== "PRINCIPAL";
   const scopedSchool = useScopedSchool();
   const [schoolId, setSchoolId] = useState<number | null>(scopedSchool ?? user?.schoolId ?? null);
   const [filter, setFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const { data, loading, error, reload } = useApi<Employee[]>(schoolId ? `/employees?schoolId=${schoolId}` : null);
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState(blank);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [duplicates, setDuplicates] = useState<Employee[] | null>(null);
@@ -75,7 +81,7 @@ function StaffPage() {
       const r = await apiFetch<{ message: string }>(editingId ? `/employees/${editingId}` : "/employees", {
         method: editingId ? "PUT" : "POST",
         body: JSON.stringify({
-          ...form, yearsOfExperience: Number(form.yearsOfExperience), confirmDuplicate,
+          ...form, yearsOfExperience: Number(form.yearsOfExperience), confirmDuplicate, schoolId: isDirectorate ? schoolId : undefined,
           contractWeeklyHours: Number(form.contractWeeklyHours) || null,
           hoursAtSchool: Number(form.hoursAtSchool || form.contractWeeklyHours) || null,
         }),
@@ -83,7 +89,7 @@ function StaffPage() {
       setMsg({ ok: r.message, err: "" });
       setShowForm(false);
       setDuplicates(null);
-      setForm(empty);
+      setForm(blank);
       setEditingId(null);
       reload();
     } catch (err) {
@@ -104,9 +110,9 @@ function StaffPage() {
     <div className="container-fluid p-3 p-lg-4">
       <PageHeader
         title={tr("الكادر التدريسي والإداري")}
-        subtitle={canEdit ? tr("إدارة ملفات معلمي وموظفي مدرستك") : tr("عرض فقط")}
-        actions={canEdit && (
-          <button className="btn btn-primary" onClick={() => { setForm(empty); setEditingId(null); setShowForm((s) => !s); setDuplicates(null); }}>
+        subtitle={isPrincipal ? tr("تعديل بيانات كادر مدرستك — تعيين المعلمين والإداريين من المديرية") : isDirectorate ? tr("تعيين المعلمين والإداريين في المدرسة") : tr("عرض فقط")}
+        actions={isDirectorate && schoolId && (
+          <button className="btn btn-primary" onClick={() => { setForm(blank); setEditingId(null); setShowForm((s) => !s); setDuplicates(null); }}>
             <i className="bi bi-person-plus ms-1"></i>{tr("موظف جديد")}</button>
         )}
       />
@@ -204,7 +210,7 @@ function StaffPage() {
                     <td dir="ltr" className="text-end">{e.phone}</td>
                     <td>{e.username ? <span className="badge text-bg-light border">{e.username}</span> : <span className="text-secondary small">{tr("لا يوجد")}</span>}</td>
                     {canEdit && (
-                      <td>{e.position_type !== "PRINCIPAL" && <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(e)}>{tr("تعديل")}</button>}</td>
+                      <td>{canEditRow(e) && <button className="btn btn-sm btn-outline-primary" onClick={() => startEdit(e)}>{tr("تعديل")}</button>}</td>
                     )}
                   </tr>
                 ))}
